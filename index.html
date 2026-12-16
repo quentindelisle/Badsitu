@@ -1557,11 +1557,11 @@
   const DEFENSE_KF = { ra:[-20, 15, 40], fa:[-50, 5], lean:0.16, drop:0.14, rise:0, feet:[0.02, -0.02], out:[0.12, -0.02], fout:-0.22, toes:1, wide:0.34 };
   const KEYS = {
     jump: {   // smash sauté : armé sur la jambe droite en arrière, réception jambe gauche puis jambe droite devant
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.10, rise:0, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
+      armed:  { ra:[150, 88, 112], fa:[80, 88], lean:-0.06, drop:0.10, rise:0, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
       follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.12, rise:0, feet:[0.32, -0.22], out:[0.05, -0.28], fout:-0.20, toes:0.6, wide:0.22 }
     },
     over: {   // smash, dégagé, amorti, kill : coude armé écarté du corps à hauteur d'épaule, raquette dans le dos
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.04, drop:0.05, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
+      armed:  { ra:[150, 88, 112], fa:[80, 88], lean:-0.04, drop:0.05, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
       follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.06, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
     },
     drive: {
@@ -1600,12 +1600,19 @@
   Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
   const kfOf = (fam, key) => key === 'ready' ? READY_KF : key === 'def' ? DEFENSE_KF : KEYS[fam][key];
   const angLerp = (a, b, w) => { let d = ((b - a) % 360 + 540) % 360 - 180; return a + d*w; };
-  function mixKF(A, B, w) {
+  // Interpolation directe des angles (pas de « plus court chemin ») : le sens de rotation est celui des images clés,
+  // le tamis ne passe donc jamais sous l'épaule entre la position d'attente et la position armée.
+  // w peut être un nombre ou { sh, el, fa } : frappe déclenchée par l'épaule, puis le coude, puis l'avant-bras.
+  function mixKF(A, B, w, direct) {
+    const ws = typeof w === 'number' ? { sh:w, el:w, fa:w } : w;
+    const lin = direct ? (a, b, k) => a + (b - a)*k : angLerp;
+    w = ws.sh;
     return {
-      ra: A.ra.map((v, i) => angLerp(v, B.ra[i], w)), fa: A.fa.map((v, i) => angLerp(v, B.fa[i], w)),
+      ra: [lin(A.ra[0], B.ra[0], ws.sh), lin(A.ra[1], B.ra[1], ws.el), lin(A.ra[2], B.ra[2], ws.fa)],
+      fa: A.fa.map((v, i) => angLerp(v, B.fa[i], w)),
       lean: lerp(A.lean, B.lean, w), drop: lerp(A.drop, B.drop, w), rise: lerp(A.rise, B.rise, w),
       feet: [lerp(A.feet[0], B.feet[0], w), lerp(A.feet[1], B.feet[1], w)],
-      out: [lerp(A.out?.[0] ?? 0, B.out?.[0] ?? 0, w), lerp(A.out?.[1] ?? 0, B.out?.[1] ?? 0, w)],
+      out: [lerp(A.out?.[0] ?? 0, B.out?.[0] ?? 0, ws.el), lerp(A.out?.[1] ?? 0, B.out?.[1] ?? 0, ws.fa)],
       fout: lerp(A.fout ?? -0.1, B.fout ?? -0.1, w), toes: lerp(A.toes ?? 0, B.toes ?? 0, w),
       air: lerp(A.air ?? 0, B.air ?? 0, w), wide: lerp(A.wide ?? 0.20, B.wide ?? 0.20, w)
     };
@@ -1643,7 +1650,12 @@
     const facingCam = (sd*toCam[0]) / tl;                              // >0 : on voit le joueur de face
 
     // pose : images clés + pas chassés
-    const K = mixKF(kfOf(pose.kfam, pose.kfA || 'ready'), kfOf(pose.kfam, pose.kfB || 'ready'), pose.kfW || 0);
+    const kw = pose.kfW || 0;
+    // frappe haute : enchaînement épaule → coude → avant-bras
+    const overhead = pose.kfam === 'over' || pose.kfam === 'jump';
+    const staged = overhead && pose.kfA === 'armed' && pose.kfB === 'hit';
+    const K = mixKF(kfOf(pose.kfam, pose.kfA || 'ready'), kfOf(pose.kfam, pose.kfB || 'ready'),
+      staged ? { sh: ease.inOut(seg(kw, 0, 0.55)), el: ease.inOut(seg(kw, 0.25, 0.85)), fa: Math.pow(seg(kw, 0.55, 1), 2) } : kw, overhead);
     let rF = { x: K.feet[0], y: 0 }, lF = { x: K.feet[1], y: 0 };
     if (pose.gaitW > 0) {
       const g = chasseFeet(pose.gaitDist, pose.gaitSign);
