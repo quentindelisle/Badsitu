@@ -376,6 +376,19 @@
       <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
     </div>
 
+    <div class="tool-section pf-wizard" id="mvWizard" hidden>
+      <div class="tool-label">Multivolant · écrire la situation</div>
+      <button class="pf-step" id="mvStep1"><b>1</b><span>Place du distributeur<small id="mvStep1Info">touche sa case</small></span></button>
+      <button class="pf-step" id="mvStep2"><b>2</b><span>Zones où il envoie (chez l'élève)<small id="mvStep2Info">touche les cases, ou « Tout terrain »</small></span></button>
+      <div class="pf-order"><button id="mvAll" class="form-btn">🌐 Tout terrain</button></div>
+      <button class="pf-step" id="mvStep3"><b>3</b><span>Zones visées par l'élève<small id="mvStep3Info">touche les cases chez le distributeur</small></span></button>
+      <div class="pf-step pf-step3"><b>4</b><span>Animation automatique
+        <small class="pf-count">Volants : <button id="mvMinus" aria-label="Moins de volants">−</button><output id="mvCount">10</output><button id="mvPlus" aria-label="Plus de volants">+</button></small>
+        <small class="pf-order">Difficulté : <button id="mvRoutine" class="form-btn">Routinier</button><button id="mvRandom" class="form-btn">Aléatoire</button></small></span></div>
+      <button class="pf-play" id="mvPlay">▶ Lancer l'animation</button>
+      <div class="pf-note">Le distributeur ne bouge pas et ne récupère aucun volant. Le coup de l'élève dépend de la zone qu'il vise.</div>
+    </div>
+
     <div class="tool-section">
       <div class="tool-label">1 · Joueurs</div>
       <div class="btn-row" id="playerButtons"></div>
@@ -448,6 +461,7 @@
   const workAdvice = document.getElementById('workAdvice');
   const workAdviceDisplay = document.getElementById('workAdviceDisplay');
   const playerButtons = document.getElementById('playerButtons');
+  const mvWizard = document.getElementById('mvWizard');
   const [pfWizard, pfStep1, pfStep2, pfStep1Info, pfStep2Info, pfCount, pfPlay] = ['pfWizard', 'pfStep1', 'pfStep2', 'pfStep1Info', 'pfStep2Info', 'pfCount', 'pfPlay'].map(id => document.getElementById(id));
   const formationBox = document.getElementById('formationBox'), formationButtons = document.getElementById('formationButtons');
   const workButtons = document.getElementById('workButtons');
@@ -643,6 +657,40 @@
   /* ── MULTIVOLANT : le distributeur ne bouge pas et « sert » partout ; personne ne reprend les renvois de l'élève ── */
   const feederZone = s => s.workKey === 'multivolant' ? zoneById[s.players[1]?.zoneId] || null : null;
   function isMVReturn(s, sh) { const F = feederZone(s), a = sh && zoneById[sh.startZoneId]; return !!(F && a && a.side !== F.side); }
+  // assistant multivolant : place du distributeur, zones d'envoi (ou tout terrain), zones visées par l'élève
+  function mvData(s) {
+    const m = s.multi || (s.multi = {});
+    if (!Array.isArray(m.sends)) m.sends = [];
+    if (!Array.isArray(m.targets)) m.targets = [];
+    if (!m.count) m.count = 10;
+    if (!m.order) m.order = 'routine';
+    return m;
+  }
+  const sideZones = side => zones.filter(z => z.side === side);
+  function buildMultiShots(s) {
+    const m = mvData(s), F = m.post && zoneById[m.post];
+    if (!F) return;
+    const other = F.side === 'left' ? 'right' : 'left';
+    const sends = m.all ? sideZones(other) : m.sends.map(id => zoneById[id]).filter(z => z && z.side === other);
+    const targets = m.targets.map(id => zoneById[id]).filter(z => z && z.side === F.side);
+    if (!sends.length) { s.shots = []; return; }
+    const rand = rng(m.seed || 1);
+    const picker = (arr, alwaysRandom) => { let last = -1; return i => {
+      if (!alwaysRandom && m.order !== 'aleatoire') return arr[i % arr.length];
+      let k = Math.floor(rand() * arr.length);
+      if (arr.length > 1 && k === last) k = (k + 1 + Math.floor(rand() * (arr.length - 1))) % arr.length;
+      last = k; return arr[k];
+    }; };
+    const nextSend = picker(sends, m.all);                                         // tout terrain : il envoie n'importe où
+    const nextTarget = targets.length ? picker(targets, false) : picker(sideZones(F.side).filter(z => z.id !== F.id), true);   // sans zone visée : zones libres
+    const out = [];
+    for (let i = 0; i < m.count; i++) {
+      const T = nextSend(i), R = nextTarget(i);
+      out.push({ type:'service', startZoneId:F.id, endZoneId:T.id });            // lancer du distributeur
+      out.push({ type:returnShot(T, R), startZoneId:T.id, endZoneId:R.id });     // renvoi de l'élève : le coup dépend de la zone visée
+    }
+    s.shots = out;
+  }
   /* ── ROUTINE : les frappes fixées se répètent à l'infini ; on repart toujours de la trajectoire précédente.
      Le service ne compte que pour le 1er geste : au tour suivant, on garde la zone visée et on choisit un vrai coup. ── */
   function routineCycle(list) {
@@ -814,7 +862,8 @@
         e.preventDefault();
         getSituation().workKey = key;
         if (key === 'posteFixe') { const sp = getSituation(); pfData(sp); state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
-        else if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') state.ui.activeMode = 'placement';
+        else if (key === 'multivolant') { const sp = getSituation(), m = mvData(sp); state.ui.activeMode = !m.post ? 'mvPoste' : (m.sends.length || m.all) ? 'mvCible' : 'mvEnvoi'; }
+        else if (/^(pf|mv)/.test(state.ui.activeMode)) state.ui.activeMode = 'placement';
         workAdvice.value = val.help;
         if (workAdviceDisplay) workAdviceDisplay.textContent = val.help;
         stopPlayback(false); saveState(); renderAll();
@@ -848,6 +897,27 @@
         document.getElementById('pfRandom').classList.toggle('active', pf.order === 'aleatoire');
         pfPlay.disabled = !(placed && nT);
         pfPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
+      }
+    }
+
+    /* Assistant multivolant */
+    { const sp = getSituation(), on = sp.workKey === 'multivolant';
+      mvWizard.hidden = !on;
+      if (on) {
+        const m = mvData(sp), mode = state.ui.activeMode, nS = m.sends.length, nT = m.targets.length;
+        document.getElementById('mvStep1').className = 'pf-step' + (mode === 'mvPoste' ? ' active' : m.post ? ' done' : '');
+        document.getElementById('mvStep2').className = 'pf-step' + (mode === 'mvEnvoi' ? ' active' : (nS || m.all) ? ' done' : '');
+        document.getElementById('mvStep3').className = 'pf-step' + (mode === 'mvCible' ? ' active' : nT ? ' done' : '');
+        document.getElementById('mvStep1Info').textContent = m.post ? 'placé ✓ (touche une autre case pour le déplacer)' : 'touche sa case';
+        document.getElementById('mvStep2Info').textContent = m.all ? 'tout le terrain de l\'élève ✓' : nS ? `${nS} zone${nS > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases, ou « Tout terrain »';
+        document.getElementById('mvStep3Info').textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases (sinon : zones libres)';
+        document.getElementById('mvAll').classList.toggle('active', !!m.all);
+        document.getElementById('mvCount').textContent = m.count;
+        document.getElementById('mvRoutine').classList.toggle('active', m.order !== 'aleatoire');
+        document.getElementById('mvRandom').classList.toggle('active', m.order === 'aleatoire');
+        const mvPlay = document.getElementById('mvPlay');
+        mvPlay.disabled = !(m.post && (nS || m.all));
+        mvPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
       }
     }
 
@@ -986,6 +1056,7 @@
 
   function pfTargetShapes(toPts) {
     const s = getSituation(), g = createSvgEl('g', { 'pointer-events':'none' });
+    if (s.workKey === 'multivolant') return mvShapes(toPts, g);
     if (s.workKey !== 'posteFixe') return g;
     const pf = pfData(s), m = 2;
     const quad = z => toPts([[z.x+m, z.y+m], [z.x+z.w-m, z.y+m], [z.x+z.w-m, z.y+z.h-m], [z.x+m, z.y+z.h-m]]);
@@ -999,6 +1070,24 @@
       const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
       [7, 3].forEach((r, k) => g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r, fill: k ? col : '#fff', stroke: col, 'stroke-width':2 })));
     });
+    return g;
+  }
+
+  function mvShapes(toPts, g) {
+    const s = getSituation(), m = mvData(s), mm = 2, F = m.post && zoneById[m.post];
+    if (!F) return g;
+    const quad = z => toPts([[z.x+mm, z.y+mm], [z.x+z.w-mm, z.y+mm], [z.x+z.w-mm, z.y+z.h-mm], [z.x+mm, z.y+z.h-mm]]);
+    const target = (z, col) => { const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
+      [7, 3].forEach((r, k) => g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r, fill: k ? col : '#fff', stroke: col, 'stroke-width':2 }))); };
+    g.appendChild(createSvgEl('polygon', { points: quad(F), fill:'#ffb3a8', 'fill-opacity':0.62, stroke:'#e2463c', 'stroke-width':2.6, 'stroke-linejoin':'round' }));   // place du distributeur
+    const blue = '#38bdf8', orange = '#ff6a13';   // bleu ciel : bien visible sur le terrain bleu
+    if (m.all) {                                       // tout terrain : tout le camp de l'élève
+      const xs = F.side === 'left' ? [geometry.x[3], geometry.x[6]] : [geometry.x[0], geometry.x[3]], [y0, y1] = [geometry.y[1], geometry.y[3]];
+      g.appendChild(createSvgEl('polygon', { points: toPts([[xs[0]+4, y0+4], [xs[1]-4, y0+4], [xs[1]-4, y1-4], [xs[0]+4, y1-4]]), fill: '#bae6fd', 'fill-opacity':0.30, stroke: '#e0f2fe', 'stroke-width':3, 'stroke-dasharray':'10 6', 'stroke-linejoin':'round' }));
+    } else m.sends.forEach(id => { const z = zoneById[id]; if (!z) return;
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: blue, 'fill-opacity':0.45, stroke: '#e0f2fe', 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' })); target(z, blue); });
+    m.targets.forEach(id => { const z = zoneById[id]; if (!z) return;
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: orange, 'fill-opacity':0.25, stroke: orange, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' })); target(z, orange); });
     return g;
   }
 
@@ -1395,7 +1484,7 @@
     svg.appendChild(buildMarkers());
     const g = createSvgEl('g');
     let flight = null;
-    const pfMode = s.workKey === 'posteFixe';
+    const pfMode = s.workKey === 'posteFixe' || (s.workKey === 'multivolant' && !!s.multi?.post);
     shotList().forEach((shotObj, idx) => {
       const start = zoneById[shotObj.startZoneId], end = zoneById[shotObj.endZoneId];
       if (!start || !end) return;
@@ -1578,6 +1667,30 @@
       buildPosteFixeShots(s);
       saveState(); renderAll(); return;
     }
+    if (/^mv/.test(state.ui.activeMode)) {
+      stopPlayback(false);
+      const m = mvData(s), z = zoneById[zoneId];
+      const flash = text => state.ui.flashLabels.push({ text, x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
+      if (state.ui.activeMode === 'mvPoste') {
+        m.post = zoneId; s.players[1].zoneId = zoneId;
+        if (s.players[2]) s.players[2].zoneId = null;
+        placeStudentOpposite(s);
+        m.sends = m.sends.filter(id => zoneById[id] && zoneById[id].side !== z.side);
+        m.targets = m.targets.filter(id => zoneById[id] && zoneById[id].side === z.side && id !== zoneId);
+        if (!m.sends.length && !m.all) state.ui.activeMode = 'mvEnvoi';
+      } else {
+        const F = m.post && zoneById[m.post];
+        if (!F) { state.ui.activeMode = 'mvPoste'; renderAll(); return; }
+        const list = state.ui.activeMode === 'mvEnvoi' ? m.sends : m.targets;
+        if (state.ui.activeMode === 'mvEnvoi' && z.side === F.side) { flash('Choisis chez l\'élève'); renderAll(); return; }
+        if (state.ui.activeMode === 'mvCible' && z.side !== F.side) { flash('Vise le camp du distributeur'); renderAll(); return; }
+        const k = list.indexOf(zoneId);
+        if (k >= 0) list.splice(k, 1); else list.push(zoneId);
+        if (state.ui.activeMode === 'mvEnvoi') m.all = false;
+      }
+      buildMultiShots(s);
+      saveState(); renderAll(); return;
+    }
     if (state.ui.activeMode === 'placement') {
       stopPlayback(false);
       s.players[state.ui.activePlayer].zoneId = zoneId;
@@ -1662,6 +1775,9 @@
       : feederZone(s) ? `🏸 Touche une case chez l'élève (lancer du distributeur) ou chez le distributeur (renvoi de l'élève)`
       : s.workKey === 'routine' && s.shots.length ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone visée suivante (la frappe part de l'arrivée précédente)`
       : `🏸 ${shots[state.ui.activeShot].label} : touche la zone de départ`;
+    else if (state.ui.activeMode === 'mvPoste') txt = '📍 Étape 1 : touche la case où se place le distributeur';
+    else if (state.ui.activeMode === 'mvEnvoi') txt = `🏸 Étape 2 : touche les zones où le distributeur envoie, chez l'élève (ou « Tout terrain »)`;
+    else if (state.ui.activeMode === 'mvCible') txt = `🎯 Étape 3 : touche les zones visées par l'élève, chez le distributeur (${(s.multi?.targets || []).length} choisie·s)`;
     else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
     else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
     else if (state.ui.activeMode === 'zone') txt = `🎯 Touche une case pour poser « ${zoneTypes[state.ui.activeZoneType].label} » (re-touche pour l'enlever)`;
@@ -2158,7 +2274,7 @@
     svg.appendChild(buildMarkers());
     const floor = createSvgEl('g'), air = createSvgEl('g');
     let flight = null;
-    const pfMode = s.workKey === 'posteFixe';
+    const pfMode = s.workKey === 'posteFixe' || (s.workKey === 'multivolant' && !!s.multi?.post);
     shotList().forEach((shotObj, idx) => {
       if (!zoneById[shotObj.startZoneId] || !zoneById[shotObj.endZoneId]) return;
       if (pfMode && !playback.active) return;
@@ -2465,6 +2581,25 @@
     const sp = getSituation(), pf = pfData(sp);
     if (pf.order === 'aleatoire') pf.seed = Date.now() % 100000;      // un nouveau tirage à chaque lancement
     buildPosteFixeShots(sp); saveState();
+    if (sp.shots.length) startShotsPlayback();
+  };
+
+  /* Assistant multivolant */
+  const mvGo = mode => { stopPlayback(false); state.ui.activeMode = mvData(getSituation()).post ? mode : 'mvPoste'; renderAll(); };
+  document.getElementById('mvStep1').onclick = () => { stopPlayback(false); state.ui.activeMode = 'mvPoste'; renderAll(); };
+  document.getElementById('mvStep2').onclick = () => mvGo('mvEnvoi');
+  document.getElementById('mvStep3').onclick = () => mvGo('mvCible');
+  const mvUpdate = f => { const sp = getSituation(), m = mvData(sp); f(m); buildMultiShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('mvAll').onclick = () => mvUpdate(m => { m.all = !m.all; if (m.all) m.sends = []; if (m.post) state.ui.activeMode = m.all ? 'mvCible' : 'mvEnvoi'; });
+  document.getElementById('mvMinus').onclick = () => mvUpdate(m => { m.count = Math.max(1, m.count - 1); });
+  document.getElementById('mvPlus').onclick = () => mvUpdate(m => { m.count = Math.min(30, m.count + 1); });
+  document.getElementById('mvRoutine').onclick = () => mvUpdate(m => { m.order = 'routine'; });
+  document.getElementById('mvRandom').onclick = () => mvUpdate(m => { m.order = 'aleatoire'; m.seed = Date.now() % 100000; });
+  document.getElementById('mvPlay').onclick = () => {
+    if (playback.active) { stopPlayback(true); renderAll(); return; }
+    const sp = getSituation(), m = mvData(sp);
+    if (m.order === 'aleatoire' || m.all) m.seed = Date.now() % 100000;              // un nouveau tirage à chaque lancement
+    buildMultiShots(sp); saveState();
     if (sp.shots.length) startShotsPlayback();
   };
 
