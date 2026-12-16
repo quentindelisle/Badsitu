@@ -162,6 +162,11 @@
     }
     .btn-row { display:flex; flex-wrap:wrap; gap:3px; }
     .divider { height:1px; background:rgba(10,32,69,.09); }
+    .formation { margin-top:4px; display:flex; flex-direction:column; gap:3px; }
+    .formation[hidden] { display:none; }
+    .formation-label { font-size:0.68rem; color:#475569; font-weight:600; }
+    .form-btn { border:1px solid rgba(18,84,204,.25); background:#fff; color:#1e3a8a; border-radius:999px; padding:3px 9px; font-size:0.7rem; font-weight:600; cursor:pointer; }
+    .form-btn.active { background:#1254cc; color:#fff; border-color:#1254cc; }
 
     .player-chip {
       color:#fff; border:2px solid transparent; padding:3px 8px;
@@ -342,6 +347,10 @@
     <div class="tool-section">
       <div class="tool-label">1 · Joueurs</div>
       <div class="btn-row" id="playerButtons"></div>
+      <div class="formation" id="formationBox" hidden>
+        <div class="formation-label">Deux partenaires du même côté :</div>
+        <div class="btn-row" id="formationButtons"></div>
+      </div>
     </div>
 
     <div class="divider"></div>
@@ -407,6 +416,7 @@
   const workAdvice = document.getElementById('workAdvice');
   const workAdviceDisplay = document.getElementById('workAdviceDisplay');
   const playerButtons = document.getElementById('playerButtons');
+  const formationBox = document.getElementById('formationBox'), formationButtons = document.getElementById('formationButtons');
   const workButtons = document.getElementById('workButtons');
   const shotButtons = document.getElementById('shotButtons');
   const zoneButtons = document.getElementById('zoneButtons');
@@ -494,6 +504,31 @@
   }
 
   function getSituation() { return state.situations[state.currentSituationIndex]; }
+
+  /* Deux partenaires du même côté : chacun sa zone (avant / arrière ou côte à côte) pour savoir qui va au volant */
+  function partnerRegions(s) {
+    const f = s.formation;
+    if (!f || f === 'auto') return null;
+    const z1 = s.players[1]?.zoneId && zoneById[s.players[1].zoneId], z2 = s.players[2]?.zoneId && zoneById[s.players[2].zoneId];
+    if (!z1 || !z2 || z1.side !== z2.side) return null;
+    const side = z1.side, L = side === 'left';
+    const x0 = L ? geometry.x[0] : geometry.x[3], x1 = L ? geometry.x[3] : geometry.x[6], xm = (x0 + x1) / 2;
+    const y0 = geometry.y[0], y1 = geometry.y[4], ym = geometry.y[2];
+    let a, b;
+    if (f === 'avantArriere') {
+      const front = L ? { x0:xm, x1, y0, y1 } : { x0, x1:xm, y0, y1 }, back = L ? { x0, x1:xm, y0, y1 } : { x0:xm, x1, y0, y1 };
+      const firstFront = Math.abs(z1.cx - geometry.x[3]) <= Math.abs(z2.cx - geometry.x[3]);
+      [a, b] = firstFront ? [front, back] : [back, front];
+      a.name = firstFront ? 'Avant' : 'Fond'; b.name = firstFront ? 'Fond' : 'Avant';
+    } else {
+      const top = { x0, x1, y0, y1:ym }, bot = { x0, x1, y0:ym, y1 };
+      const firstTop = z1.cy <= z2.cy;
+      [a, b] = firstTop ? [top, bot] : [bot, top];
+    }
+    const base = r => ({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 });
+    return { side, map: { 1: { ...a, base: base(a) }, 2: { ...b, base: base(b) } } };
+  }
+  const inRegion = (r, z) => z.cx >= r.x0 && z.cx <= r.x1 && z.cy >= r.y0 && z.cy <= r.y1;
 
   function getStudentFirstName() {
     const raw = (state.meta.studentName || studentName.value || '').trim();
@@ -668,6 +703,21 @@
       playerButtons.appendChild(b);
     });
 
+    /* Formation des deux partenaires */
+    const sit = getSituation(), zp1 = sit.players[1]?.zoneId && zoneById[sit.players[1].zoneId], zp2 = sit.players[2]?.zoneId && zoneById[sit.players[2].zoneId];
+    formationBox.hidden = !(zp1 && zp2 && zp1.side === zp2.side);
+    formationButtons.innerHTML = '';
+    [['auto', 'Libre'], ['avantArriere', 'Avant / arrière'], ['coteACote', 'Côte à côte']].forEach(([key, label]) => {
+      const b = document.createElement('button');
+      b.className = 'form-btn' + ((sit.formation || 'auto') === key ? ' active' : '');
+      b.textContent = label;
+      b.title = key === 'auto' ? 'Le partenaire le plus proche va chercher le volant'
+              : key === 'avantArriere' ? 'Un partenaire couvre l\'avant, l\'autre le fond du terrain'
+              : 'Chaque partenaire couvre son couloir (gauche / droite)';
+      b.onpointerdown = (e) => { e.preventDefault(); sit.formation = key; stopPlayback(false); saveState(); renderAll(); };
+      formationButtons.appendChild(b);
+    });
+
     /* Shots */
     shotButtons.innerHTML = '';
     Object.entries(shots).forEach(([key, shot]) => {
@@ -767,6 +817,23 @@
       svg.appendChild(createSvgEl('circle', { cx:xNet, cy:py, r:6.5, fill:'#f8fafc', stroke:'#334155', 'stroke-width':2 }));
       svg.appendChild(createSvgEl('circle', { cx:xNet, cy:py, r:2.2, fill:'#334155' }));
     });
+  }
+
+  /* zones des deux partenaires (formation avant / arrière ou côte à côte) */
+  function partnerRegionShapes(toPts) {
+    const s = getSituation(), regs = partnerRegions(s);
+    const g = createSvgEl('g', { 'pointer-events':'none' });
+    if (!regs) return g;
+    [1, 2].forEach(i => {
+      const r = regs.map[i], col = (playerLooks[i] || playerLooks[1]).jersey, m = 4;
+      const corners = [[r.x0+m, r.y0+m], [r.x1-m, r.y0+m], [r.x1-m, r.y1-m], [r.x0+m, r.y1-m]];
+      g.appendChild(createSvgEl('polygon', { points: toPts(corners), fill: col, 'fill-opacity':0.14, stroke: col, 'stroke-width':2.2, 'stroke-dasharray':'7 5', 'stroke-linejoin':'round' }));
+      const c = toPts([[r.base.x, r.base.y]]).split(',').map(Number);
+      const t = createSvgEl('text', { x:c[0], y:c[1], 'text-anchor':'middle', 'font-size':12, 'font-weight':800, fill:'#ffffff', stroke: col, 'stroke-width':3, 'paint-order':'stroke', opacity:0.95 });
+      t.textContent = getPlayerDisplayLabel(s.players[i], i) + (r.name ? ' · ' + r.name : '');
+      g.appendChild(t);
+    });
+    return g;
   }
 
   function drawZoneAnnotations() {
@@ -1175,7 +1242,7 @@
       g.appendChild(createSvgEl('circle', { cx:end.cx, cy:end.cy, r:6 + r*22, fill:'none', stroke:color, 'stroke-width':3*(1-r)+0.5, opacity:1-r }));
     }
     const ang = Math.atan2(tangent.y - p.y, tangent.x - p.x) * 180/Math.PI;
-    drawShuttlecock(g, p.x, p.y, landed ? -90 : ang + 180, 0.95 + Math.min(1, height/260) * 0.55);
+    drawShuttlecock(g, p.x, p.y, landed ? -90 : ang + 180, 0.7 + Math.min(1, height/260) * 0.4);
     svg.appendChild(g);
     playback.shuttleGround = ground;
   }
@@ -1851,6 +1918,7 @@
     const cam = makeCamera();
     drawCourt3D(cam);
     drawZones3D(cam);
+    svg.appendChild(partnerRegionShapes(cs => cs.map(([x, y]) => { const w = planToWorld(x, y), q = cam.P(w.X, w.Y, 0.01); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ')));
     const { floor, air, flight } = drawShots3D(cam);
     svg.appendChild(floor);
     if (flight) svg.appendChild(createSvgEl('ellipse', { cx:flight.g.x, cy:flight.g.y, rx:6, ry:2.6, fill:'rgba(5,20,45,0.4)' }));
@@ -1871,7 +1939,7 @@
       }
       g.appendChild(createSvgEl('line', { x1:flight.g.x, y1:flight.g.y, x2:flight.p.x, y2:flight.p.y, stroke:'rgba(15,23,42,0.35)', 'stroke-width':1, 'stroke-dasharray':'3 3' }));
       const ang = Math.atan2(flight.n.y - flight.p.y, flight.n.x - flight.p.x) * 180/Math.PI;
-      drawShuttlecock(g, flight.p.x, flight.p.y, playback.progress >= LAND_AT ? -90 : ang + 180, 1.15);
+      drawShuttlecock(g, flight.p.x, flight.p.y, playback.progress >= LAND_AT ? -90 : ang + 180, 0.78);
       svg.appendChild(g);
     }
     // repères flash (Début / Fin) projetés
@@ -1950,6 +2018,7 @@
     } else {
       drawCourtBase();
       drawZoneAnnotations();
+      svg.appendChild(partnerRegionShapes(cs => cs.map(([x, y]) => `${x},${y}`).join(' ')));
       drawShots();
       drawPlayers();
       drawFlashLabels();
@@ -2024,16 +2093,22 @@
       playback.shotIndex = idx;
       playback.shuttleGround = null;
       playback.fromPositions = playback.playerPositions.map(p => p ? {...p} : null);
-      const hitter   = nearest(playback.fromPositions, startZone.side, startZone);
+      const regs = partnerRegions(getSituation());
+      const pick = (positions, side, zone) => {
+        if (regs && regs.side === side) for (const i of [1, 2]) if (positions[i] && inRegion(regs.map[i], zone)) return i;
+        return nearest(positions, side, zone);
+      };
+      const homeOf = (i, side) => regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
+      const hitter   = pick(playback.fromPositions, startZone.side, startZone);
       if (idx === 0 && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
         const c = CONTACT[strokeFamily[shot.type]], sd = startZone.side === 'left' ? 1 : -1;
         const cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - 0.35*PLAN_PER_M) : Math.max(startZone.cx, geometry.x[3] + 0.35*PLAN_PER_M);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
-      const receiver = nearest(playback.fromPositions, endZone.side, endZone);
+      const receiver = pick(playback.fromPositions, endZone.side, endZone);
       playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
       // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
-      playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? { ...sideCenters[endZone.side] } : null);
+      playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? homeOf(receiver, endZone.side) : null);
       playback.lastReceiver = receiver;
       playback.toPositions = playback.fromPositions.map((p, i) => {
         if (!p) return null;
@@ -2042,7 +2117,7 @@
           const cx = sd > 0 ? Math.min(endZone.cx, geometry.x[3] - 0.35*PLAN_PER_M) : Math.max(endZone.cx, geometry.x[3] + 0.35*PLAN_PER_M);
           return { x: cx - sd*c.fwd*PLAN_PER_M, y:endZone.cy };
         }
-        if (i === hitter)   { const c = sideCenters[startZone.side]; return { x:c.x, y:c.y }; }
+        if (i === hitter)   return homeOf(hitter, startZone.side);
         return {...p};
       });
       const duration = shotDurations[shots[shot.type].kind] || 1100;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eps-badminton-v33';
+const CACHE_NAME = 'eps-badminton-v34';
 const ASSETS = [
   './',
   './index.html',
