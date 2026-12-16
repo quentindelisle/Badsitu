@@ -1493,24 +1493,26 @@
   const BODY = { thigh:0.45, shin:0.45, hipH:0.92, torso:0.50, upper:0.31, fore:0.29, racketC:0.52, headR:0.15 };
   const deg = Math.PI/180;
   // Angles absolus (degrés, 0 = vers l'avant, 90 = vers le haut) : ra = [bras, avant-bras, raquette], fa = bras libre
-  // position d'attente : appuis larges, genoux bien fléchis, buste légèrement penché, raquette devant à hauteur de poitrine
-  const READY_KF = { ra:[-35, 20, 58], fa:[-40, 5], lean:0.12, drop:0.18, rise:0, feet:[0.33, -0.30] };
+  // Position d'attente (droitier) : appuis écartés de la largeur des épaules, jambe gauche légèrement derrière,
+  // sur l'avant des pieds (talons décollés), genoux fléchis, raquette disponible devant, coude écarté du corps.
+  // out = écart latéral du coude et de la main (m, vers la droite), fout = écart de la main libre, toes = talons levés (0..1)
+  const READY_KF = { ra:[-35, 25, 65], fa:[-45, 10], lean:0.10, drop:0.15, rise:0, feet:[0.07, -0.12], out:[0.20, 0.14], fout:-0.14, toes:1 };
   const KEYS = {
-    over: {   // smash, dégagé, amorti, kill : coude armé à hauteur d'épaule, raquette dans le dos
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.14, rise:0, feet:[-0.34, 0.26] },
-      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.20, drop:0.12, rise:0, feet:[0.28, -0.12] }
+    over: {   // smash, dégagé, amorti, kill : coude armé écarté du corps à hauteur d'épaule, raquette dans le dos
+      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.12, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
+      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.20, drop:0.12, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
     },
     drive: {
-      armed:  { ra:[-160, 110, 165], fa:[35, 60], lean:0.00, drop:0.12, rise:0, feet:[0.30, -0.20] },
-      follow: { ra:[25, 100, 130], fa:[-110, -80], lean:0.05, drop:0.12, rise:0, feet:[0.32, -0.20] }
+      armed:  { ra:[-160, 110, 165], fa:[35, 60], lean:0.00, drop:0.12, rise:0, feet:[0.25, -0.15], out:[0.28, 0.32], fout:-0.15, toes:0.8 },
+      follow: { ra:[25, 100, 130], fa:[-110, -80], lean:0.05, drop:0.12, rise:0, feet:[0.28, -0.15], out:[0.02, -0.28], fout:-0.20, toes:0.8 }
     },
     service: {
-      armed:  { ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.06, rise:0, feet:[-0.12, 0.30] },
-      follow: { ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.06, rise:0, feet:[-0.12, 0.30] }
+      armed:  { ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.06, rise:0, feet:[-0.12, 0.25], out:[0.16, 0.22], fout:-0.05, toes:0.2 },
+      follow: { ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.06, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
     },
     low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
-      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.10, drop:0.22, rise:0, feet:[0.55, -0.30] },
-      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.25, rise:0, feet:[0.65, -0.32] }
+      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.10, drop:0.22, rise:0, feet:[0.55, -0.30], out:[0.10, 0.06], fout:-0.18, toes:0.3 },
+      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.25, rise:0, feet:[0.65, -0.32], out:[0.04, 0.0], fout:-0.20, toes:0.3 }
     }
   };
   // Pose de frappe : bras tendu jusqu'au point de contact (fwd, h) devant les pieds
@@ -1527,7 +1529,7 @@
     const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
     const fa = famName === 'over' ? [-45, 150] : famName === 'low' ? [-160, -175] : [-60, -20];
     const feet = famName === 'low' ? [0.70, -0.35] : famName === 'over' ? [-0.28, 0.30] : base.feet;
-    return { ra:[a1, a2, a2], fa, lean, drop, rise, feet };
+    return { ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: famName === 'over' ? -0.05 : -0.15, toes: famName === 'over' ? 1 : 0.3 };
   }
   Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
   const kfOf = (fam, key) => key === 'ready' ? READY_KF : KEYS[fam][key];
@@ -1536,7 +1538,9 @@
     return {
       ra: A.ra.map((v, i) => angLerp(v, B.ra[i], w)), fa: A.fa.map((v, i) => angLerp(v, B.fa[i], w)),
       lean: lerp(A.lean, B.lean, w), drop: lerp(A.drop, B.drop, w), rise: lerp(A.rise, B.rise, w),
-      feet: [lerp(A.feet[0], B.feet[0], w), lerp(A.feet[1], B.feet[1], w)]
+      feet: [lerp(A.feet[0], B.feet[0], w), lerp(A.feet[1], B.feet[1], w)],
+      out: [lerp(A.out?.[0] ?? 0, B.out?.[0] ?? 0, w), lerp(A.out?.[1] ?? 0, B.out?.[1] ?? 0, w)],
+      fout: lerp(A.fout ?? -0.1, B.fout ?? -0.1, w), toes: lerp(A.toes ?? 0, B.toes ?? 0, w)
     };
   }
 
@@ -1557,20 +1561,22 @@
   function playerItem(cam, pose, look, labelText, badgeColor) {
     const w = planToWorld(pose.x, pose.y);
     const sd = sideDir(w.X);                       // vers le filet
-    const O = cam.P(w.X, w.Y, 0);
-    const Fp = cam.P(w.X + sd, w.Y, 0), Up = cam.P(w.X, w.Y, 1);
-    let F = { x: Fp.x - O.x, y: Fp.y - O.y };
-    const U = { x: Up.x - O.x, y: Up.y - O.y };
-    const uLen = Math.hypot(U.x, U.y), fLen = Math.hypot(F.x, F.y);
-    // vu de face ou de dos, on garde une largeur minimale pour que le profil reste lisible
-    if (fLen < 0.55*uLen) {
-      const sx = (F.x >= 0 ? 1 : -1);
-      const nx = fLen > 1e-3 ? F.x/fLen : sx, ny = fLen > 1e-3 ? F.y/fLen : 0;
-      F = { x: nx*0.55*uLen, y: ny*0.55*uLen };
-    }
+    // Repère du joueur : x vers l'avant, y vers le haut, z vers sa droite. La ligne de l'épaule droite passe
+    // par la position du joueur, pour que la raquette touche exactement le volant.
+    const SHW = 0.18;
+    const B = { X: w.X, Y: w.Y + sd*SHW };        // centre du corps, décalé vers la gauche du joueur
+    const O = cam.P(B.X, B.Y, 0);
+    const Fp = cam.P(B.X + sd, B.Y, 0), Up = cam.P(B.X, B.Y, 1), Rp = cam.P(B.X, B.Y - sd, 0);
+    const F = { x: Fp.x - O.x, y: Fp.y - O.y }, U = { x: Up.x - O.x, y: Up.y - O.y }, L = { x: Rp.x - O.x, y: Rp.y - O.y };
+    const ppm = Math.hypot(U.x, U.y);
+    const Q = p => ({ x: O.x + p.x*F.x + p.y*U.x + (p.z||0)*L.x, y: O.y + p.x*F.y + p.y*U.y + (p.z||0)*L.y });
+    const toCam = [cam.eye[0] - B.X, cam.eye[1] - B.Y];
+    const tl = Math.hypot(toCam[0], toCam[1]) || 1;
+    const rightNear = (-sd*0*toCam[0] + (-sd)*toCam[1]) / tl > 0;   // côté droit du joueur tourné vers la caméra
+    const facingCam = (sd*toCam[0]) / tl;                              // >0 : on voit le joueur de face
+
     // pose : images clés + pas chassés
-    const kfA = kfOf(pose.kfam, pose.kfA || 'ready'), kfB = kfOf(pose.kfam, pose.kfB || 'ready');
-    const K = mixKF(kfA, kfB, pose.kfW || 0);
+    const K = mixKF(kfOf(pose.kfam, pose.kfA || 'ready'), kfOf(pose.kfam, pose.kfB || 'ready'), pose.kfW || 0);
     let rF = { x: K.feet[0], y: 0 }, lF = { x: K.feet[1], y: 0 };
     if (pose.gaitW > 0) {
       const g = chasseFeet(pose.gaitDist, pose.gaitSign);
@@ -1578,87 +1584,110 @@
       lF = { x: lerp(lF.x, g.l, pose.gaitW), y: g.ll*pose.gaitW };
     }
     const bob = pose.gaitW > 0 ? Math.abs(Math.sin(pose.gaitDist/0.70*Math.PI*2)) * 0.03 * pose.gaitW : 0;
-    const hip = { x: 0, y: BODY.hipH - K.drop + K.rise - bob };
-    const sh  = { x: K.lean, y: hip.y + BODY.torso };
-    const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21 };
-    // équilibre : le centre de gravité (bassin, épaules, tête) reste au-dessus du milieu des appuis
+    const hy = BODY.hipH - K.drop + K.rise - bob;
+    const hip = { x: 0, y: hy, z: 0 };
+    const sh  = { x: K.lean, y: hy + BODY.torso, z: 0 };
+    const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21, z: 0 };
     { const com = 0.45*hip.x + 0.35*sh.x + 0.2*head.x, mid = (rF.x + lF.x)/2, d = com - mid;
       rF = { ...rF, x: rF.x + d }; lF = { ...lF, x: lF.x + d }; }
-    const fk = (o, angs, lens) => { const pts = [o]; let p = o; angs.forEach((a, i) => { p = { x: p.x + Math.cos(a*deg)*lens[i], y: p.y + Math.sin(a*deg)*lens[i] }; pts.push(p); }); return pts; };
-    const [, rEl, rHand] = fk(sh, K.ra.slice(0, 2), [BODY.upper, BODY.fore]);
-    const rcAng = K.ra[2];
-    const rcC = { x: rHand.x + Math.cos(rcAng*deg)*BODY.racketC, y: rHand.y + Math.sin(rcAng*deg)*BODY.racketC };
-    const [, fEl, fHand] = fk({ x: sh.x - 0.03, y: sh.y }, K.fa, [BODY.upper, BODY.fore]);
-    const kneeR = joint2(hip.x, hip.y, rF.x + 0.02, rF.y + 0.08, BODY.thigh, BODY.shin, -1);
-    const kneeL = joint2(hip.x, hip.y, lF.x + 0.02, lF.y + 0.08, BODY.thigh, BODY.shin, -1);
+    const toesUp = (K.toes ?? 0) * (1 - (pose.gaitW || 0));
+    const footR = { x: rF.x, y: rF.y + 0.05*toesUp, z: 0.20 }, footL = { x: lF.x, y: lF.y + 0.05*toesUp, z: -0.20 };
+    const hipR = { x: 0, y: hy, z: 0.10 }, hipL = { x: 0, y: hy, z: -0.10 };
+    const knee = (hp, ft) => {
+      const kn = joint2(hp.x, hp.y, ft.x + 0.02, ft.y + 0.08, BODY.thigh, BODY.shin, -1);
+      return { x: kn.x, y: kn.y, z: lerp(hp.z, ft.z, 0.55) + Math.sign(ft.z)*0.04 };   // genoux légèrement vers l'extérieur
+    };
+    const kneeR = knee(hipR, footR), kneeL = knee(hipL, footL);
+    const ankle = f => ({ x: f.x + 0.0, y: f.y + 0.08, z: f.z });
+    // bras raquette : angles dans le plan avant/haut, coude et main écartés du corps (out)
+    const shR = { x: sh.x, y: sh.y, z: SHW }, shL = { x: sh.x - 0.03, y: sh.y, z: -SHW };
+    const ang = (a) => ({ c: Math.cos(a*deg), s: Math.sin(a*deg) });
+    const a1 = ang(K.ra[0]), a2 = ang(K.ra[1]), a3 = ang(K.ra[2]);
+    const elR  = { x: shR.x + a1.c*BODY.upper, y: shR.y + a1.s*BODY.upper, z: SHW + K.out[0] };
+    const hand = { x: elR.x + a2.c*BODY.fore,  y: elR.y + a2.s*BODY.fore,  z: SHW + K.out[1] };
+    const rcC  = { x: hand.x + a3.c*BODY.racketC, y: hand.y + a3.s*BODY.racketC, z: hand.z };
+    const rcT  = { x: hand.x + a3.c*0.40, y: hand.y + a3.s*0.40, z: hand.z };
+    const rcG  = { x: hand.x + a3.c*0.13, y: hand.y + a3.s*0.13, z: hand.z };
+    const b1 = ang(K.fa[0]), b2 = ang(K.fa[1]);
+    const elL  = { x: shL.x + b1.c*BODY.upper, y: shL.y + b1.s*BODY.upper, z: -SHW + (K.fout ?? -0.1)*0.7 };
+    const fHand = { x: elL.x + b2.c*BODY.fore, y: elL.y + b2.s*BODY.fore, z: -SHW + (K.fout ?? -0.1) };
 
-    const depth = O.z;
-    return { depth, draw: (parent) => {
+    return { depth: O.z, draw: (parent) => {
       const root = createSvgEl('g');
-      // ombre au sol
-      const sA = cam.P(w.X - 0.45, w.Y, 0), sB = cam.P(w.X + 0.45, w.Y, 0), sC = cam.P(w.X, w.Y - 0.3, 0), sD = cam.P(w.X, w.Y + 0.3, 0);
-      root.appendChild(createSvgEl('ellipse', { cx:O.x, cy:O.y, rx:Math.max(6, Math.hypot(sB.x-sA.x, sB.y-sA.y)/2), ry:Math.max(2.5, Math.hypot(sD.x-sC.x, sD.y-sC.y)/2), fill:'rgba(5,20,45,0.26)' }));
-      const g = createSvgEl('g', { transform:`matrix(${F.x} ${F.y} ${-U.x} ${-U.y} ${O.x} ${O.y})` });
-      // repère local : y vers le bas dans le dessin, donc on inverse y
-      const P = p => `${p.x.toFixed(4)},${(-p.y).toFixed(4)}`;
       const INK = '#1e293b';
-      const limb = (pts, col, wdt) => {
-        const pl = pts.map(P).join(' ');
-        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:INK, 'stroke-width':wdt + 0.022, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
-        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:col, 'stroke-width':wdt, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
+      const sA = cam.P(w.X - 0.45, B.Y, 0), sB2 = cam.P(w.X + 0.45, B.Y, 0), sC = cam.P(w.X, B.Y - 0.35, 0), sD = cam.P(w.X, B.Y + 0.35, 0);
+      root.appendChild(createSvgEl('ellipse', { cx:O.x, cy:O.y, rx:Math.max(6, Math.hypot(sB2.x-sA.x, sB2.y-sA.y)/2), ry:Math.max(2.5, Math.hypot(sD.x-sC.x, sD.y-sC.y)/2), fill:'rgba(5,20,45,0.26)' }));
+      const g = createSvgEl('g');
+      const pts = arr => arr.map(p => { const q = Q(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
+      const limb = (arr, col, wm) => {
+        const pl = pts(arr), wd = Math.max(1.2, wm*ppm);
+        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:INK, 'stroke-width':wd + Math.max(1, 0.022*ppm), 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
+        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:col, 'stroke-width':wd, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
       };
-      const dot = (p, r, col, st=INK) => g.appendChild(createSvgEl('circle', { cx:p.x, cy:-p.y, r, fill:col, stroke:st, 'stroke-width':0.012 }));
+      const dot = (p, rm, col, st=INK) => { const q = Q(p); g.appendChild(createSvgEl('circle', { cx:q.x, cy:q.y, r:Math.max(1, rm*ppm), fill:col, stroke:st, 'stroke-width':Math.max(0.6, 0.012*ppm) })); };
       const shoe = (f, dark) => {
-        const x = f.x, y = -f.y;
-        g.appendChild(createSvgEl('path', { d:`M ${x-0.09} ${y} q 0 -0.075 0.07 -0.08 l 0.09 0.012 q 0.075 0.01 0.075 0.068 z`, fill: dark ? '#e2e8f0' : '#ffffff', stroke:INK, 'stroke-width':0.014, 'stroke-linejoin':'round' }));
-        g.appendChild(createSvgEl('path', { d:`M ${x-0.045} ${y-0.045} l 0.07 0.012`, stroke:look.accent, 'stroke-width':0.02, 'stroke-linecap':'round' }));
+        const heel = { x: f.x - 0.09, y: f.y + 0.03 + 0.06*toesUp, z: f.z }, toe = { x: f.x + 0.13, y: f.y + 0.025, z: f.z };
+        limb([heel, toe], dark ? '#e2e8f0' : '#ffffff', 0.075);
+        limb([{ x: lerp(heel.x, toe.x, 0.3), y: lerp(heel.y, toe.y, 0.3) + 0.015, z: f.z }, { x: lerp(heel.x, toe.x, 0.65), y: lerp(heel.y, toe.y, 0.65) + 0.015, z: f.z }], look.accent, 0.022);
       };
-      const leg = (knee, f, dark) => {
-        const ankle = { x: f.x + 0.0, y: f.y + 0.08 };
-        limb([hip, knee, ankle], dark ? look.skinDark : look.skin, 0.12);
-        limb([{ x: ankle.x, y: ankle.y + 0.07 }, ankle], '#ffffff', 0.085);       // chaussette
-        // short noir sur le haut de la cuisse
-        limb([hip, { x: lerp(hip.x, knee.x, 0.6), y: lerp(hip.y, knee.y, 0.6) }], dark ? '#111827' : '#1f2937', 0.17);
+      const leg = (hp, kn, f, dark) => {
+        const an = ankle(f);
+        limb([hp, kn, an], dark ? look.skinDark : look.skin, 0.12);
+        limb([{ x: an.x, y: an.y + 0.07, z: an.z }, an], '#ffffff', 0.09);
+        limb([hp, { x: lerp(hp.x, kn.x, 0.6), y: lerp(hp.y, kn.y, 0.6), z: lerp(hp.z, kn.z, 0.6) }], dark ? '#111827' : '#1f2937', 0.17);
         shoe(f, dark);
       };
-      // jambe gauche (plan arrière), bras libre, jambe droite, buste, tête, bras raquette (plan avant)
-      leg(kneeL, lF, true);
-      limb([{ x: sh.x - 0.03, y: sh.y }, fEl, fHand], look.skinDark, 0.085);
-      dot(fHand, 0.04, look.skinDark);
-      leg(kneeR, rF, false);
-      limb([{ x: hip.x - 0.02, y: hip.y - 0.02 }, { x: hip.x + 0.03, y: hip.y + 0.04 }], '#1f2937', 0.2);   // short (bassin), sous le maillot
-      // buste : maillot avec bande blanche en diagonale
-      limb([{ x: hip.x, y: hip.y + 0.06 }, { x: sh.x, y: sh.y - 0.04 }], look.jersey, 0.31);
-      const tm = (k, off) => ({ x: lerp(hip.x, sh.x, k) + off, y: lerp(hip.y + 0.06, sh.y - 0.04, k) });
-      g.appendChild(createSvgEl('polyline', { points:[tm(0.25, -0.12), tm(0.75, 0.12)].map(P).join(' '), stroke:'#ffffff', 'stroke-width':0.05, 'stroke-linecap':'round', opacity:0.95 }));
-      g.appendChild(createSvgEl('polyline', { points:[tm(0.42, -0.125), tm(0.9, 0.1)].map(P).join(' '), stroke:look.jerseyDark, 'stroke-width':0.02, 'stroke-linecap':'round', opacity:0.55 }));
-      // cou + tête
-      limb([{ x: sh.x + 0.01, y: sh.y - 0.02 }, { x: head.x - 0.01, y: head.y - 0.08 }], look.skin, 0.07);
-      dot(head, BODY.headR, look.skin);
-      dot({ x: head.x - 0.025, y: head.y - 0.005 }, 0.028, look.skinDark);       // oreille
-      // cheveux en pointes (dessus et arrière de la tête)
-      const hx = head.x, hy = -head.y, R = BODY.headR;
-      g.appendChild(createSvgEl('path', { d:`M ${hx+0.11} ${hy-0.05} L ${hx+0.15} ${hy-0.09} L ${hx+0.07} ${hy-0.12} L ${hx+0.1} ${hy-0.19} L ${hx+0.01} ${hy-0.15} L ${hx-0.02} ${hy-0.21} L ${hx-0.06} ${hy-0.14} L ${hx-0.14} ${hy-0.16} L ${hx-0.12} ${hy-0.08} L ${hx-0.19} ${hy-0.05} L ${hx-0.13} ${hy-0.01} L ${hx-0.17} ${hy+0.05} L ${hx-0.1} ${hy+0.05} Q ${hx-0.06} ${hy-0.02} ${hx-0.02} ${hy-0.06} Q ${hx+0.05} ${hy-0.06} ${hx+0.11} ${hy-0.05} Z`, fill:look.hair, stroke:INK, 'stroke-width':0.012, 'stroke-linejoin':'round' }));
-      // visage : œil, sourcil, bouche
-      dot({ x: hx + 0.065, y: head.y - 0.0 }, 0.022, '#111827', 'none');
-      dot({ x: hx + 0.072, y: head.y + 0.007 }, 0.008, '#ffffff', 'none');
-      g.appendChild(createSvgEl('path', { d:`M ${hx+0.04} ${hy-0.045} q 0.03 -0.02 0.06 0`, fill:'none', stroke:look.hair, 'stroke-width':0.012, 'stroke-linecap':'round' }));
-      g.appendChild(createSvgEl('path', { d:`M ${hx+0.06} ${hy+0.06} q 0.03 0.02 0.055 -0.01`, fill:'none', stroke:'#7c2d12', 'stroke-width':0.011, 'stroke-linecap':'round' }));
-      g.appendChild(createSvgEl('path', { d:`M ${hx+R-0.005} ${hy+0.005} l 0.025 0.025 l -0.025 0.008`, fill:look.skin, stroke:INK, 'stroke-width':0.009, 'stroke-linejoin':'round' }));
-      // bras raquette (coude articulé), manche courte, poignet bleu, raquette
-      const rSh = sh;
-      limb([rSh, rEl, rHand], look.skin, 0.09);
-      limb([rSh, { x: lerp(rSh.x, rEl.x, 0.45), y: lerp(rSh.y, rEl.y, 0.45) }], look.jersey, 0.13);   // manche
-      const wb = { x: lerp(rEl.x, rHand.x, 0.78), y: lerp(rEl.y, rHand.y, 0.78) };
-      limb([wb, { x: lerp(rEl.x, rHand.x, 0.9), y: lerp(rEl.y, rHand.y, 0.9) }], '#2563eb', 0.085);  // poignet éponge
-      const rr = createSvgEl('g', { transform:`translate(${rHand.x} ${-rHand.y}) rotate(${-rcAng})` });
-      rr.appendChild(createSvgEl('line', { x1:-0.02, y1:0, x2:0.13, y2:0, stroke:'#111827', 'stroke-width':0.035, 'stroke-linecap':'round' }));
-      rr.appendChild(createSvgEl('line', { x1:0.13, y1:0, x2:0.40, y2:0, stroke:'#94a3b8', 'stroke-width':0.014 }));
-      rr.appendChild(createSvgEl('ellipse', { cx:BODY.racketC, cy:0, rx:0.125, ry:0.1, fill:'url(#stringsM)', stroke:'#1e3a8a', 'stroke-width':0.02 }));
-      g.appendChild(rr);
-      dot(rHand, 0.042, look.skin);
+      const racketArm = () => {
+        limb([shR, elR, hand], look.skin, 0.09);
+        limb([shR, { x: lerp(shR.x, elR.x, 0.45), y: lerp(shR.y, elR.y, 0.45), z: lerp(shR.z, elR.z, 0.45) }], look.jersey, 0.13);
+        const wb0 = { x: lerp(elR.x, hand.x, 0.78), y: lerp(elR.y, hand.y, 0.78), z: lerp(elR.z, hand.z, 0.78) };
+        const wb1 = { x: lerp(elR.x, hand.x, 0.9), y: lerp(elR.y, hand.y, 0.9), z: lerp(elR.z, hand.z, 0.9) };
+        limb([wb0, wb1], '#2563eb', 0.085);
+        const qh = Q(hand), qg = Q(rcG), qt = Q(rcT), qc = Q(rcC);
+        g.appendChild(createSvgEl('line', { x1:qh.x, y1:qh.y, x2:qg.x, y2:qg.y, stroke:'#111827', 'stroke-width':Math.max(1.5, 0.035*ppm), 'stroke-linecap':'round' }));
+        g.appendChild(createSvgEl('line', { x1:qg.x, y1:qg.y, x2:qt.x, y2:qt.y, stroke:'#94a3b8', 'stroke-width':Math.max(1, 0.014*ppm) }));
+        const rot = Math.atan2(qc.y - qh.y, qc.x - qh.x) * 180/Math.PI;
+        const along = Math.hypot(qc.x - qh.x, qc.y - qh.y) / BODY.racketC;
+        g.appendChild(createSvgEl('ellipse', { cx:qc.x, cy:qc.y, rx:Math.max(3, 0.125*along), ry:Math.max(2.5, 0.1*ppm), transform:`rotate(${rot} ${qc.x} ${qc.y})`, fill:'url(#strings)', stroke:'#1e3a8a', 'stroke-width':Math.max(1, 0.02*ppm) }));
+        dot(hand, 0.042, look.skin);
+      };
+      const freeArm = () => { limb([shL, elL, fHand], look.skinDark, 0.085); dot(fHand, 0.04, look.skinDark); };
+      const torso = () => {
+        limb([{ x: hip.x - 0.02, y: hy - 0.02, z: 0 }, { x: hip.x + 0.02, y: hy + 0.05, z: 0 }], '#1f2937', 0.26);     // short (bassin)
+        limb([{ x: hip.x, y: hy + 0.08, z: 0 }, { x: sh.x, y: sh.y - 0.06, z: 0 }], look.jersey, 0.30);
+        limb([{ x: sh.x, y: sh.y - 0.03, z: -SHW + 0.04 }, { x: sh.x, y: sh.y - 0.03, z: SHW - 0.04 }], look.jersey, 0.16);   // épaules
+        const tp = (k, z) => ({ x: lerp(hip.x, sh.x, k) + 0.12*(facingCam >= 0 ? 1 : -1), y: lerp(hy + 0.08, sh.y - 0.06, k), z });
+        if (facingCam > -0.3) g.appendChild(createSvgEl('polyline', { points: pts([tp(0.2, -0.13), tp(0.85, 0.13)]), stroke:'#ffffff', 'stroke-width':Math.max(1, 0.05*ppm), 'stroke-linecap':'round' }));
+        // cou + tête
+        limb([{ x: sh.x + 0.01, y: sh.y - 0.02, z: 0 }, { x: head.x - 0.01, y: head.y - 0.08, z: 0 }], look.skin, 0.07);
+        dot(head, BODY.headR, look.skin);
+        const qh = Q(head);
+        // visage dans le plan avant/haut : vu de dos, on ne voit que les cheveux
+        const fl = Math.hypot(F.x, F.y);
+        let fx = F.x, fy = F.y;
+        if (fl < 0.3*ppm) { fx = (F.x >= 0 ? 1 : -1) * 0.3*ppm; fy = 0; }
+        const hg = createSvgEl('g', { transform:`matrix(${fx} ${fy} ${-U.x} ${-U.y} ${qh.x} ${qh.y})` });
+        if (facingCam < -0.55) {
+          hg.appendChild(createSvgEl('circle', { cx:0, cy:0, r:0.15, fill:look.hair, stroke:INK, 'stroke-width':0.012 }));
+          hg.appendChild(createSvgEl('path', { d:'M -0.15 0.02 L -0.17 -0.06 L -0.1 -0.1 L -0.12 -0.18 L -0.03 -0.15 L 0 -0.22 L 0.05 -0.15 L 0.13 -0.17 L 0.12 -0.09 L 0.17 -0.05 L 0.15 0.03 Q 0 0.06 -0.15 0.02 Z', fill:look.hair, stroke:INK, 'stroke-width':0.012, 'stroke-linejoin':'round' }));
+        } else {
+          hg.appendChild(createSvgEl('circle', { cx:-0.025, cy:0.005, r:0.028, fill:look.skinDark, stroke:INK, 'stroke-width':0.01 }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.11 -0.05 L 0.15 -0.09 L 0.07 -0.12 L 0.1 -0.19 L 0.01 -0.15 L -0.02 -0.21 L -0.06 -0.14 L -0.14 -0.16 L -0.12 -0.08 L -0.19 -0.05 L -0.13 -0.01 L -0.17 0.05 L -0.1 0.05 Q -0.06 -0.02 -0.02 -0.06 Q 0.05 -0.06 0.11 -0.05 Z', fill:look.hair, stroke:INK, 'stroke-width':0.012, 'stroke-linejoin':'round' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.065, cy:0, r:0.022, fill:'#111827' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.072, cy:-0.007, r:0.008, fill:'#ffffff' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.04 -0.045 q 0.03 -0.02 0.06 0', fill:'none', stroke:look.hair, 'stroke-width':0.012, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.06 0.06 q 0.03 0.02 0.055 -0.01', fill:'none', stroke:'#7c2d12', 'stroke-width':0.011, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.145 0.005 l 0.025 0.025 l -0.025 0.008', fill:look.skin, stroke:INK, 'stroke-width':0.009, 'stroke-linejoin':'round' }));
+        }
+        g.appendChild(hg);
+      };
+      // ordre de dessin : le côté le plus éloigné de la caméra d'abord
+      if (rightNear) {
+        leg(hipL, kneeL, footL, true); freeArm(); leg(hipR, kneeR, footR, false); torso(); racketArm();
+      } else {
+        racketArm(); leg(hipR, kneeR, footR, true); torso(); leg(hipL, kneeL, footL, false); freeArm();
+      }
       root.appendChild(g);
-      // étiquette
       const bW = Math.max(54, labelText.length * 7.6 + 18), bY = O.y + 8;
       root.appendChild(createSvgEl('rect', { x:O.x-bW/2, y:bY, width:bW, height:19, rx:9.5, fill:badgeColor, stroke:'#fff', 'stroke-width':1.6 }));
       const lbl = createSvgEl('text', { x:O.x, y:bY+13.5, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':800, 'font-family':'DM Sans,Arial,sans-serif', fill:'#fff' });
