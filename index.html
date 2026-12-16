@@ -919,9 +919,9 @@
   const lerp = (a, b, t) => a + (b-a)*t;
 
   const playerLooks = [
-    { jersey:'#7ed321', jerseyDark:'#3f7d0e', hair:'#b4581b', skin:'#f6c9a4', skinDark:'#e2ad86', accent:'#22c55e' },
-    { jersey:'#ef4444', jerseyDark:'#991b1b', hair:'#3b2a1a', skin:'#d9a27c', skinDark:'#c28a64', accent:'#ef4444' },
-    { jersey:'#f97316', jerseyDark:'#9a3a08', hair:'#1f1a17', skin:'#f0c09a', skinDark:'#dba57f', accent:'#f97316' }
+    { jersey:'#86cf6b', jerseyDark:'#4f9a3a', hair:'#c0703a', skin:'#f8d3b4', skinDark:'#eab996', accent:'#4cc27a', shorts:'#3d4a63' },
+    { jersey:'#f2807a', jerseyDark:'#c2524c', hair:'#5a3d29', skin:'#deac8a', skinDark:'#cc9572', accent:'#f2807a', shorts:'#3d4a63' },
+    { jersey:'#f6a05a', jerseyDark:'#c0702e', hair:'#4a3a30', skin:'#f3c9a6', skinDark:'#e2b08b', accent:'#f6a05a', shorts:'#3d4a63' }
   ];
   const RACKET_READY = 35, RACKET_BACK = 150, RACKET_FOLLOW = -75;
 
@@ -1683,17 +1683,20 @@
 
     return { depth: O.z, draw: (parent) => {
       const root = createSvgEl('g');
-      const INK = '#1e293b';
+      const INK = '#5b6478';                                   // contour doux
+      // contour teinté : version plus foncée de la couleur de remplissage
+      const shade = (hex, f = 0.62) => { const n = parseInt(hex.slice(1), 16); const c = k => Math.round(((n >> k) & 255) * f); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+      const SHORTS = look.shorts || '#3d4a63';
       const sA = cam.P(w.X - 0.45, B.Y, 0), sB2 = cam.P(w.X + 0.45, B.Y, 0), sC = cam.P(w.X, B.Y - 0.35, 0), sD = cam.P(w.X, B.Y + 0.35, 0);
-      root.appendChild(createSvgEl('ellipse', { cx:O.x, cy:O.y, rx:Math.max(6, Math.hypot(sB2.x-sA.x, sB2.y-sA.y)/2), ry:Math.max(2.5, Math.hypot(sD.x-sC.x, sD.y-sC.y)/2), fill:'rgba(5,20,45,0.26)' }));
+      root.appendChild(createSvgEl('ellipse', { cx:O.x, cy:O.y, rx:Math.max(6, Math.hypot(sB2.x-sA.x, sB2.y-sA.y)/2), ry:Math.max(2.5, Math.hypot(sD.x-sC.x, sD.y-sC.y)/2), fill:'rgba(15,35,70,0.16)' }));
       const g = createSvgEl('g');
       const pts = arr => arr.map(p => { const q = Q(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
       const limb = (arr, col, wm) => {
         const pl = pts(arr), wd = Math.max(1.2, wm*ppm);
-        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:INK, 'stroke-width':wd + Math.max(1, 0.022*ppm), 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
+        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke: col[0] === '#' && col.length === 7 ? shade(col) : INK, 'stroke-width':wd + Math.max(0.8, 0.014*ppm), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-opacity':0.85 }));
         g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:col, 'stroke-width':wd, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
       };
-      const dot = (p, rm, col, st=INK) => { const q = Q(p); g.appendChild(createSvgEl('circle', { cx:q.x, cy:q.y, r:Math.max(1, rm*ppm), fill:col, stroke:st, 'stroke-width':Math.max(0.6, 0.012*ppm) })); };
+      const dot = (p, rm, col, st) => { const q = Q(p); g.appendChild(createSvgEl('circle', { cx:q.x, cy:q.y, r:Math.max(1, rm*ppm), fill:col, stroke: st || (col[0] === '#' && col.length === 7 ? shade(col) : INK), 'stroke-width':Math.max(0.5, 0.009*ppm), 'stroke-opacity':0.85 })); };
       const shoe = (f, dark) => {
         const heel = { x: f.x - 0.09, y: f.y + 0.03 + 0.06*toesUp, z: f.z }, toe = { x: f.x + 0.13, y: f.y + 0.025, z: f.z };
         limb([heel, toe], dark ? '#e2e8f0' : '#ffffff', 0.075);
@@ -1701,13 +1704,13 @@
       };
       const leg = (hp, kn, f, dark) => {
         const an = ankle(f);
-        limb([hp, kn, an], dark ? look.skinDark : look.skin, 0.12);
+        limb([hp, kn, an], dark ? look.skinDark : look.skin, 0.125);
         limb([{ x: an.x, y: an.y + 0.07, z: an.z }, an], '#ffffff', 0.09);
-        limb([hp, { x: lerp(hp.x, kn.x, 0.6), y: lerp(hp.y, kn.y, 0.6), z: lerp(hp.z, kn.z, 0.6) }], dark ? '#111827' : '#1f2937', 0.17);
+        limb([hp, { x: lerp(hp.x, kn.x, 0.6), y: lerp(hp.y, kn.y, 0.6), z: lerp(hp.z, kn.z, 0.6) }], dark ? shade(SHORTS, 0.85) : SHORTS, 0.18);
         shoe(f, dark);
       };
       const racketArm = () => {
-        limb([shR, elR, hand], look.skin, 0.09);
+        limb([shR, elR, hand], look.skin, 0.10);
         limb([shR, { x: lerp(shR.x, elR.x, 0.45), y: lerp(shR.y, elR.y, 0.45), z: lerp(shR.z, elR.z, 0.45) }], look.jersey, 0.13);
         const wb0 = { x: lerp(elR.x, hand.x, 0.78), y: lerp(elR.y, hand.y, 0.78), z: lerp(elR.z, hand.z, 0.78) };
         const wb1 = { x: lerp(elR.x, hand.x, 0.9), y: lerp(elR.y, hand.y, 0.9), z: lerp(elR.z, hand.z, 0.9) };
@@ -1718,15 +1721,15 @@
         const rot = Math.atan2(qc.y - qh.y, qc.x - qh.x) * 180/Math.PI;
         const along = Math.hypot(qc.x - qh.x, qc.y - qh.y) / BODY.racketC;
         g.appendChild(createSvgEl('ellipse', { cx:qc.x, cy:qc.y, rx:Math.max(3, 0.125*along), ry:Math.max(2.5, 0.1*ppm), transform:`rotate(${rot} ${qc.x} ${qc.y})`, fill:'url(#strings)', stroke:'#1e3a8a', 'stroke-width':Math.max(1, 0.02*ppm) }));
-        dot(hand, 0.042, look.skin);
+        dot(hand, 0.047, look.skin);
       };
-      const freeArm = () => { limb([shL, elL, fHand], look.skinDark, 0.085); dot(fHand, 0.04, look.skinDark); };
+      const freeArm = () => { limb([shL, elL, fHand], look.skinDark, 0.095); dot(fHand, 0.045, look.skinDark); };
       const torso = () => {
-        limb([{ x: hip.x - 0.02, y: hy - 0.02, z: 0 }, { x: hip.x + 0.02, y: hy + 0.05, z: 0 }], '#1f2937', 0.26);     // short (bassin)
+        limb([{ x: hip.x - 0.02, y: hy - 0.02, z: 0 }, { x: hip.x + 0.02, y: hy + 0.05, z: 0 }], SHORTS, 0.27);     // short (bassin)
         limb([{ x: hip.x, y: hy + 0.08, z: 0 }, { x: sh.x, y: sh.y - 0.06, z: 0 }], look.jersey, 0.30);
         limb([{ x: sh.x, y: sh.y - 0.03, z: -SHW + 0.04 }, { x: sh.x, y: sh.y - 0.03, z: SHW - 0.04 }], look.jersey, 0.16);   // épaules
         const tp = (k, z) => ({ x: lerp(hip.x, sh.x, k) + 0.12*(facingCam >= 0 ? 1 : -1), y: lerp(hy + 0.08, sh.y - 0.06, k), z });
-        if (facingCam > -0.3) g.appendChild(createSvgEl('polyline', { points: pts([tp(0.2, -0.13), tp(0.85, 0.13)]), stroke:'#ffffff', 'stroke-width':Math.max(1, 0.05*ppm), 'stroke-linecap':'round' }));
+        if (facingCam > -0.3) g.appendChild(createSvgEl('polyline', { points: pts([tp(0.2, -0.13), tp(0.85, 0.13)]), stroke:'#ffffff', 'stroke-width':Math.max(1, 0.06*ppm), 'stroke-linecap':'round', opacity:0.45 }));
         // cou + tête
         limb([{ x: sh.x + 0.01, y: sh.y - 0.02, z: 0 }, { x: head.x - 0.01, y: head.y - 0.08, z: 0 }], look.skin, 0.07);
         dot(head, BODY.headR, look.skin);
@@ -1737,16 +1740,18 @@
         if (fl < 0.3*ppm) { fx = (F.x >= 0 ? 1 : -1) * 0.3*ppm; fy = 0; }
         const hg = createSvgEl('g', { transform:`matrix(${fx} ${fy} ${-U.x} ${-U.y} ${qh.x} ${qh.y})` });
         if (facingCam < -0.55) {
-          hg.appendChild(createSvgEl('circle', { cx:0, cy:0, r:0.15, fill:look.hair, stroke:INK, 'stroke-width':0.012 }));
-          hg.appendChild(createSvgEl('path', { d:'M -0.15 0.02 L -0.17 -0.06 L -0.1 -0.1 L -0.12 -0.18 L -0.03 -0.15 L 0 -0.22 L 0.05 -0.15 L 0.13 -0.17 L 0.12 -0.09 L 0.17 -0.05 L 0.15 0.03 Q 0 0.06 -0.15 0.02 Z', fill:look.hair, stroke:INK, 'stroke-width':0.012, 'stroke-linejoin':'round' }));
+          hg.appendChild(createSvgEl('circle', { cx:0, cy:0, r:0.15, fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01 }));
+          hg.appendChild(createSvgEl('path', { d:'M -0.16 0.02 Q -0.19 -0.19 0 -0.2 Q 0.19 -0.19 0.16 0.02 Q 0 0.08 -0.16 0.02 Z', fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01, 'stroke-linejoin':'round' }));
         } else {
-          hg.appendChild(createSvgEl('circle', { cx:-0.025, cy:0.005, r:0.028, fill:look.skinDark, stroke:INK, 'stroke-width':0.01 }));
-          hg.appendChild(createSvgEl('path', { d:'M 0.11 -0.05 L 0.15 -0.09 L 0.07 -0.12 L 0.1 -0.19 L 0.01 -0.15 L -0.02 -0.21 L -0.06 -0.14 L -0.14 -0.16 L -0.12 -0.08 L -0.19 -0.05 L -0.13 -0.01 L -0.17 0.05 L -0.1 0.05 Q -0.06 -0.02 -0.02 -0.06 Q 0.05 -0.06 0.11 -0.05 Z', fill:look.hair, stroke:INK, 'stroke-width':0.012, 'stroke-linejoin':'round' }));
-          hg.appendChild(createSvgEl('circle', { cx:0.065, cy:0, r:0.022, fill:'#111827' }));
-          hg.appendChild(createSvgEl('circle', { cx:0.072, cy:-0.007, r:0.008, fill:'#ffffff' }));
+          hg.appendChild(createSvgEl('circle', { cx:-0.025, cy:0.005, r:0.028, fill:look.skinDark, stroke:shade(look.skinDark), 'stroke-width':0.008 }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.13 -0.06 Q 0.12 -0.18 0.0 -0.185 Q -0.14 -0.19 -0.175 -0.06 Q -0.185 0.04 -0.13 0.08 Q -0.1 0.01 -0.05 -0.02 Q 0.0 -0.06 0.05 -0.05 Q 0.1 -0.03 0.13 -0.06 Z', fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01, 'stroke-linejoin':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M -0.02 -0.18 q 0.05 -0.06 0.1 -0.02', fill:'none', stroke:look.hair, 'stroke-width':0.03, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.075, cy:0.05, r:0.028, fill:'#f19a9a', opacity:0.45 }));
+          hg.appendChild(createSvgEl('circle', { cx:0.065, cy:0, r:0.022, fill:'#2b3445' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.073, cy:-0.008, r:0.009, fill:'#ffffff' }));
           hg.appendChild(createSvgEl('path', { d:'M 0.04 -0.045 q 0.03 -0.02 0.06 0', fill:'none', stroke:look.hair, 'stroke-width':0.012, 'stroke-linecap':'round' }));
           hg.appendChild(createSvgEl('path', { d:'M 0.06 0.06 q 0.03 0.02 0.055 -0.01', fill:'none', stroke:'#7c2d12', 'stroke-width':0.011, 'stroke-linecap':'round' }));
-          hg.appendChild(createSvgEl('path', { d:'M 0.145 0.005 l 0.025 0.025 l -0.025 0.008', fill:look.skin, stroke:INK, 'stroke-width':0.009, 'stroke-linejoin':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.145 0.005 l 0.025 0.025 l -0.025 0.008', fill:look.skin, stroke:shade(look.skin), 'stroke-width':0.008, 'stroke-linejoin':'round' }));
         }
         g.appendChild(hg);
       };
