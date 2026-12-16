@@ -488,12 +488,13 @@
     <div class="tool-section pf-wizard" id="pfWizard" hidden>
       <div class="tool-label">Poste fixe · écrire la situation</div>
       <button class="pf-step" id="pfStep1"><b>1</b><span>Zone du poste fixe<small id="pfStep1Info">touche une ou plusieurs cases voisines</small></span></button>
-      <button class="pf-step" id="pfStep2"><b>2</b><span>Zones visées chez l'élève<small id="pfStep2Info">touche les cases visées</small></span></button>
+      <div class="pf-order pf-who">Qui est en poste fixe ? <button id="pfWhoPartner" class="form-btn">Le partenaire</button><button id="pfWhoMe" class="form-btn">Moi (l'élève)</button></div>
+      <button class="pf-step" id="pfStep2"><b>2</b><span><span id="pfStep2Title">Zones visées chez l'élève</span><small id="pfStep2Info">touche les cases visées</small></span></button>
       <div class="pf-step pf-step3"><b>3</b><span>Animation automatique
         <small class="pf-count">Frappes : <button id="pfMinus" aria-label="Moins de frappes">−</button><output id="pfCount">10</output><button id="pfPlus" aria-label="Plus de frappes">+</button></small>
         <small class="pf-order">Difficulté : <button id="pfRoutine" class="form-btn">Routinier</button><button id="pfRandom" class="form-btn">Aléatoire</button></small></span></div>
       <button class="pf-play" id="pfPlay">▶ Lancer l'animation</button>
-      <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
+      <div class="pf-note" id="pfNote">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
     </div>
 
     <div class="tool-section pf-wizard" id="mtWizard" hidden></div>
@@ -509,6 +510,14 @@
         <small class="pf-order">Difficulté : <button id="mvRoutine" class="form-btn">Routinier</button><button id="mvRandom" class="form-btn">Aléatoire</button></small></span></div>
       <button class="pf-play" id="mvPlay">▶ Lancer l'animation</button>
       <div class="pf-note">Le distributeur ne bouge pas et ne récupère aucun volant. Le coup de l'élève dépend de la zone qu'il vise.</div>
+    </div>
+
+    <div class="tool-section pf-wizard" id="libreGuide" hidden>
+      <div class="tool-label">Libre · créer ma forme de travail</div>
+      <div class="pf-step pf-step3"><b>1</b><span>Place les joueurs<small>Choisis un joueur puis touche sa case (2e partenaire possible).</small></span></div>
+      <div class="pf-step pf-step3"><b>2</b><span>Dessine les frappes<small>Choisis un coup, touche la zone de départ puis la zone d'arrivée. Ensuite, touche seulement la zone visée : la frappe part de l'arrivée précédente.</small></span></div>
+      <div class="pf-step pf-step3"><b>3</b><span>Pose des zones<small>Autorisée, interdite, bonus, malus ou plot de replacement.</small></span></div>
+      <div class="pf-step pf-step3"><b>4</b><span>Visualise et explique<small>« Visualiser les frappes », puis remplis but, consignes et critères de réussite à droite.</small></span></div>
     </div>
 
     <details class="free-tools" id="freeTools">
@@ -632,8 +641,13 @@
     posteFixe: {
       label: 'Poste fixe',
       help: `Le partenaire se place dans une zone et lance les volants depuis cette zone pour créer une continuité pour celui qui travaille. Utile pour faire travailler l'atteinte d'une zone précise ou la réalisation d'un coup précis à partir de plusieurs endroits du terrain. Peut également servir pour améliorer le déplacement de celui qui travaille.`
+    },
+    libre: {
+      label: 'Libre',
+      help: `Tu inventes ta propre forme de travail avec les outils : place les joueurs, dessine les frappes (coup, zone de départ, zone d'arrivée), pose des zones (autorisées, interdites, bonus, malus, plots), puis visualise. Explique ensuite dans les consignes qui fait quoi et comment on réussit.`
     }
   };
+
 
 
   const shots = {
@@ -983,9 +997,13 @@
     return raw.split(/\s+/)[0] || 'Élève';
   }
 
+  // poste fixe tenu par l'élève : il apprend à viser des zones sans se déplacer, le partenaire se déplace
+  const pfEleveFixe = s => s.workKey === 'posteFixe' && s.posteFixe?.who === 'eleve';
+  const lookIdx = idx => pfEleveFixe(getSituation()) && idx < 2 ? 1 - idx : idx;
   function getPlayerDisplayLabel(player, idx) {
-    if (idx === 0) return getStudentFirstName();
     const s = getSituation();
+    if (pfEleveFixe(s) && idx < 2) return idx === 1 ? `${getStudentFirstName()} · poste fixe` : 'Partenaire';
+    if (idx === 0) return getStudentFirstName();
     if (idx === 1 && s.workKey === 'posteFixe') return 'Poste fixe';
     if (idx === 1 && s.workKey === 'matchTheme') return 'Adversaire';
     const secondPartnerUsed = !!s.players[2]?.zoneId;
@@ -1138,6 +1156,8 @@
       b.textContent = val.label;
       b.onpointerdown = (e) => {
         e.preventDefault();
+        { const prev = getSituation().workKey;                // passer en Libre : on repart d'un terrain sans les frappes générées par un assistant
+          if (key === 'libre' && ['posteFixe', 'multivolant', 'matchTheme'].includes(prev)) getSituation().shots = []; }
         getSituation().workKey = key;
         if (key === 'posteFixe') { const sp = getSituation(); pfData(sp); state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
         else if (key === 'matchTheme') { const sp = getSituation(); mtData(sp); mtEnsurePlayers(sp); state.ui.activeMode = 'placement'; }
@@ -1155,7 +1175,7 @@
     getSituation().players.forEach((player, idx) => {
       const b = document.createElement('button');
       b.className = 'player-chip' + (state.ui.activePlayer === idx ? ' active' : '');
-      b.style.setProperty('--c', idx === 0 ? '#16a34a' : '#dc2626');
+      b.style.setProperty('--c', lookIdx(idx) === 0 ? '#16a34a' : '#dc2626');
       b.textContent = getPlayerDisplayLabel(player, idx);
       b.onpointerdown = (e) => { e.preventDefault(); state.ui.activePlayer = idx; state.ui.activeMode = 'placement'; stopPlayback(false); renderAll(); };
       playerButtons.appendChild(b);
@@ -1170,6 +1190,12 @@
         pfStep1.className = 'pf-step' + (state.ui.activeMode === 'pfPoste' ? ' active' : placed ? ' done' : '');
         pfStep2.className = 'pf-step' + (state.ui.activeMode === 'pfCible' ? ' active' : nT ? ' done' : '');
         pfStep1Info.textContent = nP ? `${nP} case${nP > 1 ? 's' : ''} ✓ (cases voisines ; re-touche pour enlever)` : 'touche une ou plusieurs cases voisines';
+        const me = pf.who === 'eleve';
+        document.getElementById('pfWhoPartner').classList.toggle('active', !me);
+        document.getElementById('pfWhoMe').classList.toggle('active', me);
+        document.getElementById('pfStep2Title').textContent = me ? 'Zones que je vise chez le partenaire' : 'Zones visées chez l\'élève';
+        document.getElementById('pfNote').textContent = me ? 'Tu es en poste fixe : tu ne te déplaces pas et tu apprends à viser les zones pour déplacer ton partenaire. Il te renvoie toujours le volant.'
+          : 'L\'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.';
         pfStep2Info.textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases visées';
         pfCount.textContent = pf.count;
         document.getElementById('pfRoutine').classList.toggle('active', pf.order !== 'aleatoire');
@@ -1912,7 +1938,7 @@
     s.players.forEach((player, idx) => {
       const pose = poses[idx];
       if (!pose) return;
-      drawVectorPlayer(g, pose, playerLooks[idx] || playerLooks[1], getPlayerDisplayLabel(player, idx), idx === 0 ? '#16a34a' : '#dc2626');
+      drawVectorPlayer(g, pose, playerLooks[lookIdx(idx)] || playerLooks[1], getPlayerDisplayLabel(player, idx), lookIdx(idx) === 0 ? '#16a34a' : '#dc2626');
     });
     svg.appendChild(g);
   }
@@ -1996,7 +2022,7 @@
       } else {
         const F = s.players[1].zoneId && zoneById[s.players[1].zoneId];
         if (!F) { state.ui.activeMode = 'pfPoste'; renderAll(); return; }
-        if (z.side === F.side) { flash('Vise le camp de l\'élève'); renderAll(); return; }
+        if (z.side === F.side) { flash('Vise le camp d\'en face'); renderAll(); return; }
         const k = pf.targets.indexOf(zoneId);
         if (k >= 0) pf.targets.splice(k, 1); else pf.targets.push(zoneId);
       }
@@ -2040,7 +2066,7 @@
         let from = null, type = state.ui.activeShot;
         if (F && zz.side !== F.side) { from = F; type = 'service'; }                                   // lancer du distributeur
         else if (F && lastEnd && lastEnd.side !== F.side && zz.side === F.side) from = lastEnd;          // renvoi de l'élève
-        else if (s.workKey === 'routine' && lastEnd && lastEnd.side !== zz.side) from = lastEnd;
+        else if ((s.workKey === 'routine' || s.workKey === 'libre') && lastEnd && lastEnd.side !== zz.side) from = lastEnd;
         if (from) {
           if (type === 'service' && s.shots.length && !(F && from === F)) type = feedShot(from, zz);   // le service ne compte qu'au 1er geste
           s.shots.push({ type, startZoneId: from.id, endZoneId: zoneId });
@@ -2123,7 +2149,7 @@
     else if (state.ui.activeMode === 'mvEnvoi') txt = `🏸 Étape 2 : touche les zones où le distributeur envoie, chez l'élève (ou « Tout terrain »)`;
     else if (state.ui.activeMode === 'mvCible') txt = `🎯 Étape 3 : touche les zones visées par l'élève, chez le distributeur (${(s.multi?.targets || []).length} choisie·s)`;
     else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
-    else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
+    else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp ${s.posteFixe?.who === 'eleve' ? 'du partenaire' : 'de l\'élève'} (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
     else if (state.ui.activeMode === 'zone' && s.workKey === 'matchTheme' && state.ui.mtFor != null) {
       const i = state.ui.mtFor, nm = getPlayerDisplayLabel(s.players[i], i);
       txt = state.ui.activeZoneType === 'plot' ? `🔶 Touche la case du plot où ${nm} doit se replacer (dans son camp)`
@@ -2695,7 +2721,7 @@
     const items = [netItem(cam)];
     s.players.forEach((pl, idx) => {
       if (!poses[idx]) return;
-      items.push(playerItem(cam, poses[idx], playerLooks[idx] || playerLooks[1], getPlayerDisplayLabel(pl, idx), idx === 0 ? '#16a34a' : '#dc2626'));
+      items.push(playerItem(cam, poses[idx], playerLooks[lookIdx(idx)] || playerLooks[1], getPlayerDisplayLabel(pl, idx), lookIdx(idx) === 0 ? '#16a34a' : '#dc2626'));
     });
     items.sort((a, b) => b.depth - a.depth).forEach(it => it.draw(svg));
     svg.appendChild(air);
@@ -2784,6 +2810,7 @@
     const nm0 = getPlayerDisplayLabel(s.players[0], 0), nm1 = getPlayerDisplayLabel(s.players[1], 1);
     if (s.workKey === 'posteFixe') {
       const pf = pfData(s); if (!pf.posts.length) return 'Étape 1 : place le poste fixe sur le terrain.';
+      if (pf.who === 'eleve') return `<b>${esc(getStudentFirstName())}</b> est en poste fixe : il ne se déplace pas et vise ${zs(pf.targets.length)} chez le partenaire (${pf.order === 'aleatoire' ? 'ordre aléatoire' : 'toujours le même ordre'}) pour le déplacer. Le partenaire renvoie toujours vers le poste fixe.<ul><li>Mes coups : ${count(s.shots.filter((_, i) => !(i % 2))) || '—'}</li><li>Coups du partenaire : ${count(s.shots.filter((_, i) => i % 2)) || '—'}</li></ul>`;
       return `<b>Le poste fixe</b> envoie vers ${zs(pf.targets.length)} (${pf.order === 'aleatoire' ? 'ordre aléatoire' : 'toujours le même ordre'}). <b>${esc(nm0)}</b> renvoie toujours vers le poste fixe.<ul><li>Coups de l'élève : ${count(s.shots.filter((_, i) => i % 2)) || '—'}</li><li>Coups du poste fixe : ${count(s.shots.filter((_, i) => !(i % 2))) || '—'}</li></ul>`;
     }
     if (s.workKey === 'multivolant') {
@@ -2793,6 +2820,11 @@
     if (s.workKey === 'routine') {
       if (!s.shots.length) return 'Choisis un coup puis touche la zone de départ et la zone d\'arrivée. Les frappes suivantes partent de l\'arrivée précédente.';
       return `<b>Enchaînement répété sans fin :</b><ul>${s.shots.map((sh, i) => `<li>${i + 1}. ${esc(shots[sh.type]?.label || '')}</li>`).join('')}</ul>Le service ne compte que pour le premier geste.`;
+    }
+    if (s.workKey === 'libre') {
+      const nz = s.zoneAnnotations.length;
+      if (!s.shots.length && !nz) return 'Forme libre : place les joueurs, dessine les frappes et pose des zones avec les outils à gauche.';
+      return `<b>Ma forme de travail :</b><ul>${s.shots.map((sh, i) => `<li>${i + 1}. ${esc(shots[sh.type]?.label || '')}</li>`).join('')}</ul>${nz ? `${nz} zone(s) posée(s) sur le terrain.` : ''}`;
     }
     if (s.workKey === 'matchTheme') {
       const t = mtData(s), lines = [0, 1].map(i => {
@@ -2841,7 +2873,8 @@
     }
     // outils libres : ouverts pour la routine (on y saisit les frappes), repliés pour les formes avec assistant
     const ft = document.getElementById('freeTools');
-    if (ft.dataset.work !== s.workKey) { ft.dataset.work = s.workKey; ft.open = s.workKey === 'routine'; }
+    if (ft.dataset.work !== s.workKey) { ft.dataset.work = s.workKey; ft.open = s.workKey === 'routine' || s.workKey === 'libre'; }
+    document.getElementById('libreGuide').hidden = s.workKey !== 'libre';
   }
 
   [studentName, theme, themeWhy, situationTitle, deviceText, goalText, successText].forEach(el => el.addEventListener('input', () => { saveState(); renderAll(); }));
@@ -2975,6 +3008,9 @@
   const pfSetCount = d => { const sp = getSituation(), pf = pfData(sp); pf.count = Math.max(2, Math.min(30, pf.count + d)); buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
   document.getElementById('pfMinus').onclick = () => pfSetCount(-1);
   document.getElementById('pfPlus').onclick = () => pfSetCount(+1);
+  const pfSetWho = w => { const sp = getSituation(), pf = pfData(sp); pf.who = w; stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('pfWhoPartner').onclick = () => pfSetWho('partenaire');
+  document.getElementById('pfWhoMe').onclick = () => pfSetWho('eleve');
   const pfSetOrder = o => { const sp = getSituation(), pf = pfData(sp); pf.order = o; pf.seed = Date.now() % 100000; buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
   document.getElementById('pfRoutine').onclick = () => pfSetOrder('routine');
   document.getElementById('pfRandom').onclick = () => pfSetOrder('aleatoire');
