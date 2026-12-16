@@ -181,6 +181,15 @@
     .pf-play { background:#ff6a13; color:#fff; border:none; border-radius:999px; padding:7px 10px; font-weight:800; font-size:.76rem; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
     .pf-play:disabled { opacity:.45; cursor:not-allowed; }
     .pf-note { font-size:.64rem; color:#475569; }
+    .mt-card { background:#fff; border:1.5px solid rgba(18,84,204,.18); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; gap:5px; }
+    .mt-card h4 { margin:0; font-size:.76rem; color:#0f2a5c; display:flex; align-items:center; gap:6px; }
+    .mt-card h4 i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .mt-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:.66rem; color:#475569; }
+    .mt-row .form-btn { padding:2px 7px; font-size:.66rem; }
+    .form-btn.st-bonus { background:#fef3c7; border-color:#c99700; color:#8a6400; }
+    .form-btn.st-malus { background:#ffe4e6; border-color:#d32f2f; color:#b71c1c; }
+    .form-btn.st-interdite { background:#334155; border-color:#334155; color:#fff; text-decoration:line-through; }
+    .mt-score { background:#0f2a5c; color:#fff; border-radius:10px; padding:6px 8px; font-size:.72rem; font-weight:700; }
     .formation { margin-top:4px; display:flex; flex-direction:column; gap:3px; }
     .formation[hidden] { display:none; }
     .formation-label { font-size:0.68rem; color:#475569; font-weight:600; }
@@ -375,6 +384,8 @@
       <button class="pf-play" id="pfPlay">▶ Lancer l'animation</button>
       <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
     </div>
+
+    <div class="tool-section pf-wizard" id="mtWizard" hidden></div>
 
     <div class="tool-section pf-wizard" id="mvWizard" hidden>
       <div class="tool-label">Multivolant · écrire la situation</div>
@@ -691,6 +702,108 @@
     }
     s.shots = out;
   }
+  /* ══ MATCH À THÈME : un thème par joueur (ou aucun, ou le même pour les deux), puis simulation d'un point ══
+     Frappes : normale / valorisée (bonus) / malus / interdite. Zones : annotations Bonus / Malus / Interdite posées
+     dans le camp d'en face (elles comptent pour celui qui y envoie le volant). Plot : replacement obligatoire. */
+  const ST_CYCLE = ['', 'bonus', 'malus', 'interdite'];
+  const ST_ICON = { bonus:'★ ', malus:'− ', interdite:'⛔ ' };
+  function mtData(s) {
+    const t = s.theme || (s.theme = {});
+    if (!Array.isArray(t.p)) t.p = [{ mode:'none', shots:{}, plot:false }, { mode:'none', shots:{}, plot:false }];
+    t.p.forEach(r => { if (!r.shots) r.shots = {}; });
+    if (!t.seed) t.seed = 1;
+    return t;
+  }
+  function mtEnsurePlayers(s) {
+    if (!s.players[0].zoneId) s.players[0].zoneId = getZoneFromPoint(sideCenters.left.x, sideCenters.left.y)?.id || null;
+    if (!s.players[1].zoneId || zoneById[s.players[1].zoneId]?.side === zoneById[s.players[0].zoneId]?.side) {
+      const c = zoneById[s.players[0].zoneId]?.side === 'right' ? sideCenters.left : sideCenters.right;
+      s.players[1].zoneId = getZoneFromPoint(c.x, c.y)?.id || null;
+    }
+    if (s.players[2]) s.players[2].zoneId = null;
+  }
+  const mirrorZone = z => getZoneFromPoint(2*geometry.x[3] - z.cx, geometry.y[0] + geometry.y[4] - z.cy);
+  // règles effectives du joueur i : frappes, zones visées (camp d'en face), plot de replacement (son camp)
+  function mtRules(s, i) {
+    const t = mtData(s), r = t.p[i];
+    const sideI = zoneById[s.players[i].zoneId]?.side || (i ? 'right' : 'left'), opp = sideI === 'left' ? 'right' : 'left';
+    if (r.mode === 'none') return { on:false, shots:{}, zones:{}, plot:null, side:sideI, opp };
+    const same = r.mode === 'same', src = same ? t.p[0] : r;
+    const zonesMap = {}, plots = [];
+    s.zoneAnnotations.forEach(a => {
+      const z = zoneById[a.zoneId]; if (!z) return;
+      if (a.type === 'plot') { if (z.side === sideI) plots.push(z); else if (same) { const m = mirrorZone(z); if (m && m.side === sideI) plots.push(m); } return; }
+      if (!['bonus', 'malus', 'interdite'].includes(a.type)) return;
+      if (z.side === opp) zonesMap[z.id] = a.type;
+      else if (same && t.p[0].mode !== 'none') { const m = mirrorZone(z); if (m && m.side === opp && !zonesMap[m.id]) zonesMap[m.id] = a.type; }
+    });
+    return { on:true, shots: src.shots || {}, zones: zonesMap, plot: src.plot ? plots[0] || null : null, side:sideI, opp };
+  }
+  function themePlot(s, i) {
+    if (s.workKey !== 'matchTheme' || i > 1) return null;
+    return mtRules(s, i).plot;
+  }
+  const SHOT_DEPTH = { degage:['fond'], lob:['fond'], amorti:['avant'], contreAmorti:['avant'], smash:['milieu', 'fond'], drive:['milieu'], kill:['avant', 'milieu'] };
+  const SHOT_ATTACK = { smash:1.2, kill:1.4, amorti:0.9, contreAmorti:0.8, drive:0.7, degage:0.6, lob:0.5 };
+  const WIN_P = { smash:0.30, kill:0.45, amorti:0.14, contreAmorti:0.16, drive:0.10, degage:0.05, lob:0.04 };
+  function shotOptions(depth, incoming) {
+    const low = ['smash', 'kill', 'drive'].includes(incoming), short = ['amorti', 'contreAmorti', 'service'].includes(incoming);
+    if (depth === 'fond') return low ? ['lob', 'drive', 'degage'] : ['degage', 'amorti', 'smash'];
+    if (depth === 'milieu') return low ? ['drive', 'lob', 'contreAmorti'] : ['smash', 'amorti', 'degage', 'drive'];
+    if (incoming === 'contreAmorti') return ['contreAmorti', 'lob', 'kill'];   // filet un peu haut : on peut tuer
+    return short ? ['contreAmorti', 'lob'] : ['contreAmorti', 'lob', 'drive'];
+  }
+  function buildThemeRally(s) {
+    const t = mtData(s); mtEnsurePlayers(s);
+    const rand = rng(t.seed || 1), R = [mtRules(s, 0), mtRules(s, 1)];
+    const home = i => { const p = R[i].plot; return p ? { x:p.cx, y:p.cy } : sideCenters[R[i].side]; };
+    const tagOf = (r, type, z) => {
+      const tags = [];
+      if (r.on && r.shots[type] === 'bonus') tags.push('★ frappe'); if (r.on && r.shots[type] === 'malus') tags.push('− frappe');
+      if (r.on && r.zones[z.id] === 'bonus') tags.push('★ zone');    if (r.on && r.zones[z.id] === 'malus') tags.push('− zone');
+      return tags;
+    };
+    // service : de la zone de service vers le carré adverse (court ou long), en respectant zones et frappes
+    const sd = R[0].side === 'left' ? 1 : -1, xN = geometry.x[3], yMid = (geometry.y[2] + geometry.y[3]) / 2, yOpp = (geometry.y[1] + geometry.y[2]) / 2;
+    const S = getZoneFromPoint(xN - sd*(2.6*PLAN_PER_M), yMid);
+    const serveTargets = [getZoneFromPoint(xN + sd*(2.3*PLAN_PER_M), yOpp), getZoneFromPoint(xN + sd*(5.9*PLAN_PER_M), yOpp)].filter(z => z && R[0].zones[z.id] !== 'interdite');
+    const zScore = (r, z) => !r.on ? 0 : r.zones[z.id] === 'bonus' ? 3 : r.zones[z.id] === 'malus' ? -3 : 0;
+    const T0 = (serveTargets.length ? serveTargets : [getZoneFromPoint(xN + sd*(2.3*PLAN_PER_M), yOpp)]).reduce((b, z) => zScore(R[0], z) + rand() > zScore(R[0], b) + rand() ? z : b);
+    const out = [{ type:'service', startZoneId:S.id, endZoneId:T0.id, by:0, tags:tagOf(R[0], 'service', T0) }];
+    let at = T0, incoming = 'service', hitter = 1;
+    const maxN = 5 + Math.floor(rand() * 5);
+    for (let n = 1; n < 14; n++) {
+      const r = R[hitter], other = 1 - hitter, H = home(other);
+      let opts = shotOptions(depthOf(at), incoming).filter(k => !(r.on && r.shots[k] === 'interdite'));
+      if (!opts.length) opts = Object.keys(SHOT_DEPTH).filter(k => !(r.on && r.shots[k] === 'interdite'));
+      if (!opts.length) opts = ['lob'];
+      let best = null;
+      opts.forEach(k => {
+        const kScore = SHOT_ATTACK[k] + (r.on && r.shots[k] === 'bonus' ? 3 : 0) - (r.on && r.shots[k] === 'malus' ? 3 : 0);
+        sideZones(r.opp).forEach(z => {
+          if (!SHOT_DEPTH[k].includes(depthOf(z))) return;
+          if (r.on && r.zones[z.id] === 'interdite') return;
+          const sc = kScore + zScore(r, z) + Math.hypot(z.cx - H.x, z.cy - H.y) / 180 + rand() * 1.6;
+          if (!best || sc > best.sc) best = { k, z, sc };
+        });
+      });
+      if (!best) { const z = sideZones(r.opp).find(z => depthOf(z) === 'fond' && !(r.on && r.zones[z.id] === 'interdite')) || sideZones(r.opp)[0]; best = { k:'lob', z }; }
+      const tags = tagOf(r, best.k, best.z);
+      const p = n < 2 ? 0 : n >= maxN ? 1 : WIN_P[best.k] + (tags.includes('★ zone') && !['degage', 'lob'].includes(best.k) ? 0.12 : 0);
+      const win = rand() < p;
+      out.push({ type:best.k, startZoneId:at.id, endZoneId:best.z.id, by:hitter, tags, win });
+      if (win) break;
+      at = best.z; incoming = best.k; hitter = other;
+    }
+    // décompte : 1 point au gagnant (+1 par bonus de la frappe gagnante, −1 par malus) ; chaque malus joué en cours d'échange coûte 1 point
+    const last = out[out.length - 1], pts = [0, 0];
+    out.forEach(sh => { if (sh !== last) pts[sh.by] -= sh.tags.filter(x => x[0] === '−').length; });
+    pts[last.by] += 1 + last.tags.filter(x => x[0] === '★').length - last.tags.filter(x => x[0] === '−').length;
+    t.result = { winner:last.by, pts, detail:last.tags };
+    s.players[0].zoneId = S.id;                         // le serveur se place dans sa zone de service
+    s.shots = out;
+  }
+
   /* ── ROUTINE : les frappes fixées se répètent à l'infini ; on repart toujours de la trajectoire précédente.
      Le service ne compte que pour le 1er geste : au tour suivant, on garde la zone visée et on choisit un vrai coup. ── */
   function routineCycle(list) {
@@ -716,6 +829,7 @@
     if (idx === 0) return getStudentFirstName();
     const s = getSituation();
     if (idx === 1 && s.workKey === 'posteFixe') return 'Poste fixe';
+    if (idx === 1 && s.workKey === 'matchTheme') return 'Adversaire';
     const secondPartnerUsed = !!s.players[2]?.zoneId;
     if (idx === 1) return secondPartnerUsed ? 'Partenaire 1' : 'Partenaire';
     if (idx === 2) return 'Partenaire 2';
@@ -862,6 +976,7 @@
         e.preventDefault();
         getSituation().workKey = key;
         if (key === 'posteFixe') { const sp = getSituation(); pfData(sp); state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
+        else if (key === 'matchTheme') { const sp = getSituation(); mtData(sp); mtEnsurePlayers(sp); state.ui.activeMode = 'placement'; }
         else if (key === 'multivolant') { const sp = getSituation(), m = mvData(sp); state.ui.activeMode = !m.post ? 'mvPoste' : (m.sends.length || m.all) ? 'mvCible' : 'mvEnvoi'; }
         else if (/^(pf|mv)/.test(state.ui.activeMode)) state.ui.activeMode = 'placement';
         workAdvice.value = val.help;
@@ -897,6 +1012,55 @@
         document.getElementById('pfRandom').classList.toggle('active', pf.order === 'aleatoire');
         pfPlay.disabled = !(placed && nT);
         pfPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
+      }
+    }
+
+    /* Assistant match à thème */
+    { const sp = getSituation(), on = sp.workKey === 'matchTheme', box = document.getElementById('mtWizard');
+      box.hidden = !on;
+      const key = on ? JSON.stringify([sp.theme, !!playback.active, state.ui.activeMode, state.ui.activeZoneType, state.ui.mtFor, sp.zoneAnnotations, sp.players.map(p => p.zoneId), state.meta.studentName]) : '';
+      if (on && box.dataset.key !== key) {                 // reconstruit seulement si quelque chose a changé (pas à chaque image)
+        box.dataset.key = key;
+        const t = mtData(sp); box.innerHTML = '';
+        const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        const btn = (txt, cls, fn) => { const b = el('button', 'form-btn' + (cls ? ' ' + cls : ''), txt); b.onclick = e => { e.preventDefault(); fn(); }; return b; };
+        const upd = f => { f(); t.result = null; stopPlayback(false); buildThemeRally(sp); saveState(); renderAll(); };
+        box.appendChild(el('div', 'tool-label', 'Match à thème · thème de chaque joueur'));
+        [0, 1].forEach(i => {
+          const r = t.p[i], name = getPlayerDisplayLabel(sp.players[i], i), card = el('div', 'mt-card');
+          const h = el('h4'); const dot = el('i'); dot.style.background = i ? '#dc2626' : '#16a34a'; h.append(dot, `Thème de ${name}`); card.appendChild(h);
+          const modes = el('div', 'mt-row');
+          [['none', 'Aucun'], ['on', 'Un thème']].concat(i ? [['same', `Le même que ${getPlayerDisplayLabel(sp.players[0], 0)}`]] : [])
+            .forEach(([k, lab]) => modes.appendChild(btn(lab, r.mode === k ? 'active' : '', () => upd(() => { r.mode = k; }))));
+          card.appendChild(modes);
+          if (r.mode === 'on') {
+            const shotsRow = el('div', 'mt-row'); shotsRow.appendChild(el('span', '', 'Frappes (touche pour changer) :'));
+            Object.keys(shots).forEach(k => {
+              const st = r.shots[k] || '';
+              shotsRow.appendChild(btn((ST_ICON[st] || '') + shots[k].label, st ? 'st-' + st : '', () => upd(() => { r.shots[k] = ST_CYCLE[(ST_CYCLE.indexOf(st) + 1) % ST_CYCLE.length]; if (!r.shots[k]) delete r.shots[k]; })));
+            });
+            card.appendChild(shotsRow);
+            const R = mtRules(sp, i), nz = Object.keys(R.zones).length;
+            const zr = el('div', 'mt-row'); zr.appendChild(el('span', '', `Zones visées dans le camp d'en face${nz ? ` (${nz})` : ''} :`));
+            [['bonus', '★ Bonus'], ['malus', '− Malus'], ['interdite', '⛔ Interdite']].forEach(([k, lab]) => zr.appendChild(btn(lab, state.ui.activeMode === 'zone' && state.ui.activeZoneType === k && state.ui.mtFor === i ? 'active' : '', () => {
+              stopPlayback(false); state.ui.activeMode = 'zone'; state.ui.activeZoneType = k; state.ui.mtFor = i; renderAll(); })));
+            card.appendChild(zr);
+            const pr = el('div', 'mt-row');
+            pr.appendChild(btn(r.plot ? '✓ Replacement obligatoire sur un plot' : 'Replacement obligatoire sur un plot', r.plot ? 'active' : '', () => upd(() => { r.plot = !r.plot; if (r.plot) { state.ui.activeMode = 'zone'; state.ui.activeZoneType = 'plot'; state.ui.mtFor = i; } })));
+            if (r.plot) pr.appendChild(btn(R.plot ? '🔶 Déplacer le plot' : '🔶 Placer le plot (dans son camp)', '', () => { stopPlayback(false); state.ui.activeMode = 'zone'; state.ui.activeZoneType = 'plot'; state.ui.mtFor = i; renderAll(); }));
+            card.appendChild(pr);
+          } else if (r.mode === 'same') card.appendChild(el('div', 'pf-note', 'Mêmes frappes, zones (en miroir) et plot que l\'élève.'));
+          else card.appendChild(el('div', 'pf-note', 'Pas de contrainte : il joue pour marquer.'));
+          box.appendChild(card);
+        });
+        const play = el('button', 'pf-play', playback.active ? '■ Arrêter' : '▶ Simuler un point');
+        play.onclick = () => { if (playback.active) { stopPlayback(true); return; } t.seed = Date.now() % 100000; state.ui.activeMode = 'placement'; state.ui.mtFor = null; buildThemeRally(sp); saveState(); startShotsPlayback(); };
+        box.appendChild(play);
+        if (t.result && !playback.active && t.result.shown) {
+          const w = getPlayerDisplayLabel(sp.players[t.result.winner], t.result.winner);
+          box.appendChild(el('div', 'mt-score', `🏆 Point pour ${w} · ${getPlayerDisplayLabel(sp.players[0], 0)} ${t.result.pts[0] >= 0 ? '+' : ''}${t.result.pts[0]} · ${getPlayerDisplayLabel(sp.players[1], 1)} ${t.result.pts[1] >= 0 ? '+' : ''}${t.result.pts[1]}${t.result.detail.length ? ' (' + t.result.detail.join(', ') + ')' : ''}`));
+        }
+        box.appendChild(el('div', 'pf-note', 'Chacun essaie de marquer : il évite les frappes et zones interdites, cherche les bonus, fuit les malus. Point gagnant : +1, +1 par bonus, −1 par malus.'));
       }
     }
 
@@ -1484,7 +1648,7 @@
     svg.appendChild(buildMarkers());
     const g = createSvgEl('g');
     let flight = null;
-    const pfMode = s.workKey === 'posteFixe' || (s.workKey === 'multivolant' && !!s.multi?.post);
+    const pfMode = s.workKey === 'posteFixe' || s.workKey === 'matchTheme' || (s.workKey === 'multivolant' && !!s.multi?.post);
     shotList().forEach((shotObj, idx) => {
       const start = zoneById[shotObj.startZoneId], end = zoneById[shotObj.endZoneId];
       if (!start || !end) return;
@@ -1735,7 +1899,14 @@
       stopPlayback(false);
       const activeType = state.ui.activeZoneType;
 
-      if (activeType === 'plot') {
+      if (activeType === 'plot' && s.workKey === 'matchTheme' && state.ui.mtFor != null) {
+        // match à thème : un seul plot de replacement par camp (on le déplace)
+        const zc = zoneById[zoneId], sideP = zoneById[s.players[state.ui.mtFor]?.zoneId]?.side;
+        if (sideP && zc.side !== sideP) { state.ui.flashLabels.push({ text:'Le plot va dans son camp', x:zc.cx, y:zc.cy-12, color:'#c62828', ts:Date.now() }); renderAll(); return; }
+        s.zoneAnnotations = s.zoneAnnotations.filter(a => !(a.type === 'plot' && zoneById[a.zoneId]?.side === zc.side));
+        s.zoneAnnotations.push({ zoneId, type:'plot' });
+        state.ui.selectedAnnotation = s.zoneAnnotations.length - 1;
+      } else if (activeType === 'plot') {
         // Les plots sont indépendants : on peut en ajouter plusieurs par zone
         // Un clic sur une zone avec plot actif : ajoute un plot (ou le retire si déjà un plot sur cette zone exacte)
         const plotIdx = s.zoneAnnotations.findIndex(a => a.zoneId === zoneId && a.type === 'plot');
@@ -1768,7 +1939,8 @@
     const s = getSituation();
     let txt = '';
     if (playback.active) { const L = shotList(), lab = shots[L[playback.shotIndex]?.type]?.label || '';
-      txt = playback.loopAt >= 0 ? `🔁 Routine en boucle · ${lab} (« Arrêter la visualisation » pour stopper)` : `🎥 Frappe ${playback.shotIndex + 1} / ${L.length} · ${lab}`; }
+      const cur = L[playback.shotIndex] || {}, extra = (cur.tags && cur.tags.length ? ' · ' + cur.tags.join(' ') : '') + (cur.win ? ' · point gagnant !' : '');
+      txt = playback.loopAt >= 0 ? `🔁 Routine en boucle · ${lab} (« Arrêter la visualisation » pour stopper)` : `🎥 Frappe ${playback.shotIndex + 1} / ${L.length} · ${lab}${extra}`; }
     else if (state.ui.activeMode === 'placement') txt = `👤 Touche le terrain pour placer ${getPlayerDisplayLabel(s.players[state.ui.activePlayer], state.ui.activePlayer)}`;
     else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
       ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone d'arrivée (camp adverse)`
@@ -1780,6 +1952,10 @@
     else if (state.ui.activeMode === 'mvCible') txt = `🎯 Étape 3 : touche les zones visées par l'élève, chez le distributeur (${(s.multi?.targets || []).length} choisie·s)`;
     else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
     else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
+    else if (state.ui.activeMode === 'zone' && s.workKey === 'matchTheme' && state.ui.mtFor != null) {
+      const i = state.ui.mtFor, nm = getPlayerDisplayLabel(s.players[i], i);
+      txt = state.ui.activeZoneType === 'plot' ? `🔶 Touche la case du plot où ${nm} doit se replacer (dans son camp)`
+          : `🎯 ${nm} : touche les cases « ${zoneTypes[state.ui.activeZoneType].label} » dans le camp d'en face (re-touche pour enlever)`; }
     else if (state.ui.activeMode === 'zone') txt = `🎯 Touche une case pour poser « ${zoneTypes[state.ui.activeZoneType].label} » (re-touche pour l'enlever)`;
     hint.textContent = txt;
   }
@@ -1928,7 +2104,7 @@
     return { x: path.X[lo] + (path.X[hi] - path.X[lo])*f, z: path.Z[lo] + (path.Z[hi] - path.Z[lo])*f };
   }
   function shotEnds(idx) {
-    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh);
+    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh) || !!sh.win;
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
     const ca = CONTACT[hitFamily(list, idx)], cb = CONTACT[receiveFamily(list, idx)];
@@ -2274,7 +2450,7 @@
     svg.appendChild(buildMarkers());
     const floor = createSvgEl('g'), air = createSvgEl('g');
     let flight = null;
-    const pfMode = s.workKey === 'posteFixe' || (s.workKey === 'multivolant' && !!s.multi?.post);
+    const pfMode = s.workKey === 'posteFixe' || s.workKey === 'matchTheme' || (s.workKey === 'multivolant' && !!s.multi?.post);
     shotList().forEach((shotObj, idx) => {
       if (!zoneById[shotObj.startZoneId] || !zoneById[shotObj.endZoneId]) return;
       if (pfMode && !playback.active) return;
@@ -2504,7 +2680,7 @@
       if (!playback.active) return;
       if (idx >= list.length) {
         if (playback.loopAt >= 0) idx = playback.loopAt;                      // routine : on recommence le tour, sans fin
-        else { setTimeout(() => stopPlayback(true), 400); return; }
+        else { const sp = getSituation(); if (sp.workKey === 'matchTheme' && sp.theme?.result) sp.theme.result.shown = true; setTimeout(() => stopPlayback(true), 400); return; }
       }
       const shot = list[idx];
       const startZone = zoneById[shot.startZoneId];
@@ -2521,6 +2697,7 @@
       const isPF = getSituation().workKey === 'posteFixe';
       const homeOf = (i, side) => {
         if (isPF && i === 1) { const z = zoneById[getSituation().players[1].zoneId]; if (z) return { x: z.cx, y: z.cy }; }   // le poste fixe reste à son poste
+        const pz = themePlot(getSituation(), i); if (pz) return { x: pz.cx, y: pz.cy };                                      // match à thème : replacement obligatoire sur le plot
         return regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
       };
       const mvF = feederZone(getSituation()), mvRet = !!mvF && startZone.side !== mvF.side;
@@ -2531,7 +2708,7 @@
         const g = netGap(hitFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
-      const receiver = mvRet ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
+      const receiver = (mvRet || shot.win) ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
       playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
       // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
       playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? homeOf(receiver, endZone.side) : null);
