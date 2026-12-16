@@ -1168,13 +1168,38 @@
     playback.shuttleGround = ground;
   }
 
+  /* Volant en plumes vu de profil : bouchon devant (sens du vol), jupe de 16 plumes, 2 fils de couture */
   function drawShuttlecock(parent, x, y, angleDeg, scale = 1) {
     const g = createSvgEl('g', { transform:`translate(${x} ${y}) rotate(${angleDeg}) scale(${scale})` });
-    g.appendChild(createSvgEl('path', { d:'M 3 -3.2 L 17 -8.5 Q 19.5 0 17 8.5 L 3 3.2 Z', fill:'#ffffff', stroke:'#64748b', 'stroke-width':0.9, 'stroke-linejoin':'round' }));
-    [-5.5, -2, 2, 5.5].forEach(e => g.appendChild(createSvgEl('line', { x1:4, y1:e*0.4, x2:17.5, y2:e, stroke:'#cbd5e1', 'stroke-width':0.7 })));
-    g.appendChild(createSvgEl('path', { d:'M 16.5 -8.3 Q 19 0 16.5 8.3', fill:'none', stroke:'#94a3b8', 'stroke-width':1.2 }));
-    g.appendChild(createSvgEl('path', { d:'M 3.5 -3.6 A 4.2 4.2 0 0 0 3.5 3.6 Z', fill:'#f5f0e6', stroke:'#7c5a3a', 'stroke-width':1 }));
-    g.appendChild(createSvgEl('rect', { x:2.6, y:-3.6, width:1.6, height:7.2, fill:'#2563eb' }));
+    const add = (tag, at) => g.appendChild(createSvgEl(tag, at));
+    const INK = '#334155';
+    if (angleDeg !== -90) {                       // traînée de vitesse derrière la jupe
+      [[-5, 0.35], [0, 0.5], [5, 0.35]].forEach(([e, o]) => add('line', { x1:23, y1:e*1.05, x2:34, y2:e*1.25, stroke:'#ffffff', 'stroke-width':1.6, 'stroke-linecap':'round', opacity:o }));
+    }
+    const X0 = 3, X1 = 20, R0 = 3.4, R1 = 9.6;   // jupe : du bouchon à l'ouverture
+    // intérieur de la jupe (ouverture vue en biais)
+    add('ellipse', { cx:X1, cy:0, rx:2.4, ry:R1, fill:'#e2e8f0', stroke:INK, 'stroke-width':0.8 });
+    // jupe : bord en festons (pointes des plumes)
+    const tips = 7; let rim = '';
+    for (let k = 0; k < tips; k++) {
+      const y0 = -R1 + (2*R1)*k/tips, y1 = -R1 + (2*R1)*(k+1)/tips;
+      rim += ` Q ${X1 + 2.6} ${(y0 + y1)/2} ${X1} ${y1}`;
+    }
+    add('path', { d:`M ${X0} ${-R0} L ${X1} ${-R1}${rim} L ${X0} ${R0} Z`, fill:'#ffffff', stroke:INK, 'stroke-width':0.9, 'stroke-linejoin':'round' });
+    // ombre douce sur la moitié basse de la jupe
+    add('path', { d:`M ${X0} 0 L ${X1} 0 L ${X1} ${R1} L ${X0} ${R0} Z`, fill:'#94a3b8', opacity:0.16 });
+    // tiges des plumes
+    [-0.75, -0.4, 0, 0.4, 0.75].forEach(f => add('line', { x1:X0 + 0.5, y1:f*R0, x2:X1 + 0.8, y2:f*R1, stroke:'#cbd5e1', 'stroke-width':0.6 }));
+    // fils de couture
+    [[9.5, '#475569'], [13, '#475569']].forEach(([xx, c]) => {
+      const r = R0 + (R1 - R0)*(xx - X0)/(X1 - X0);
+      add('path', { d:`M ${xx} ${-r} Q ${xx + 1.2} 0 ${xx} ${r}`, fill:'none', stroke:c, 'stroke-width':0.9 });
+    });
+    // bouchon : base cylindrique + dôme en liège, bande colorée
+    add('rect', { x:0.4, y:-R0 - 0.4, width:X0 - 0.2, height:2*R0 + 0.8, rx:0.6, fill:'#ffffff', stroke:INK, 'stroke-width':0.9 });
+    add('rect', { x:1.2, y:-R0 - 0.4, width:1.1, height:2*R0 + 0.8, fill:'#2563eb' });
+    add('path', { d:`M 0.6 ${-R0 - 0.2} A 4.3 ${R0 + 0.2} 0 0 0 0.6 ${R0 + 0.2} Z`, fill:'#f1e4cf', stroke:'#7c5a3a', 'stroke-width':0.9 });
+    add('path', { d:`M -1.6 -1.8 Q -2.6 0 -1.6 1.8`, fill:'none', stroke:'#ffffff', 'stroke-width':0.9, 'stroke-linecap':'round', opacity:0.8 });
     parent.appendChild(g);
   }
 
@@ -1376,7 +1401,7 @@
      Le volant freine : la montée est longue et la chute raide après le sommet. */
   const arcs = {
     clear:       { H:6.7,  p:0.55 },   // dégagé : haut et profond
-    lob:         { H:4.8,  p:0.62 },   // lob : du filet vers le fond
+    lob:         { H:4.8,  p:0.60, a:0.62 },   // lob : part franchement vers le haut depuis le filet, retombe au fond
     drop:        { H:3.3,  p:0.30 },   // amorti : monte un peu, sommet avant le filet, tombe juste après
     counterdrop: { H:1.85, p:'net' },  // contre-amorti : sommet au-dessus du filet, tombe tout près
     drive:       { H:null, p:0.35 },   // drive : à plat, à hauteur de filet
@@ -1384,8 +1409,8 @@
     kill:        { H:0,    p:0.5 },
     service:     { H:1.85, p:'net' }   // service court (le long devient un lob)
   };
-  const bumpShape = (u, p) => {           // bosse dissymétrique, vaut 1 en u = p
-    const a = Math.max(1, 2*p), b = a*(1-p)/p;          // montée douce au départ
+  const bumpShape = (u, p, aa) => {       // bosse dissymétrique, vaut 1 en u = p
+    const a = aa ?? Math.max(1, 2*p), b = a*(1-p)/p;    // a < 1 : départ franc vers le haut
     if (u <= 0 || u >= 1) return 0;
     return Math.pow(u/p, a) * Math.pow((1-u)/(1-p), b);
   };
@@ -1413,12 +1438,14 @@
     const H = pr.H === null ? Math.max(A.Z, B.Z, 1.55) + 0.12 : pr.H;  // drive : juste au-dessus de la bande
     const base = v => lerp(A.Z, B.Z, v);
     const amp = Math.max(0, H - base(p));
-    const curve = v => base(v) + amp * bumpShape(v, p);
+    const curve = v => base(v) + amp * bumpShape(v, p, pr.a);
     let h = curve(u);
     // toujours au-dessus de la bande (1,55 m + marge)
     if (crosses) {
       const need = 1.72 - curve(un);
-      if (need > 0) h += need * bumpShape(u, un);
+      // on rehausse toute la courbe (même forme) plutôt qu'une bosse locale : pas de cassure près du filet
+      const bn = bumpShape(un, p, pr.a);
+      if (need > 0) h += bn > 0.25 ? need * bumpShape(u, p, pr.a) / bn : need * bumpShape(u, un);
     }
     return Math.max(0, h);
   }
@@ -1730,7 +1757,7 @@
       const isCurrent = playback.active && idx === playback.shotIndex;
       if (playback.active && idx > playback.shotIndex) return;
       const fp = isCurrent ? flightProgress(playback.progress) : 1;
-      const N = 48, pts = [], gpts = [];
+      const N = 120, pts = [], gpts = [];
       let apex = null;
       for (let i = 0; i <= N; i++) {
         const u = i/N * fp;
@@ -1763,8 +1790,10 @@
         ht.textContent = `${apex.Z.toFixed(1).replace('.', ',')} m`; air.appendChild(ht);
       }
       if (isCurrent) {
-        const q = shot3DPoint(shotObj, fp, idx), q2 = shot3DPoint(shotObj, Math.min(1, fp + 0.02), idx);
-        flight = { p: cam.P(q.X, q.Y, q.Z), g: cam.P(q.X, q.Y, 0), n: cam.P(q2.X, q2.Y, q2.Z), Z:q.Z, color:def.color, land: gpts[gpts.length-1] };
+        const q = shot3DPoint(shotObj, fp, idx);
+        const qa = shot3DPoint(shotObj, Math.max(0, fp - 0.015), idx), qb = shot3DPoint(shotObj, Math.min(1, fp + 0.015), idx);
+        const pq = cam.P(q.X, q.Y, q.Z), pa = cam.P(qa.X, qa.Y, qa.Z), pb = cam.P(qb.X, qb.Y, qb.Z);
+        flight = { p: pq, g: cam.P(q.X, q.Y, 0), n: { x: pq.x + pb.x - pa.x, y: pq.y + pb.y - pa.y }, Z:q.Z, color:def.color, land: gpts[gpts.length-1] };
         playback.shuttleGround = worldToPlan(q.X, q.Y);
       }
     });
