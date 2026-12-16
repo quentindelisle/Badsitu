@@ -1172,7 +1172,8 @@
     drive:   { fwd:1.00, h:1.35, lean:0.04, drop:0.04, lunge:0.20 },
     service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
     low:     { fwd:1.00, h:0.75, lean:0.15, drop:0.24, lunge:0.50 },  // contre-amorti, lob : bras tendu vers l'avant, en fente
-    net:     { fwd:0.75, h:1.40, lean:0.10, drop:0.10, lunge:0.40 }   // collé au filet : volant pris haut, près de la bande
+    net:     { fwd:0.75, h:1.40, lean:0.10, drop:0.10, lunge:0.40 },  // collé au filet : volant pris haut, près de la bande
+    hip:     { fwd:0.85, h:0.95, lean:0.12, drop:0.14, lunge:0.15 }   // défense après un smash : volant pris à hauteur du bassin
   };
   const SHOULDER_H = 1.40, ARM_L = 0.60, RACKET_C = 0.58;           // épaule 1,40 m, bras 0,60 m, centre du tamis à 0,58 m de la main
   Object.values(CONTACT).forEach(c => {
@@ -1186,7 +1187,8 @@
     drive:   { back:180,  hit:CONTACT.drive.phi,   follow:-35 },
     service: { back:130,  hit:CONTACT.service.phi, follow:-40 },
     low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 },
-    net:     { back:120,  hit:CONTACT.net.phi,     follow:-30 }
+    net:     { back:120,  hit:CONTACT.net.phi,     follow:-30 },
+    hip:     { back:130,  hit:CONTACT.hip.phi,     follow:-45 }
   };
   const PHI_READY = -45;
   // famille de geste d'une frappe : un contre-amorti joué collé au filet se prend haut, près de la bande
@@ -1195,12 +1197,25 @@
     if (sh.type === 'contreAmorti') { const z = zoneById[sh.startZoneId]; if (z && Math.abs(z.cx - geometry.x[3]) / PLAN_PER_M < 1.3) return 'net'; }
     return strokeFamily[sh.type];
   }
+  // un volant qui descend (smash, kill, amorti) ne se reprend jamais haut : bassin après un smash, bas en fente après un amorti
+  function hitFamily(list, idx) {
+    const sh = list[idx]; if (!sh) return null;
+    const base = familyOf(sh), prev = list[idx-1];
+    if (!prev) return base;
+    const F = feederZone(getSituation());
+    if (F && zoneById[sh.startZoneId]?.side === F.side) return base;          // lancer du distributeur (multivolant)
+    const pk = shots[prev.type].kind;
+    if ((pk === 'line' || pk === 'kill') && base !== 'low') return 'hip';
+    if (pk === 'drop' && base !== 'low') return 'low';
+    return base;
+  }
   const FAST_SHOTS = new Set(['smash', 'degage', 'kill']);
   const PLAN_PER_M = (geometry.x[6] - geometry.x[0]) / 13.4;
   // famille du geste qui reçoit une frappe : celui de la frappe suivante, sinon un geste type
   function receiveFamily(list, idx) {
-    if (list[idx+1]) return familyOf(list[idx+1]);
+    if (list[idx+1]) return hitFamily(list, idx+1);
     const sh = list[idx], kind = shots[sh.type].kind;
+    if (kind === 'line' || kind === 'kill') return 'hip';
     if (kind === 'clear' || kind === 'lob') return 'over';
     if (kind === 'drive') return 'drive';
     if (kind === 'service') {
@@ -1225,7 +1240,7 @@
     }
     const t = playback.progress;
     const list = shotList(), si = playback.shotIndex;
-    const fam = SWING[familyOf(list[si]) || 'over'];
+    const fam = SWING[hitFamily(list, si) || 'over'];
     const recFam = SWING[receiveFamily(list, si)];
     const t0 = si === 0 ? 0.12 : 0;
     return s.players.map((player, idx) => {
@@ -1241,7 +1256,7 @@
         if (u > 0 && u < 1) hop = u < 0.55 ? 0.05*Math.sin(Math.PI*u/0.55) : -0.04*Math.sin(Math.PI*(u - 0.55)/0.45);
       }
       if (role === 'hitter') {
-        cfam = familyOf(list[si]) || 'over'; kfam = cfam;
+        cfam = hitFamily(list, si) || 'over'; kfam = cfam;
         const fol = FAST_SHOTS.has(list[si]?.type) ? 0.16 : 0.24;   // accompagnement bref sur les frappes rapides
         if (t < t0)              { kfA = 'armed';  kfB = 'hit';    kfW = ease.inOut(t / t0); }
         else if (t < t0 + fol)   { kfA = 'hit';    kfB = 'follow'; kfW = ease.out((t - t0) / fol); }
@@ -1744,7 +1759,7 @@
   const FLY = {   // mode a = angle de départ fixé (°), mode s = vitesse fixée (m/s)
     clear:       { mode:'a', v:36 },   // dégagé : haut et profond
     lob:         { mode:'a', v:60 },   // lob : monte franchement, au-dessus de la raquette adverse
-    drop:        { mode:'a', v:10 },   // amorti : part presque à plat, passe la bande et tombe juste derrière
+    drop:        { mode:'a', v:0 },    // amorti : part à plat ou vers le bas, passe la bande et tombe juste derrière
     counterdrop: { mode:'a', v:25 },   // contre-amorti
     service:     { mode:'a', v:20 },
     drive:       { mode:'s', v:24, lo:-25, hi:25 },
@@ -1800,13 +1815,13 @@
     const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh);
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
-    const ca = CONTACT[familyOf(sh)], cb = CONTACT[receiveFamily(list, idx)];
+    const ca = CONTACT[hitFamily(list, idx)], cb = CONTACT[receiveFamily(list, idx)];
     const keepSide = (X, fam) => {                        // la case = point de contact, à distance minimale du filet
       const sd = sideDir(X), lim = COURT_L/2 - sd*netGap(fam);
       return sd > 0 ? Math.min(X, lim) : Math.max(X, lim);
     };
     return {
-      A: { X: keepSide(A.X, familyOf(sh)), Y: A.Y, Z: ca.h },
+      A: { X: keepSide(A.X, hitFamily(list, idx)), Y: A.Y, Z: ca.h },
       B: mvRet ? { X: B.X, Y: B.Y, Z: 0 }                // multivolant : personne ne reprend, le volant tombe au sol
                : { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
     };
@@ -1919,6 +1934,10 @@
       armed:  { twist:8, ra:[-5, 30, 60], fa:[-150, -160], lean:0.10, drop:0.10, rise:0, feet:[0.55, -0.35], out:[0.12, 0.08], fout:-0.18, toes:0.4, wide:0.18 },
       follow: { twist:-4, ra:[5, 25, 40], fa:[-140, -150], lean:0.10, drop:0.12, rise:0, feet:[0.62, -0.38], out:[0.06, 0.02], fout:-0.18, toes:0.4, wide:0.18 }
     },
+    hip: {    // défense sur smash : appuis parallèles écartés, centre de gravité bas, raquette devant à hauteur du bassin
+      armed:  { twist:12, ra:[-20, 5, 35], fa:[-150, -165], lean:0.14, drop:0.14, rise:0, feet:[0.06, -0.06], out:[0.12, 0.0], fout:-0.22, toes:0.6, wide:0.32 },
+      follow: { twist:-10, ra:[20, 55, 85], fa:[-130, -130], lean:0.14, drop:0.14, rise:0, feet:[0.06, -0.06], out:[0.04, -0.04], fout:-0.22, toes:0.6, wide:0.32 }
+    },
     low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
       armed:  { twist:18, ra:[-25, -5, 20], fa:[-150, -165], lean:0.12, drop:0.20, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
       follow: { twist:-8, ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.24, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
@@ -1937,12 +1956,12 @@
     if (Math.hypot(dx, dy) > maxR && dy > 0) { rise += Math.min(0.2, dy - Math.sqrt(Math.max(0, maxR*maxR - dx*dx))); S.y += rise; dy -= rise; }
     const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, isOver ? 1 : -1);
     const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
-    const fa = isOver ? [-45, 150] : (famName === 'low' || famName === 'net') ? [-165, -175] : [-60, -20];
+    const fa = isOver ? [-45, 150] : (famName === 'low' || famName === 'net' || famName === 'hip') ? [-165, -175] : [-60, -20];
     // fente : grand pas de la jambe droite, jambe arrière tendue, bras libre en arrière pour l'équilibre
     // smash sauté : en l'air les jambes se croisent (ciseau), la droite passe devant
     const feet = famName === 'low' ? [0.85, -0.50] : famName === 'net' ? [0.62, -0.38] : famName === 'jump' ? [0.10, -0.22] : famName === 'over' ? [-0.28, 0.30] : base.feet;
     return { twist:0, ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: isOver ? -0.05 : -0.15, toes: isOver ? 1 : 0.3,
-             air: famName === 'jump' ? 0.20 : 0, wide: famName === 'low' ? 0.16 : 0.20 };
+             air: famName === 'jump' ? 0.20 : 0, wide: famName === 'low' ? 0.16 : famName === 'hip' ? 0.32 : 0.20 };
   }
   Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
   const kfOf = (fam, key) => key === 'ready' ? READY_KF : key === 'def' ? DEFENSE_KF : KEYS[fam][key];
@@ -2392,8 +2411,8 @@
       // multivolant : le distributeur lance toujours, depuis sa place, et ne bouge jamais
       const hitter   = mvF && !mvRet && playback.fromPositions[1] ? 1 : pick(playback.fromPositions, startZone.side, startZone);
       if ((idx === 0 || (mvF && hitter === 1)) && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
-        const c = CONTACT[familyOf(shot)], sd = startZone.side === 'left' ? 1 : -1;
-        const g = netGap(familyOf(shot))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
+        const c = CONTACT[hitFamily(list, idx)], sd = startZone.side === 'left' ? 1 : -1;
+        const g = netGap(hitFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
       const receiver = mvRet ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
