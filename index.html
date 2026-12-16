@@ -926,11 +926,12 @@
   const RACKET_READY = 35, RACKET_BACK = 150, RACKET_FOLLOW = -75;
 
   /* Gestes : angle du bras raquette (0 = horizontal vers l'avant, -90 = vertical en haut) */
-  const strokeFamily = { smash:'over', degage:'over', amorti:'over', kill:'over', drive:'drive', service:'service', lob:'low', contreAmorti:'low' };
+  const strokeFamily = { smash:'jump', degage:'over', amorti:'over', kill:'over', drive:'drive', service:'service', lob:'low', contreAmorti:'low' };
   /* Point de contact devant les pieds (m) : le joueur se place derrière le volant.
      fwd = distance devant les pieds, h = hauteur, lean = buste penché vers l'avant, drop = flexion, lunge = fente */
   const CONTACT = {
-    over:    { fwd:0.60, h:2.50, lean:0.17, drop:0.00, lunge:0.00 },  // dégagé, smash, amorti, kill
+    over:    { fwd:0.60, h:2.50, lean:0.17, drop:0.00, lunge:0.00 },  // dégagé, amorti, kill
+    jump:    { fwd:0.60, h:2.50, lean:0.20, drop:0.00, lunge:0.00, jump:0.22 },  // smash sauté en ciseau : contact toujours à 2,50 m
     drive:   { fwd:1.00, h:1.35, lean:0.00, drop:0.08, lunge:0.20 },
     service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
     low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.30, lunge:0.50 }   // contre-amorti, lob : bras tendu vers l'avant, en fente
@@ -943,6 +944,7 @@
   });
   const SWING = {
     over:    { back:-160, hit:CONTACT.over.phi,    follow:40 },
+    jump:    { back:-160, hit:CONTACT.jump.phi,    follow:45 },
     drive:   { back:180,  hit:CONTACT.drive.phi,   follow:-35 },
     service: { back:130,  hit:CONTACT.service.phi, follow:-40 },
     low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 }
@@ -986,7 +988,12 @@
       const to = playback.toPositions[idx] || from;
       const role = playback.roles[idx];
       let k = 0, racket = RACKET_READY, phi = PHI_READY, bend = 1, cfam = null;
-      let kfA = 'ready', kfB = 'ready', kfW = 0, kfam = null;
+      let kfA = 'ready', kfB = 'ready', kfW = 0, kfam = null, hop = 0;
+      // reprise d'appuis : petit sursaut au moment où l'adversaire frappe, puis amorti en flexion
+      if (role !== 'hitter') {
+        const u = seg(t, Math.max(0, t0 - 0.10), t0 + 0.10);
+        if (u > 0 && u < 1) hop = u < 0.6 ? 0.07*Math.sin(Math.PI*u/0.6) : -0.05*Math.sin(Math.PI*(u - 0.6)/0.4);
+      }
       if (role === 'hitter') {
         cfam = strokeFamily[list[si]?.type] || 'over'; kfam = cfam;
         if (t < t0)              { kfA = 'armed';  kfB = 'hit';    kfW = ease.inOut(t / t0); }
@@ -1009,7 +1016,9 @@
                        : lerp(recFam.back, recFam.hit, ease.inOut(seg(t, 0.86, 1)));
         bend = 1 - ease.inOut(seg(t, 0.84, 1));
         cfam = receiveFamily(list, si); kfam = cfam;
-        if (t >= 0.45 && t < 0.86) { kfA = 'ready'; kfB = 'armed'; kfW = ease.inOut((t - 0.45) / 0.41); }
+        const defend = list[si]?.type === 'smash' || list[si]?.type === 'kill';
+        if (defend && t < 0.45)     { kfA = 'ready'; kfB = 'def';  kfW = ease.inOut(seg(t, 0, 0.2)); }
+        else if (t >= 0.45 && t < 0.86) { kfA = defend ? 'def' : 'ready'; kfB = 'armed'; kfW = ease.inOut((t - 0.45) / 0.41); }
         else if (t >= 0.86)        { kfA = 'armed'; kfB = 'hit';   kfW = ease.inOut((t - 0.86) / 0.14); }
       }
       const x = lerp(from.x, to.x, k), y = lerp(from.y, to.y, k);
@@ -1027,7 +1036,7 @@
         angle = homeAngle + d;
       }
       return {
-        x, y, angle, racket, phi, bend, cfam, kfam, kfA, kfB, kfW,
+        x, y, angle, racket, phi, bend, cfam, kfam, kfA, kfB, kfW, hop,
         gaitW: moving ? Math.min(1, 5*Math.min(k, 1-k)) : 0,
         gaitDist: travelled / PLAN_PER_M,
         gaitSign: (to.x - from.x) * (from.x < geometry.x[3] ? 1 : -1) >= 0 ? 1 : -1,
@@ -1497,7 +1506,13 @@
   // sur l'avant des pieds (talons décollés), genoux fléchis, raquette disponible devant, coude écarté du corps.
   // out = écart latéral du coude et de la main (m, vers la droite), fout = écart de la main libre, toes = talons levés (0..1)
   const READY_KF = { ra:[-35, 25, 65], fa:[-45, 10], lean:0.10, drop:0.15, rise:0, feet:[0.07, -0.12], out:[0.20, 0.14], fout:-0.14, toes:1 };
+  // Défense contre un smash : appuis parallèles très écartés, centre de gravité bas, raquette devant en revers
+  const DEFENSE_KF = { ra:[-20, 15, 40], fa:[-50, 5], lean:0.14, drop:0.27, rise:0, feet:[0.02, -0.02], out:[0.12, -0.02], fout:-0.22, toes:1, wide:0.34 };
   const KEYS = {
+    jump: {   // smash sauté : armé sur la jambe droite en arrière, réception jambe gauche puis jambe droite devant
+      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.08, drop:0.20, rise:0, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
+      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.22, drop:0.22, rise:0, feet:[0.32, -0.22], out:[0.05, -0.28], fout:-0.20, toes:0.6, wide:0.22 }
+    },
     over: {   // smash, dégagé, amorti, kill : coude armé écarté du corps à hauteur d'épaule, raquette dans le dos
       armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.12, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
       follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.20, drop:0.12, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
@@ -1511,8 +1526,8 @@
       follow: { ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.06, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
     },
     low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
-      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.10, drop:0.22, rise:0, feet:[0.55, -0.30], out:[0.10, 0.06], fout:-0.18, toes:0.3 },
-      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.25, rise:0, feet:[0.65, -0.32], out:[0.04, 0.0], fout:-0.20, toes:0.3 }
+      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.10, drop:0.24, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
+      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.28, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
     }
   };
   // Pose de frappe : bras tendu jusqu'au point de contact (fwd, h) devant les pieds
@@ -1520,19 +1535,23 @@
     const C = CONTACT[famName], base = KEYS[famName].armed;
     const lean = C.lean, drop = C.drop;
     const L1 = BODY.upper, L2 = BODY.fore + BODY.racketC;
-    let rise = 0;
-    let S = { x: lean, y: BODY.hipH - drop + BODY.torso };
+    const isOver = famName === 'over' || famName === 'jump';
+    let rise = C.jump || 0;
+    let S = { x: lean, y: BODY.hipH - drop + BODY.torso + rise };
     let dx = C.fwd - S.x, dy = C.h - S.y;
     const maxR = (L1 + L2) * 0.995;
-    if (Math.hypot(dx, dy) > maxR && dy > 0) { rise = Math.min(0.2, dy - Math.sqrt(Math.max(0, maxR*maxR - dx*dx))); S.y += rise; dy -= rise; }
-    const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, famName === 'over' ? 1 : -1);
+    if (Math.hypot(dx, dy) > maxR && dy > 0) { rise += Math.min(0.2, dy - Math.sqrt(Math.max(0, maxR*maxR - dx*dx))); S.y += rise; dy -= rise; }
+    const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, isOver ? 1 : -1);
     const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
-    const fa = famName === 'over' ? [-45, 150] : famName === 'low' ? [-160, -175] : [-60, -20];
-    const feet = famName === 'low' ? [0.70, -0.35] : famName === 'over' ? [-0.28, 0.30] : base.feet;
-    return { ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: famName === 'over' ? -0.05 : -0.15, toes: famName === 'over' ? 1 : 0.3 };
+    const fa = isOver ? [-45, 150] : famName === 'low' ? [-165, -175] : [-60, -20];
+    // fente : grand pas de la jambe droite, jambe arrière tendue, bras libre en arrière pour l'équilibre
+    // smash sauté : en l'air les jambes se croisent (ciseau), la droite passe devant
+    const feet = famName === 'low' ? [0.85, -0.50] : famName === 'jump' ? [0.10, -0.22] : famName === 'over' ? [-0.28, 0.30] : base.feet;
+    return { ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: isOver ? -0.05 : -0.15, toes: isOver ? 1 : 0.3,
+             air: famName === 'jump' ? 0.20 : 0, wide: famName === 'low' ? 0.16 : 0.20 };
   }
   Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
-  const kfOf = (fam, key) => key === 'ready' ? READY_KF : KEYS[fam][key];
+  const kfOf = (fam, key) => key === 'ready' ? READY_KF : key === 'def' ? DEFENSE_KF : KEYS[fam][key];
   const angLerp = (a, b, w) => { let d = ((b - a) % 360 + 540) % 360 - 180; return a + d*w; };
   function mixKF(A, B, w) {
     return {
@@ -1540,7 +1559,8 @@
       lean: lerp(A.lean, B.lean, w), drop: lerp(A.drop, B.drop, w), rise: lerp(A.rise, B.rise, w),
       feet: [lerp(A.feet[0], B.feet[0], w), lerp(A.feet[1], B.feet[1], w)],
       out: [lerp(A.out?.[0] ?? 0, B.out?.[0] ?? 0, w), lerp(A.out?.[1] ?? 0, B.out?.[1] ?? 0, w)],
-      fout: lerp(A.fout ?? -0.1, B.fout ?? -0.1, w), toes: lerp(A.toes ?? 0, B.toes ?? 0, w)
+      fout: lerp(A.fout ?? -0.1, B.fout ?? -0.1, w), toes: lerp(A.toes ?? 0, B.toes ?? 0, w),
+      air: lerp(A.air ?? 0, B.air ?? 0, w), wide: lerp(A.wide ?? 0.20, B.wide ?? 0.20, w)
     };
   }
 
@@ -1584,14 +1604,16 @@
       lF = { x: lerp(lF.x, g.l, pose.gaitW), y: g.ll*pose.gaitW };
     }
     const bob = pose.gaitW > 0 ? Math.abs(Math.sin(pose.gaitDist/0.70*Math.PI*2)) * 0.03 * pose.gaitW : 0;
-    const hy = BODY.hipH - K.drop + K.rise - bob;
+    const hop = pose.hop || 0;                     // reprise d'appuis (petit sursaut) ou saut du smash
+    const hy = BODY.hipH - K.drop + K.rise - bob + hop;
     const hip = { x: 0, y: hy, z: 0 };
     const sh  = { x: K.lean, y: hy + BODY.torso, z: 0 };
     const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21, z: 0 };
     { const com = 0.45*hip.x + 0.35*sh.x + 0.2*head.x, mid = (rF.x + lF.x)/2, d = com - mid;
       rF = { ...rF, x: rF.x + d }; lF = { ...lF, x: lF.x + d }; }
     const toesUp = (K.toes ?? 0) * (1 - (pose.gaitW || 0));
-    const footR = { x: rF.x, y: rF.y + 0.05*toesUp, z: 0.20 }, footL = { x: lF.x, y: lF.y + 0.05*toesUp, z: -0.20 };
+    const lift = hop + K.air, wd = K.wide;
+    const footR = { x: rF.x, y: rF.y + 0.05*toesUp + lift, z: wd }, footL = { x: lF.x, y: lF.y + 0.05*toesUp + lift*0.75, z: -wd };
     const hipR = { x: 0, y: hy, z: 0.10 }, hipL = { x: 0, y: hy, z: -0.10 };
     const knee = (hp, ft) => {
       const kn = joint2(hp.x, hp.y, ft.x + 0.02, ft.y + 0.08, BODY.thigh, BODY.shin, -1);
