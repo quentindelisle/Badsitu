@@ -932,9 +932,9 @@
   const CONTACT = {
     over:    { fwd:0.60, h:2.50, lean:0.17, drop:0.00, lunge:0.00 },  // dégagé, amorti, kill
     jump:    { fwd:0.60, h:2.50, lean:0.20, drop:0.00, lunge:0.00, jump:0.22 },  // smash sauté en ciseau : contact toujours à 2,50 m
-    drive:   { fwd:1.00, h:1.35, lean:0.00, drop:0.08, lunge:0.20 },
+    drive:   { fwd:1.00, h:1.35, lean:0.04, drop:0.04, lunge:0.20 },
     service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
-    low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.30, lunge:0.50 }   // contre-amorti, lob : bras tendu vers l'avant, en fente
+    low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.26, lunge:0.50 }   // contre-amorti, lob : bras tendu vers l'avant, en fente
   };
   const SHOULDER_H = 1.40, ARM_L = 0.60, RACKET_C = 0.58;           // épaule 1,40 m, bras 0,60 m, centre du tamis à 0,58 m de la main
   Object.values(CONTACT).forEach(c => {
@@ -1499,35 +1499,35 @@
 
   /* ══ PERSONNAGE 3D façon illustration : squelette complet, gestes par étapes, pas chassés ══
      Repère du joueur (mètres) : x vers l'avant (vers le filet), y vers le haut, pieds en (0,0). */
-  const BODY = { thigh:0.45, shin:0.45, hipH:0.92, torso:0.50, upper:0.31, fore:0.29, racketC:0.52, headR:0.15 };
+  const BODY = { thigh:0.45, shin:0.45, hipH:0.95, torso:0.48, upper:0.31, fore:0.29, racketC:0.52, headR:0.15 };
   const deg = Math.PI/180;
   // Angles absolus (degrés, 0 = vers l'avant, 90 = vers le haut) : ra = [bras, avant-bras, raquette], fa = bras libre
   // Position d'attente (droitier) : appuis écartés de la largeur des épaules, jambe gauche légèrement derrière,
   // sur l'avant des pieds (talons décollés), genoux fléchis, raquette disponible devant, coude écarté du corps.
   // out = écart latéral du coude et de la main (m, vers la droite), fout = écart de la main libre, toes = talons levés (0..1)
-  const READY_KF = { ra:[-35, 25, 65], fa:[-45, 10], lean:0.10, drop:0.15, rise:0, feet:[0.07, -0.12], out:[0.20, 0.14], fout:-0.14, toes:1 };
+  const READY_KF = { ra:[-35, 25, 65], fa:[-45, 10], lean:0.13, drop:0.05, rise:0, feet:[0.07, -0.12], out:[0.20, 0.14], fout:-0.14, toes:1 };
   // Défense contre un smash : appuis parallèles très écartés, centre de gravité bas, raquette devant en revers
-  const DEFENSE_KF = { ra:[-20, 15, 40], fa:[-50, 5], lean:0.14, drop:0.27, rise:0, feet:[0.02, -0.02], out:[0.12, -0.02], fout:-0.22, toes:1, wide:0.34 };
+  const DEFENSE_KF = { ra:[-20, 15, 40], fa:[-50, 5], lean:0.16, drop:0.14, rise:0, feet:[0.02, -0.02], out:[0.12, -0.02], fout:-0.22, toes:1, wide:0.34 };
   const KEYS = {
     jump: {   // smash sauté : armé sur la jambe droite en arrière, réception jambe gauche puis jambe droite devant
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.08, drop:0.20, rise:0, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
-      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.22, drop:0.22, rise:0, feet:[0.32, -0.22], out:[0.05, -0.28], fout:-0.20, toes:0.6, wide:0.22 }
+      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.10, rise:0, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
+      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.12, rise:0, feet:[0.32, -0.22], out:[0.05, -0.28], fout:-0.20, toes:0.6, wide:0.22 }
     },
     over: {   // smash, dégagé, amorti, kill : coude armé écarté du corps à hauteur d'épaule, raquette dans le dos
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.12, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
-      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.20, drop:0.12, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
+      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.04, drop:0.05, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
+      follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.06, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
     },
     drive: {
-      armed:  { ra:[-160, 110, 165], fa:[35, 60], lean:0.00, drop:0.12, rise:0, feet:[0.25, -0.15], out:[0.28, 0.32], fout:-0.15, toes:0.8 },
-      follow: { ra:[25, 100, 130], fa:[-110, -80], lean:0.05, drop:0.12, rise:0, feet:[0.28, -0.15], out:[0.02, -0.28], fout:-0.20, toes:0.8 }
+      armed:  { ra:[-160, 110, 165], fa:[35, 60], lean:0.04, drop:0.06, rise:0, feet:[0.25, -0.15], out:[0.28, 0.32], fout:-0.15, toes:0.8 },
+      follow: { ra:[25, 100, 130], fa:[-110, -80], lean:0.06, drop:0.06, rise:0, feet:[0.28, -0.15], out:[0.02, -0.28], fout:-0.20, toes:0.8 }
     },
     service: {
-      armed:  { ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.06, rise:0, feet:[-0.12, 0.25], out:[0.16, 0.22], fout:-0.05, toes:0.2 },
-      follow: { ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.06, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
+      armed:  { ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.16, 0.22], fout:-0.05, toes:0.2 },
+      follow: { ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
     },
     low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
-      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.10, drop:0.24, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
-      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.28, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
+      armed:  { ra:[-25, -5, 20], fa:[-150, -165], lean:0.12, drop:0.20, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
+      follow: { ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.24, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
     }
   };
   // Pose de frappe : bras tendu jusqu'au point de contact (fwd, h) devant les pieds
@@ -1609,7 +1609,7 @@
     const hip = { x: 0, y: hy, z: 0 };
     const sh  = { x: K.lean, y: hy + BODY.torso, z: 0 };
     const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21, z: 0 };
-    { const com = 0.45*hip.x + 0.35*sh.x + 0.2*head.x, mid = (rF.x + lF.x)/2, d = com - mid;
+    { const com = 0.70*hip.x + 0.20*sh.x + 0.10*head.x, mid = (rF.x + lF.x)/2 + 0.03, d = com - mid;
       rF = { ...rF, x: rF.x + d }; lF = { ...lF, x: lF.x + d }; }
     const toesUp = (K.toes ?? 0) * (1 - (pose.gaitW || 0));
     const lift = hop + K.air, wd = K.wide;
