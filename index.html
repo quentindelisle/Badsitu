@@ -278,6 +278,10 @@
       box-shadow:0 4px 14px rgba(10,32,69,.25); max-width:94%; overflow:hidden; text-overflow:ellipsis;
     }
     .court-hint:empty { display:none; }
+    .main-area { align-items:stretch; }
+    .tools-panel { align-self:stretch; justify-content:space-evenly; overflow-y:auto; padding:12px; gap:10px; }
+    .tools-panel .btn-row { gap:6px; }
+    .tools-panel .tool-section { gap:7px; }
     .terrain-topbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px; }
     .terrain-topbar .situation-nav { margin-bottom:0; }
     .view-switch { display:flex; gap:4px; flex-wrap:wrap; }
@@ -917,6 +921,30 @@
   ];
   const RACKET_READY = 35, RACKET_BACK = 150, RACKET_FOLLOW = -75;
 
+  /* Gestes : angle du bras raquette (0 = horizontal vers l'avant, -90 = vertical en haut) */
+  const strokeFamily = { smash:'over', degage:'over', amorti:'over', kill:'over', drive:'drive', service:'service', lob:'low', contreAmorti:'low' };
+  const SWING = {
+    over:    { back:-160, hit:-85, follow:40 },
+    drive:   { back:180,  hit:0,   follow:-35 },
+    service: { back:130,  hit:25,  follow:-40 },
+    low:     { back:140,  hit:55,  follow:-50 }
+  };
+  const PHI_READY = -45;
+  const SHOULDER_H = 1.40, ARM_L = 0.60, REACH = 1.10; // épaule 1,40 m ; centre du tamis à 1,10 m de l'épaule
+  const racketReach = phi => ({ fwd: Math.cos(phi*Math.PI/180)*REACH, h: SHOULDER_H - Math.sin(phi*Math.PI/180)*REACH });
+  // famille du geste qui reçoit une frappe : celui de la frappe suivante, sinon un geste type
+  function receiveFamily(list, idx) {
+    if (list[idx+1]) return strokeFamily[list[idx+1].type];
+    const sh = list[idx], kind = shots[sh.type].kind;
+    if (kind === 'clear' || kind === 'lob') return 'over';
+    if (kind === 'drive') return 'drive';
+    if (kind === 'service') {
+      const a = zoneById[sh.startZoneId], b = zoneById[sh.endZoneId];
+      return a && b && Math.abs(b.cx - a.cx) > 400 ? 'over' : 'low';
+    }
+    return 'low';
+  }
+
   /* Calcule, pour chaque joueur, la pose à afficher (position, orientation, raquette, pas) */
   function getPlayerPoses() {
     const s = getSituation();
@@ -927,17 +955,24 @@
     if (!playback.active || playback.shotIndex < 0) {
       return basePositions.map(p => p && {
         x:p.x, y:p.y, angle: p.side === 'right' ? 180 : 0,
-        racket: RACKET_READY, stride: 0, moveAngle: 0
+        racket: RACKET_READY, phi: PHI_READY, stride: 0, moveAngle: 0
       });
     }
     const t = playback.progress;
+    const list = s.shots, si = playback.shotIndex;
+    const fam = SWING[strokeFamily[list[si]?.type] || 'over'];
+    const recFam = SWING[receiveFamily(list, si)];
+    const t0 = si === 0 ? 0.12 : 0;
     return s.players.map((player, idx) => {
       const from = playback.fromPositions[idx];
       if (!from) return null;
       const to = playback.toPositions[idx] || from;
       const role = playback.roles[idx];
-      let k = 0, racket = RACKET_READY;
+      let k = 0, racket = RACKET_READY, phi = PHI_READY;
       if (role === 'hitter') {
+        if (t < t0) phi = lerp(si === 0 ? fam.back : fam.hit, fam.hit, ease.inOut(t / t0));
+        else if (t < t0 + 0.22) phi = lerp(fam.hit, fam.follow, ease.out((t - t0) / 0.22));
+        else phi = lerp(fam.follow, PHI_READY, ease.inOut(seg(t, t0 + 0.22, t0 + 0.45)));
         k = ease.inOut(seg(t, 0.28, 0.95));
         const sw = seg(t, 0, 0.30);
         racket = sw < 0.55
@@ -945,8 +980,10 @@
           : lerp(RACKET_FOLLOW, RACKET_READY, ease.inOut((sw-0.55)/0.45));
         if (t > 0.30) racket = RACKET_READY;
       } else if (role === 'receiver') {
-        k = ease.inOut(seg(t, 0.04, 0.84));
+        k = ease.inOut(seg(t, 0.04, 0.80));
         racket = lerp(RACKET_READY, RACKET_BACK, ease.inOut(seg(t, 0.62, 0.92)));
+        phi = t < 0.86 ? lerp(PHI_READY, recFam.back, ease.inOut(seg(t, 0.5, 0.86)))
+                       : lerp(recFam.back, recFam.hit, ease.inOut(seg(t, 0.86, 1)));
       }
       const x = lerp(from.x, to.x, k), y = lerp(from.y, to.y, k);
       const travelled = Math.hypot(x-from.x, y-from.y);
@@ -963,7 +1000,7 @@
         angle = homeAngle + d;
       }
       return {
-        x, y, angle, racket,
+        x, y, angle, racket, phi,
         stride: moving ? Math.sin(travelled/15*Math.PI) : 0,
         moveAngle: Math.atan2(to.y-from.y, to.x-from.x) * 180/Math.PI
       };
@@ -1072,8 +1109,8 @@
     if (flight) drawFlight(flight);
   }
 
-  const LAND_AT = 0.9;
-  const flightProgress = t => ease.clamp((t - 0.1) / (LAND_AT - 0.1));
+  const LAND_AT = 1.01; // le volant n'atterrit plus : il est joué par le receveur
+  const flightProgress = t => playback.shotIndex === 0 ? seg(t, 0.12, 1) : ease.clamp(t);
 
   function drawFlight({ p, ground, tangent, color, end, landed }) {
     const g = createSvgEl('g');
@@ -1295,30 +1332,41 @@
 
   const poly = (cam, pts) => pts.map(([X,Y,Z=0]) => { const p = cam.P(X,Y,Z); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
 
-  /* hauteur (m) le long d'une frappe, u ∈ [0,1] */
-  const heightProfiles = {
-    service:     { h0:1.0, H:2.1, skew:1 },
-    line:        { h0:2.9, H:1.45, skew:1 },     // smash : descendant
-    drop:        { h0:2.7, H:2.6, skew:0.55 },   // amorti : passe juste et tombe
-    clear:       { h0:2.6, H:6.8, skew:1 },
-    counterdrop: { h0:0.7, H:1.55, skew:0.8 },
-    drive:       { h0:1.6, H:1.7, skew:1.4 },
-    kill:        { h0:2.5, H:1.25, skew:1 },
-    lob:         { h0:0.6, H:6.2, skew:1 }
+  /* hauteur (m) le long d'une frappe : départ = raquette du frappeur, arrivée = raquette du receveur */
+  const arcs = {
+    service:     { H:1.9, skew:1 },
+    line:        { H:0,   skew:1 },     // smash : descendant
+    drop:        { H:3.0, skew:0.55 },  // amorti : passe juste et plonge
+    clear:       { H:6.8, skew:1 },
+    counterdrop: { H:1.95, skew:0.8 },
+    drive:       { H:1.75, skew:1 },
+    kill:        { H:0,   skew:1 },
+    lob:         { H:6.2, skew:1 }
   };
+  const sideDir = X => X < COURT_L/2 ? 1 : -1;
+  function shotEnds(idx) {
+    const list = getSituation().shots, sh = list[idx];
+    const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
+    const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
+    const ra = racketReach(SWING[strokeFamily[sh.type]].hit);
+    const rb = racketReach(SWING[receiveFamily(list, idx)].hit);
+    return {
+      A: { X: A.X + sideDir(A.X)*ra.fwd, Y: A.Y, Z: ra.h },
+      B: { X: B.X + sideDir(B.X)*rb.fwd, Y: B.Y, Z: rb.h }
+    };
+  }
   function shotHeight(kind, u, A, B) {
-    let pr = heightProfiles[kind] || heightProfiles.drive;
-    const dist = Math.hypot(B.X-A.X, B.Y-A.Y);
-    if (kind === 'service' && dist > 6.5) pr = { h0:1.0, H:4.6, skew:1 }; // service long
-    const uu = Math.pow(u, pr.skew);
-    const c = 2*(pr.H - pr.h0/4);
-    let h = (1-uu)*(1-uu)*pr.h0 + 2*uu*(1-uu)*c;
-    // passer au-dessus du filet
+    let pr = arcs[kind] || arcs.drive;
+    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) pr = { H:4.6, skew:1 }; // service long
+    const curve = v => {
+      const vv = Math.pow(v, pr.skew);
+      return lerp(A.Z, B.Z, vv) + Math.max(0, pr.H - (A.Z + B.Z)/2) * 4*vv*(1-vv);
+    };
+    let h = curve(u);
+    // passer au-dessus du filet (1,55 m + marge)
     if ((A.X - COURT_L/2) * (B.X - COURT_L/2) < 0) {
       const un = (COURT_L/2 - A.X) / (B.X - A.X);
-      const un2 = Math.pow(un, pr.skew);
-      const hn = (1-un2)*(1-un2)*pr.h0 + 2*un2*(1-un2)*c;
-      const need = 1.72 - hn;
+      const need = 1.72 - curve(un);
       if (need > 0) {
         const pk = Math.log(0.5) / Math.log(Math.min(0.97, Math.max(0.03, un)));
         h += need * Math.sin(Math.PI * Math.pow(u, pk));
@@ -1326,11 +1374,10 @@
     }
     return Math.max(0, h);
   }
-  function shot3DPoint(shotObj, u) {
-    const A = planToWorld(zoneById[shotObj.startZoneId].cx, zoneById[shotObj.startZoneId].cy);
-    const B = planToWorld(zoneById[shotObj.endZoneId].cx, zoneById[shotObj.endZoneId].cy);
-    const kind = shots[shotObj.type].kind;
-    return { X: lerp(A.X, B.X, u), Y: lerp(A.Y, B.Y, u), Z: shotHeight(kind, u, A, B) };
+  function shot3DPoint(shotObj, u, idx) {
+    if (idx === undefined) idx = getSituation().shots.indexOf(shotObj);
+    const { A, B } = shotEnds(idx);
+    return { X: lerp(A.X, B.X, u), Y: lerp(A.Y, B.Y, u), Z: shotHeight(shots[shotObj.type].kind, u, A, B) };
   }
 
   function drawCourt3D(cam) {
@@ -1396,7 +1443,7 @@
   function playerItem(cam, pose, look, labelText, badgeColor) {
     const w = planToWorld(pose.x, pose.y);
     const feet = cam.P(w.X, w.Y, 0), head = cam.P(w.X, w.Y, 1.75);
-    const k = (feet.y - head.y) / 100 * 1.25;
+    const k = (feet.y - head.y) / 100;
     // sens du regard à l'écran
     const a = pose.angle * Math.PI/180;
     const dirW = { X: Math.cos(a), Y: -Math.sin(a) };
@@ -1404,7 +1451,8 @@
     const facing = ahead.x >= mid.x ? 1 : -1;
     const toCam = [cam.eye[0]-w.X, cam.eye[1]-w.Y];
     const back = (dirW.X*toCam[0] + dirW.Y*toCam[1]) / (Math.hypot(toCam[0], toCam[1]) || 1) < -0.5;
-    const phi = -45 + (pose.racket - RACKET_READY) * (-105/115);
+    const phi = pose.phi ?? PHI_READY;
+    const sd = sideDir(w.X);
     return { depth: feet.z, draw: (parent) => {
       const root = createSvgEl('g');
       root.appendChild(createSvgEl('ellipse', { cx:feet.x, cy:feet.y, rx:22*k, ry:7*k, fill:'rgba(5,20,45,0.28)' }));
@@ -1430,17 +1478,20 @@
         g.appendChild(createSvgEl('path', { d:'M -9 -95 Q -9 -108 2 -107.5 Q 11 -107 10.5 -99 Q 4 -102 -2 -100 Q -4 -94 -9 -95 Z', fill:look.hair }));
         g.appendChild(createSvgEl('circle', { cx:6, cy:-97.5, r:1.3, fill:'#1e293b' }));
       }
-      // bras raquette (devant)
-      const r = phi * Math.PI/180, sx = 2, sy = -80;
-      const hx = sx + Math.cos(r)*24, hy = sy + Math.sin(r)*24;
-      g.appendChild(createSvgEl('line', { x1:sx, y1:sy, x2:hx, y2:hy, stroke:look.skin, 'stroke-width':6, 'stroke-linecap':'round' }));
-      const rg = createSvgEl('g', { transform:`translate(${hx} ${hy}) rotate(${phi - 25})` });
-      rg.appendChild(createSvgEl('line', { x1:-2, y1:0, x2:9, y2:0, stroke:'#1f2937', 'stroke-width':4.5, 'stroke-linecap':'round' }));
-      rg.appendChild(createSvgEl('line', { x1:9, y1:0, x2:26, y2:0, stroke:'#cbd5e1', 'stroke-width':2 }));
-      rg.appendChild(createSvgEl('ellipse', { cx:37, cy:0, rx:12, ry:8.5, fill:'url(#strings)', stroke:'#0f172a', 'stroke-width':2.4 }));
-      g.appendChild(rg);
-      g.appendChild(createSvgEl('circle', { cx:hx, cy:hy, r:3.5, fill:look.skin }));
       root.appendChild(g);
+      // bras raquette (devant), calculé en 3D : épaule 1,40 m, bras 0,60 m, tamis à 1,10 m de l'épaule
+      const pr = phi * Math.PI/180;
+      const at = (d) => cam.P(w.X + sd*Math.cos(pr)*d, w.Y, SHOULDER_H - Math.sin(pr)*d);
+      const sh = at(0), hand = at(ARM_L), thr = at(ARM_L + 0.32), hc = at(REACH);
+      const ppm = k * 100 / 1.75;
+      root.appendChild(createSvgEl('line', { x1:sh.x, y1:sh.y, x2:hand.x, y2:hand.y, stroke:look.skin, 'stroke-width':Math.max(2, 0.075*ppm), 'stroke-linecap':'round' }));
+      root.appendChild(createSvgEl('line', { x1:hand.x, y1:hand.y, x2:thr.x, y2:thr.y, stroke:'#cbd5e1', 'stroke-width':Math.max(1.2, 0.02*ppm), 'stroke-linecap':'round' }));
+      const rot = Math.atan2(hc.y - hand.y, hc.x - hand.x) * 180/Math.PI;
+      const rLen = Math.hypot(hc.x - hand.x, hc.y - hand.y) / (REACH - ARM_L);
+      root.appendChild(createSvgEl('ellipse', { cx:hc.x, cy:hc.y, rx:Math.max(3, 0.13*rLen), ry:Math.max(3, 0.10*ppm), transform:`rotate(${rot} ${hc.x} ${hc.y})`, fill:'url(#strings)', stroke:'#0f172a', 'stroke-width':Math.max(1.2, 0.025*ppm) }));
+      root.appendChild(createSvgEl('line', { x1:hand.x, y1:hand.y, x2:at(ARM_L + 0.12).x, y2:at(ARM_L + 0.12).y, stroke:'#1f2937', 'stroke-width':Math.max(2, 0.04*ppm), 'stroke-linecap':'round' }));
+      root.appendChild(createSvgEl('circle', { cx:hand.x, cy:hand.y, r:Math.max(1.6, 0.045*ppm), fill:look.skin }));
+
       const bW = Math.max(54, labelText.length * 7.6 + 18), bY = feet.y + 8;
       root.appendChild(createSvgEl('rect', { x:feet.x-bW/2, y:bY, width:bW, height:19, rx:9.5, fill:badgeColor, stroke:'#fff', 'stroke-width':1.6 }));
       const lbl = createSvgEl('text', { x:feet.x, y:bY+13.5, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':800, 'font-family':'DM Sans,Arial,sans-serif', fill:'#fff' });
@@ -1465,7 +1516,7 @@
       let apex = null;
       for (let i = 0; i <= N; i++) {
         const u = i/N * fp;
-        const q = shot3DPoint(shotObj, u);
+        const q = shot3DPoint(shotObj, u, idx);
         const p = cam.P(q.X, q.Y, q.Z), gp = cam.P(q.X, q.Y, 0);
         pts.push(p); gpts.push(gp);
         if (!apex || q.Z > apex.Z) apex = { ...q, p };
@@ -1494,7 +1545,7 @@
         ht.textContent = `${apex.Z.toFixed(1).replace('.', ',')} m`; air.appendChild(ht);
       }
       if (isCurrent) {
-        const q = shot3DPoint(shotObj, fp), q2 = shot3DPoint(shotObj, Math.min(1, fp + 0.02));
+        const q = shot3DPoint(shotObj, fp, idx), q2 = shot3DPoint(shotObj, Math.min(1, fp + 0.02), idx);
         flight = { p: cam.P(q.X, q.Y, q.Z), g: cam.P(q.X, q.Y, 0), n: cam.P(q2.X, q2.Y, q2.Z), Z:q.Z, color:def.color, land: gpts[gpts.length-1] };
         playback.shuttleGround = worldToPlan(q.X, q.Y);
       }
@@ -1700,7 +1751,7 @@
         if (t < 1) { playback.rafId = requestAnimationFrame(frame); }
         else {
           playback.playerPositions = playback.toPositions.map(p => p ? {...p} : null);
-          setTimeout(() => animateShot(idx+1), 220);
+          setTimeout(() => animateShot(idx+1), 20);
         }
       };
       playback.rafId = requestAnimationFrame(frame);
