@@ -459,7 +459,7 @@
   const works = {
     multivolant: {
       label: 'Multivolant',
-      help: `Le partenaire prépare plusieurs volants et vise une ou plusieurs zones identifiées dans le terrain adverse. Utile pour travailler un coup précis, un ou plusieurs déplacements, le replacement. Possible de jouer sur l'intensité en enchaînant les lancers plus facilement.`
+      help: `Le partenaire distribue plein de volants depuis sa place, sans jamais les récupérer : il ne bouge pas et enchaîne sur le lancer suivant, comme s'il servait partout sur le terrain. L'élève renvoie dans des zones visées ou libres. Utile pour travailler un coup précis, un ou plusieurs déplacements, le replacement. Possible de jouer sur l'intensité en enchaînant les lancers plus facilement.`
     },
     posteFixe: {
       label: 'Poste fixe',
@@ -467,7 +467,7 @@
     },
     routine: {
       label: 'Routine',
-      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives.`
+      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives. Les frappes fixées se répètent à l'infini : le service ne compte que pour le tout premier geste, ensuite on repart de la trajectoire précédente.`
     },
     matchTheme: {
       label: 'Match à thème',
@@ -640,6 +640,22 @@
     s.players[0].zoneId = zoneAtPoint(c) || s.players[0].zoneId;
   }
 
+  /* ── MULTIVOLANT : le distributeur ne bouge pas et « sert » partout ; personne ne reprend les renvois de l'élève ── */
+  const feederZone = s => s.workKey === 'multivolant' ? zoneById[s.players[1]?.zoneId] || null : null;
+  function isMVReturn(s, sh) { const F = feederZone(s), a = sh && zoneById[sh.startZoneId]; return !!(F && a && a.side !== F.side); }
+  /* ── ROUTINE : les frappes fixées se répètent à l'infini ; on repart toujours de la trajectoire précédente.
+     Le service ne compte que pour le 1er geste : au tour suivant, on garde la zone visée et on choisit un vrai coup. ── */
+  function routineCycle(list) {
+    const n = list.length; if (n < 2) return [];
+    const last = zoneById[list[n-1].endZoneId], e0 = zoneById[list[0].endZoneId];
+    if (!last || !e0) return [];
+    const k = last.side === e0.side ? 1 : 0;              // le dernier receveur frappe vers la zone visée suivante
+    const head = list[k], end = zoneById[head.endZoneId];
+    if (!end || end.side === last.side) return [];
+    const type = head.type === 'service' ? feedShot(last, end) : head.type;
+    return [{ type, startZoneId: last.id, endZoneId: head.endZoneId }, ...list.slice(k + 1)];
+  }
+
   const inRegion = (r, z) => z.cx >= r.x0 && z.cx <= r.x1 && z.cy >= r.y0 && z.cy <= r.y1;
 
   function getStudentFirstName() {
@@ -718,10 +734,9 @@
       }
     }
 
-    addGrid('bg-left',  x0, x1, y0, y4, 1, 3, 'left',  'alley');
-    addGrid('bg-right', x4, x5, y0, y4, 1, 3, 'right', 'alley');
-    addGrid('bg-botalley', x1, x2, y3, y4, 1, 1, 'left',  'back');
-    addGrid('bd-botalley', x4, x5, y3, y4, 1, 1, 'right', 'back');
+    // fond de court : seulement la largeur du simple (pas sur les couloirs de double)
+    addGrid('bg-left',  x0, x1, y1, y3, 1, 3, 'left',  'alley');
+    addGrid('bg-right', x4, x5, y1, y3, 1, 3, 'right', 'alley');
 
     addGrid('cg-up',   x1, x2, y1, y2, 4, 3, 'left',  'central-high');
     addGrid('cg-down', x1, x2, y2, y3, 4, 3, 'left',  'central-low');
@@ -1082,7 +1097,10 @@
     return defs;
   }
 
+  // liste jouée : en lecture, celle de la lecture (routine en boucle, multivolant), sinon celle de la situation
+  const shotList = () => playback.active && playback.list ? playback.list : getSituation().shots;
   function stopPlayback(render = false) {
+    playback.list = null; playback.loopAt = -1;
     playback.active = false; playback.shotIndex = -1; playback.progress = 0;
     playback.playerPositions = []; playback.fromPositions = []; playback.toPositions = []; playback.roles = []; playback.shuttleGround = null;
     if (playback.rafId) cancelAnimationFrame(playback.rafId);
@@ -1206,7 +1224,7 @@
       });
     }
     const t = playback.progress;
-    const list = s.shots, si = playback.shotIndex;
+    const list = shotList(), si = playback.shotIndex;
     const fam = SWING[familyOf(list[si]) || 'over'];
     const recFam = SWING[receiveFamily(list, si)];
     const t0 = si === 0 ? 0.12 : 0;
@@ -1363,7 +1381,7 @@
     const g = createSvgEl('g');
     let flight = null;
     const pfMode = s.workKey === 'posteFixe';
-    s.shots.forEach((shotObj, idx) => {
+    shotList().forEach((shotObj, idx) => {
       const start = zoneById[shotObj.startZoneId], end = zoneById[shotObj.endZoneId];
       if (!start || !end) return;
       if (pfMode && !playback.active) return;          // poste fixe : on ne montre que les zones, pas la liste des coups
@@ -1553,6 +1571,19 @@
     if (state.ui.activeMode === 'frappe') {
       stopPlayback(false);
       if (!state.ui.pendingShotStart) {
+        // enchaînement en un seul toucher : routine (on repart de la zone d'arrivée précédente) et multivolant (le distributeur lance depuis sa place)
+        const zz = zoneById[zoneId], last = s.shots[s.shots.length - 1], lastEnd = last && zoneById[last.endZoneId], F = feederZone(s);
+        let from = null, type = state.ui.activeShot;
+        if (F && zz.side !== F.side) { from = F; type = 'service'; }                                   // lancer du distributeur
+        else if (F && lastEnd && lastEnd.side !== F.side && zz.side === F.side) from = lastEnd;          // renvoi de l'élève
+        else if (s.workKey === 'routine' && lastEnd && lastEnd.side !== zz.side) from = lastEnd;
+        if (from) {
+          if (type === 'service' && s.shots.length && !(F && from === F)) type = feedShot(from, zz);   // le service ne compte qu'au 1er geste
+          s.shots.push({ type, startZoneId: from.id, endZoneId: zoneId });
+          state.ui.lastPlacedShot = type;
+          state.ui.flashLabels.push({ text:shots[type].label, x:zz.cx, y:zz.cy-12, color:shots[type].color, ts:Date.now() });
+          saveState(); renderAll(); return;
+        }
         state.ui.pendingShotStart = zoneId;
         const z = zoneById[zoneId];
         state.ui.flashLabels.push({ text:'Début', x:z.cx, y:z.cy-12, color:shots[state.ui.activeShot].color, ts:Date.now() });
@@ -1608,10 +1639,13 @@
     if (!hint) return;
     const s = getSituation();
     let txt = '';
-    if (playback.active) txt = `🎥 Frappe ${playback.shotIndex + 1} / ${s.shots.length} · ${shots[s.shots[playback.shotIndex]?.type]?.label || ''}`;
+    if (playback.active) { const L = shotList(), lab = shots[L[playback.shotIndex]?.type]?.label || '';
+      txt = playback.loopAt >= 0 ? `🔁 Routine en boucle · ${lab} (« Arrêter la visualisation » pour stopper)` : `🎥 Frappe ${playback.shotIndex + 1} / ${L.length} · ${lab}`; }
     else if (state.ui.activeMode === 'placement') txt = `👤 Touche le terrain pour placer ${getPlayerDisplayLabel(s.players[state.ui.activePlayer], state.ui.activePlayer)}`;
     else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
       ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone d'arrivée (camp adverse)`
+      : feederZone(s) ? `🏸 Touche une case chez l'élève (lancer du distributeur) ou chez le distributeur (renvoi de l'élève)`
+      : s.workKey === 'routine' && s.shots.length ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone visée suivante (la frappe part de l'arrivée précédente)`
       : `🏸 ${shots[state.ui.activeShot].label} : touche la zone de départ`;
     else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
     else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
@@ -1763,7 +1797,7 @@
     return { x: path.X[lo] + (path.X[hi] - path.X[lo])*f, z: path.Z[lo] + (path.Z[hi] - path.Z[lo])*f };
   }
   function shotEnds(idx) {
-    const list = getSituation().shots, sh = list[idx];
+    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh);
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
     const ca = CONTACT[familyOf(sh)], cb = CONTACT[receiveFamily(list, idx)];
@@ -1773,11 +1807,12 @@
     };
     return {
       A: { X: keepSide(A.X, familyOf(sh)), Y: A.Y, Z: ca.h },
-      B: { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
+      B: mvRet ? { X: B.X, Y: B.Y, Z: 0 }                // multivolant : personne ne reprend, le volant tombe au sol
+               : { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
     };
   }
   function shot3DPoint(shotObj, u, idx) {
-    if (idx === undefined) idx = getSituation().shots.indexOf(shotObj);
+    if (idx === undefined) idx = shotList().indexOf(shotObj);
     const { A, B } = shotEnds(idx);
     const path = flyPath(shots[shotObj.type].kind, A, B), q = flyAt(path, u), f = q.x / path.D;
     return { X: lerp(A.X, B.X, f), Y: lerp(A.Y, B.Y, f), Z: Math.max(0, q.z) };
@@ -2105,7 +2140,7 @@
     const floor = createSvgEl('g'), air = createSvgEl('g');
     let flight = null;
     const pfMode = s.workKey === 'posteFixe';
-    s.shots.forEach((shotObj, idx) => {
+    shotList().forEach((shotObj, idx) => {
       if (!zoneById[shotObj.startZoneId] || !zoneById[shotObj.endZoneId]) return;
       if (pfMode && !playback.active) return;
       const def = shots[shotObj.type];
@@ -2301,9 +2336,14 @@
   const shotDurations = { service:1600, line:950, drop:1450, clear:1900, counterdrop:1350, drive:1050, kill:880, lob:1900 };
 
   function startShotsPlayback() {
-    const list = getSituation().shots;
-    if (!list.length) return;
+    const sit = getSituation(), F = feederZone(sit);
+    // multivolant : chaque lancer part de la place du distributeur ; routine : on ajoute le tour qui se répète à l'infini
+    const base = sit.shots.map(sh => F && zoneById[sh.startZoneId]?.side === F.side ? { ...sh, startZoneId: F.id } : sh);
+    if (!base.length) return;
+    const cycle = sit.workKey === 'routine' ? routineCycle(base) : [];
+    const list = base.concat(cycle);
     stopPlayback(false);
+    playback.list = list; playback.loopAt = cycle.length ? base.length : -1;
     playback.active = true;
     playback.lastReceiver = -1;
     playback.playerPositions = getSituation().players.map(player => {
@@ -2327,7 +2367,10 @@
 
     function animateShot(idx) {
       if (!playback.active) return;
-      if (idx >= list.length) { setTimeout(() => stopPlayback(true), 400); return; }
+      if (idx >= list.length) {
+        if (playback.loopAt >= 0) idx = playback.loopAt;                      // routine : on recommence le tour, sans fin
+        else { setTimeout(() => stopPlayback(true), 400); return; }
+      }
       const shot = list[idx];
       const startZone = zoneById[shot.startZoneId];
       const endZone   = zoneById[shot.endZoneId];
@@ -2345,13 +2388,15 @@
         if (isPF && i === 1) { const z = zoneById[getSituation().players[1].zoneId]; if (z) return { x: z.cx, y: z.cy }; }   // le poste fixe reste à son poste
         return regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
       };
-      const hitter   = pick(playback.fromPositions, startZone.side, startZone);
-      if (idx === 0 && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
+      const mvF = feederZone(getSituation()), mvRet = !!mvF && startZone.side !== mvF.side;
+      // multivolant : le distributeur lance toujours, depuis sa place, et ne bouge jamais
+      const hitter   = mvF && !mvRet && playback.fromPositions[1] ? 1 : pick(playback.fromPositions, startZone.side, startZone);
+      if ((idx === 0 || (mvF && hitter === 1)) && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
         const c = CONTACT[familyOf(shot)], sd = startZone.side === 'left' ? 1 : -1;
         const g = netGap(familyOf(shot))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
-      const receiver = pick(playback.fromPositions, endZone.side, endZone);
+      const receiver = mvRet ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
       playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
       // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
       playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? homeOf(receiver, endZone.side) : null);
@@ -2363,7 +2408,7 @@
           const g = netGap(receiveFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(endZone.cx, geometry.x[3] - g) : Math.max(endZone.cx, geometry.x[3] + g);
           return { x: cx - sd*c.fwd*PLAN_PER_M, y:endZone.cy };
         }
-        if (i === hitter)   return homeOf(hitter, startZone.side);
+        if (i === hitter)   return mvF && i === 1 ? {...p} : homeOf(hitter, startZone.side);
         return {...p};
       });
       // durée = vrai temps de vol (un peu ralenti pour la lecture), avec un minimum pour laisser le receveur se déplacer
