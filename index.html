@@ -162,6 +162,24 @@
     }
     .btn-row { display:flex; flex-wrap:wrap; gap:3px; }
     .divider { height:1px; background:rgba(10,32,69,.09); }
+    .pf-wizard[hidden] { display:none; }
+    .pf-wizard { background:#eef4ff; border:1px solid rgba(18,84,204,.18); border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px; }
+    .pf-step { display:flex; align-items:center; gap:8px; text-align:left; background:#fff; border:1.5px solid rgba(18,84,204,.18); border-radius:10px; padding:6px 8px; font:600 0.74rem/1.2 inherit; color:#0f2a5c; cursor:pointer; }
+    .pf-step b { flex:none; width:22px; height:22px; border-radius:50%; background:#c7d7f5; color:#1254cc; display:grid; place-items:center; font-size:.75rem; }
+    .pf-step span { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+    .pf-step { width:100%; }
+    .pf-step small { white-space:normal; overflow-wrap:anywhere; }
+    .pf-step small { font-weight:500; color:#475569; font-size:.66rem; }
+    .pf-step.active { border-color:#1254cc; box-shadow:0 0 0 3px rgba(18,84,204,.15); }
+    .pf-step.active b { background:#1254cc; color:#fff; }
+    .pf-step.done b { background:#16a34a; color:#fff; }
+    .pf-step3 { cursor:default; }
+    .pf-count { display:flex; align-items:center; gap:6px; }
+    .pf-count button { width:24px; height:24px; border-radius:50%; border:1px solid rgba(18,84,204,.3); background:#fff; color:#1254cc; font-weight:800; cursor:pointer; }
+    .pf-count output { min-width:18px; text-align:center; font-weight:800; color:#0f2a5c; }
+    .pf-play { background:#ff6a13; color:#fff; border:none; border-radius:999px; padding:7px 10px; font-weight:800; font-size:.76rem; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+    .pf-play:disabled { opacity:.45; cursor:not-allowed; }
+    .pf-note { font-size:.64rem; color:#475569; }
     .formation { margin-top:4px; display:flex; flex-direction:column; gap:3px; }
     .formation[hidden] { display:none; }
     .formation-label { font-size:0.68rem; color:#475569; font-weight:600; }
@@ -344,6 +362,16 @@
   <!-- ── GAUCHE : outils + forme de travail ── -->
   <div class="panel tools-panel">
 
+    <div class="tool-section pf-wizard" id="pfWizard" hidden>
+      <div class="tool-label">Poste fixe · écrire la situation</div>
+      <button class="pf-step" id="pfStep1"><b>1</b><span>Placer le poste fixe<small id="pfStep1Info">touche sa zone sur le terrain</small></span></button>
+      <button class="pf-step" id="pfStep2"><b>2</b><span>Zones visées chez l'élève<small id="pfStep2Info">touche les cases visées</small></span></button>
+      <div class="pf-step pf-step3"><b>3</b><span>Animation automatique
+        <small class="pf-count">Frappes : <button id="pfMinus" aria-label="Moins de frappes">−</button><output id="pfCount">10</output><button id="pfPlus" aria-label="Plus de frappes">+</button></small></span></div>
+      <button class="pf-play" id="pfPlay">▶ Lancer l'animation</button>
+      <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
+    </div>
+
     <div class="tool-section">
       <div class="tool-label">1 · Joueurs</div>
       <div class="btn-row" id="playerButtons"></div>
@@ -416,6 +444,7 @@
   const workAdvice = document.getElementById('workAdvice');
   const workAdviceDisplay = document.getElementById('workAdviceDisplay');
   const playerButtons = document.getElementById('playerButtons');
+  const [pfWizard, pfStep1, pfStep2, pfStep1Info, pfStep2Info, pfCount, pfPlay] = ['pfWizard', 'pfStep1', 'pfStep2', 'pfStep1Info', 'pfStep2Info', 'pfCount', 'pfPlay'].map(id => document.getElementById(id));
   const formationBox = document.getElementById('formationBox'), formationButtons = document.getElementById('formationButtons');
   const workButtons = document.getElementById('workButtons');
   const shotButtons = document.getElementById('shotButtons');
@@ -528,6 +557,43 @@
     const base = r => ({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 });
     return { side, map: { 1: { ...a, base: base(a) }, 2: { ...b, base: base(b) } } };
   }
+  /* ── POSTE FIXE : le poste fixe (partenaire) lance vers des zones visées, l'élève renvoie vers le poste fixe ── */
+  const netDist = z => Math.abs(z.cx - geometry.x[3]) / PLAN_PER_M;           // distance au filet (m)
+  const depthOf = z => netDist(z) < 2.2 ? 'avant' : netDist(z) > 4.2 ? 'fond' : 'milieu';
+  function feedShot(F, T) {               // coup du poste fixe vers la zone visée
+    const f = depthOf(F), t = depthOf(T);
+    if (t === 'fond')  return f === 'avant' ? 'lob' : 'degage';
+    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'amorti';
+    return f === 'fond' ? 'smash' : 'drive';
+  }
+  function returnShot(T, F) {             // renvoi de l'élève vers le poste fixe
+    const f = depthOf(F), t = depthOf(T);
+    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'lob';
+    if (t === 'fond')  return f === 'avant' ? 'amorti' : 'degage';
+    return f === 'avant' ? 'amorti' : 'drive';
+  }
+  function zoneAtPoint(p) { const z = getZoneFromPoint(p.x, p.y); return z && z.id; }
+  function buildPosteFixeShots(s) {
+    const pf = s.posteFixe || (s.posteFixe = { targets: [], count: 10 });
+    const F = s.players[1]?.zoneId && zoneById[s.players[1].zoneId];
+    const targets = (pf.targets || []).map(id => zoneById[id]).filter(z => z && F && z.side !== F.side);
+    if (!F || !targets.length) { s.shots = []; return; }
+    const out = [];
+    for (let i = 0; out.length < pf.count; i++) {
+      const T = targets[i % targets.length];
+      out.push({ type: feedShot(F, T), startZoneId: F.id, endZoneId: T.id });
+      if (out.length < pf.count) out.push({ type: returnShot(T, F), startZoneId: T.id, endZoneId: F.id });
+    }
+    s.shots = out;
+  }
+  function placeStudentOpposite(s) {
+    const F = zoneById[s.players[1].zoneId];
+    const cur = s.players[0].zoneId && zoneById[s.players[0].zoneId];
+    if (cur && cur.side !== F.side) return;
+    const c = sideCenters[F.side === 'left' ? 'right' : 'left'];
+    s.players[0].zoneId = zoneAtPoint(c) || s.players[0].zoneId;
+  }
+
   const inRegion = (r, z) => z.cx >= r.x0 && z.cx <= r.x1 && z.cy >= r.y0 && z.cy <= r.y1;
 
   function getStudentFirstName() {
@@ -539,6 +605,7 @@
   function getPlayerDisplayLabel(player, idx) {
     if (idx === 0) return getStudentFirstName();
     const s = getSituation();
+    if (idx === 1 && s.workKey === 'posteFixe') return 'Poste fixe';
     const secondPartnerUsed = !!s.players[2]?.zoneId;
     if (idx === 1) return secondPartnerUsed ? 'Partenaire 1' : 'Partenaire';
     if (idx === 2) return 'Partenaire 2';
@@ -685,6 +752,8 @@
       b.onpointerdown = (e) => {
         e.preventDefault();
         getSituation().workKey = key;
+        if (key === 'posteFixe') { const sp = getSituation(); sp.posteFixe = sp.posteFixe || { targets: [], count: 10 }; state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
+        else if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') state.ui.activeMode = 'placement';
         workAdvice.value = val.help;
         if (workAdviceDisplay) workAdviceDisplay.textContent = val.help;
         stopPlayback(false); saveState(); renderAll();
@@ -702,6 +771,22 @@
       b.onpointerdown = (e) => { e.preventDefault(); state.ui.activePlayer = idx; state.ui.activeMode = 'placement'; stopPlayback(false); renderAll(); };
       playerButtons.appendChild(b);
     });
+
+    /* Assistant poste fixe */
+    { const sp = getSituation(), on = sp.workKey === 'posteFixe';
+      pfWizard.hidden = !on;
+      if (on) {
+        const pf = sp.posteFixe || (sp.posteFixe = { targets: [], count: 10 });
+        const placed = !!sp.players[1]?.zoneId, nT = pf.targets.length;
+        pfStep1.className = 'pf-step' + (state.ui.activeMode === 'pfPoste' ? ' active' : placed ? ' done' : '');
+        pfStep2.className = 'pf-step' + (state.ui.activeMode === 'pfCible' ? ' active' : nT ? ' done' : '');
+        pfStep1Info.textContent = placed ? 'placé ✓ (touche ici pour le déplacer)' : 'touche sa zone sur le terrain';
+        pfStep2Info.textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases visées';
+        pfCount.textContent = pf.count;
+        pfPlay.disabled = !(placed && nT);
+        pfPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
+      }
+    }
 
     /* Formation des deux partenaires */
     const sit = getSituation(), zp1 = sit.players[1]?.zoneId && zoneById[sit.players[1].zoneId], zp2 = sit.players[2]?.zoneId && zoneById[sit.players[2].zoneId];
@@ -832,6 +917,21 @@
       const t = createSvgEl('text', { x:c[0], y:c[1], 'text-anchor':'middle', 'font-size':12, 'font-weight':800, fill:'#ffffff', stroke: col, 'stroke-width':3, 'paint-order':'stroke', opacity:0.95 });
       t.textContent = getPlayerDisplayLabel(s.players[i], i) + (r.name ? ' · ' + r.name : '');
       g.appendChild(t);
+    });
+    return g;
+  }
+
+  function pfTargetShapes(toPts) {
+    const s = getSituation(), g = createSvgEl('g', { 'pointer-events':'none' });
+    if (s.workKey !== 'posteFixe') return g;
+    (s.posteFixe?.targets || []).forEach((id, n) => {
+      const z = zoneById[id]; if (!z) return;
+      const m = 3, col = '#ff6a13';
+      g.appendChild(createSvgEl('polygon', { points: toPts([[z.x+m, z.y+m], [z.x+z.w-m, z.y+m], [z.x+z.w-m, z.y+z.h-m], [z.x+m, z.y+z.h-m]]), fill: col, 'fill-opacity':0.22, stroke: col, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' }));
+      const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
+      g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r:10, fill:'#fff', stroke: col, 'stroke-width':2 }));
+      const t = createSvgEl('text', { x:c[0], y:c[1]+4, 'text-anchor':'middle', 'font-size':12, 'font-weight':900, fill: col });
+      t.textContent = String(n + 1); g.appendChild(t);
     });
     return g;
   }
@@ -1350,6 +1450,30 @@
 
   function onZoneClick(zoneId) {
     const s = getSituation();
+    if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') {
+      stopPlayback(false);
+      const pf = s.posteFixe || (s.posteFixe = { targets: [], count: 10 });
+      const z = zoneById[zoneId];
+      if (state.ui.activeMode === 'pfPoste') {
+        s.players[1].zoneId = zoneId;
+        if (s.players[2]) s.players[2].zoneId = null;
+        placeStudentOpposite(s);
+        pf.targets = (pf.targets || []).filter(id => zoneById[id] && zoneById[id].side !== z.side);
+        state.ui.flashLabels.push({ text:'Poste fixe', x:z.cx, y:z.cy-14, color:'#c2524c', ts:Date.now() });
+        state.ui.activeMode = 'pfCible';
+      } else {
+        const F = s.players[1].zoneId && zoneById[s.players[1].zoneId];
+        if (!F) { state.ui.activeMode = 'pfPoste'; renderAll(); return; }
+        if (z.side === F.side) {
+          state.ui.flashLabels.push({ text:'Vise le camp de l\'élève', x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
+          renderAll(); return;
+        }
+        const k = pf.targets.indexOf(zoneId);
+        if (k >= 0) pf.targets.splice(k, 1); else pf.targets.push(zoneId);
+      }
+      buildPosteFixeShots(s);
+      saveState(); renderAll(); return;
+    }
     if (state.ui.activeMode === 'placement') {
       stopPlayback(false);
       s.players[state.ui.activePlayer].zoneId = zoneId;
@@ -1418,6 +1542,8 @@
     else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
       ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone d'arrivée (camp adverse)`
       : `🏸 ${shots[state.ui.activeShot].label} : touche la zone de départ`;
+    else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la zone du poste fixe (celui qui fait travailler)';
+    else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
     else if (state.ui.activeMode === 'zone') txt = `🎯 Touche une case pour poser « ${zoneTypes[state.ui.activeZoneType].label} » (re-touche pour l'enlever)`;
     hint.textContent = txt;
   }
@@ -1927,7 +2053,8 @@
     const cam = makeCamera();
     drawCourt3D(cam);
     drawZones3D(cam);
-    svg.appendChild(partnerRegionShapes(cs => cs.map(([x, y]) => { const w = planToWorld(x, y), q = cam.P(w.X, w.Y, 0.01); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ')));
+    { const to3 = cs => cs.map(([x, y]) => { const w = planToWorld(x, y), q = cam.P(w.X, w.Y, 0.01); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
+      svg.appendChild(partnerRegionShapes(to3)); svg.appendChild(pfTargetShapes(to3)); }
     const { floor, air, flight } = drawShots3D(cam);
     svg.appendChild(floor);
     if (flight) svg.appendChild(createSvgEl('ellipse', { cx:flight.g.x, cy:flight.g.y, rx:6, ry:2.6, fill:'rgba(5,20,45,0.4)' }));
@@ -2028,6 +2155,7 @@
       drawCourtBase();
       drawZoneAnnotations();
       svg.appendChild(partnerRegionShapes(cs => cs.map(([x, y]) => `${x},${y}`).join(' ')));
+      svg.appendChild(pfTargetShapes(cs => cs.map(([x, y]) => `${x},${y}`).join(' ')));
       drawShots();
       drawPlayers();
       drawFlashLabels();
@@ -2107,7 +2235,11 @@
         if (regs && regs.side === side) for (const i of [1, 2]) if (positions[i] && inRegion(regs.map[i], zone)) return i;
         return nearest(positions, side, zone);
       };
-      const homeOf = (i, side) => regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
+      const isPF = getSituation().workKey === 'posteFixe';
+      const homeOf = (i, side) => {
+        if (isPF && i === 1) { const z = zoneById[getSituation().players[1].zoneId]; if (z) return { x: z.cx, y: z.cy }; }   // le poste fixe reste à son poste
+        return regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
+      };
       const hitter   = pick(playback.fromPositions, startZone.side, startZone);
       if (idx === 0 && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
         const c = CONTACT[strokeFamily[shot.type]], sd = startZone.side === 'left' ? 1 : -1;
@@ -2147,6 +2279,18 @@
     }
     animateShot(0);
   }
+
+  /* Assistant poste fixe */
+  pfStep1.onclick = () => { stopPlayback(false); state.ui.activeMode = 'pfPoste'; renderAll(); };
+  pfStep2.onclick = () => { stopPlayback(false); state.ui.activeMode = getSituation().players[1]?.zoneId ? 'pfCible' : 'pfPoste'; renderAll(); };
+  const pfSetCount = d => { const sp = getSituation(), pf = sp.posteFixe; pf.count = Math.max(2, Math.min(30, pf.count + d)); buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('pfMinus').onclick = () => pfSetCount(-1);
+  document.getElementById('pfPlus').onclick = () => pfSetCount(+1);
+  pfPlay.onclick = () => {
+    if (playback.active) { stopPlayback(true); renderAll(); return; }
+    const sp = getSituation(); buildPosteFixeShots(sp); saveState();
+    if (sp.shots.length) startShotsPlayback();
+  };
 
   document.getElementById('playShotsBtn').onclick = () => {
     if (playback.active) { stopPlayback(true); return; }
