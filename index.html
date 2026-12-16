@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1628" />
+  <meta name="theme-color" content="#000091" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>N'EPS Badminton — Situations</title>
+  <title>BadSitu · N'EPS Badminton CA4</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -140,7 +140,7 @@
     .main-area {
       flex:1; min-height:0;
       display:grid;
-      grid-template-columns: 214px 1fr;
+      grid-template-columns: 278px 1fr;
       gap:5px;
       align-items:start;
     }
@@ -162,6 +162,39 @@
     }
     .btn-row { display:flex; flex-wrap:wrap; gap:3px; }
     .divider { height:1px; background:rgba(10,32,69,.09); }
+    .pf-wizard[hidden] { display:none; }
+    .pf-wizard { background:#eef4ff; border:1px solid rgba(18,84,204,.18); border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:5px; }
+    .pf-step { display:flex; align-items:center; gap:8px; text-align:left; background:#fff; border:1.5px solid rgba(18,84,204,.18); border-radius:10px; padding:6px 8px; font:600 0.74rem/1.2 inherit; color:#0f2a5c; cursor:pointer; }
+    .pf-step b { flex:none; width:22px; height:22px; border-radius:50%; background:#c7d7f5; color:#1254cc; display:grid; place-items:center; font-size:.75rem; }
+    .pf-step span { display:flex; flex-direction:column; gap:2px; min-width:0; flex:1; }
+    .pf-step { width:100%; }
+    .pf-step small { white-space:normal; overflow-wrap:anywhere; }
+    .pf-step small { font-weight:500; color:#475569; font-size:.66rem; }
+    .pf-step.active { border-color:#1254cc; box-shadow:0 0 0 3px rgba(18,84,204,.15); }
+    .pf-step.active b { background:#1254cc; color:#fff; }
+    .pf-step.done b { background:#16a34a; color:#fff; }
+    .pf-step3 { cursor:default; }
+    .pf-count { display:flex; align-items:center; gap:6px; }
+    .pf-count button { width:24px; height:24px; border-radius:50%; border:1px solid rgba(18,84,204,.3); background:#fff; color:#1254cc; font-weight:800; cursor:pointer; }
+    .pf-order { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+    .pf-count output { min-width:18px; text-align:center; font-weight:800; color:#0f2a5c; }
+    .pf-play { background:#ff6a13; color:#fff; border:none; border-radius:999px; padding:7px 10px; font-weight:800; font-size:.76rem; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+    .pf-play:disabled { opacity:.45; cursor:not-allowed; }
+    .pf-note { font-size:.64rem; color:#475569; }
+    .mt-card { background:#fff; border:1.5px solid rgba(18,84,204,.18); border-radius:10px; padding:6px 8px; display:flex; flex-direction:column; gap:5px; }
+    .mt-card h4 { margin:0; font-size:.76rem; color:#0f2a5c; display:flex; align-items:center; gap:6px; }
+    .mt-card h4 i { width:10px; height:10px; border-radius:50%; display:inline-block; }
+    .mt-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center; font-size:.66rem; color:#475569; }
+    .mt-row .form-btn { padding:2px 7px; font-size:.66rem; }
+    .form-btn.st-bonus { background:#fef3c7; border-color:#c99700; color:#8a6400; }
+    .form-btn.st-malus { background:#ffe4e6; border-color:#d32f2f; color:#b71c1c; }
+    .form-btn.st-interdite { background:#334155; border-color:#334155; color:#fff; text-decoration:line-through; }
+    .mt-score { background:#0f2a5c; color:#fff; border-radius:10px; padding:6px 8px; font-size:.72rem; font-weight:700; }
+    .formation { margin-top:4px; display:flex; flex-direction:column; gap:3px; }
+    .formation[hidden] { display:none; }
+    .formation-label { font-size:0.68rem; color:#475569; font-weight:600; }
+    .form-btn { border:1px solid rgba(18,84,204,.25); background:#fff; color:#1e3a8a; border-radius:999px; padding:3px 9px; font-size:0.7rem; font-weight:600; cursor:pointer; }
+    .form-btn.active { background:#1254cc; color:#fff; border-color:#1254cc; }
 
     .player-chip {
       color:#fff; border:2px solid transparent; padding:3px 8px;
@@ -243,6 +276,57 @@
     }
     .footer-note { display:none; }
 
+    /* ══ HABILLAGE v2 ══ */
+    body { background: radial-gradient(circle at 20% 0%, #f2f6fc 0%, #e2e9f4 60%); }
+    .panel { border-radius:14px; box-shadow:0 4px 18px rgba(10,32,69,.07); }
+    .tools-panel { padding:10px; gap:8px; }
+    .tool-label, .dev-label {
+      display:flex; align-items:center; gap:6px; border-bottom:none; padding-bottom:0;
+      font-size:0.62rem; color:var(--navy);
+    }
+    .tool-label::after, .dev-label::after { content:''; flex:1 1 12px; min-width:12px; height:1px; background:rgba(18,84,204,.14); }
+    .tool-label, .dev-label { white-space:nowrap; overflow:visible; }
+    .pf-wizard .tool-label { white-space:normal; }
+    .btn-row { gap:5px; }
+    .divider { display:none; }
+    .player-chip, .shot-btn, .zone-btn, .work-btn {
+      min-height:30px; padding:5px 10px; border-radius:999px; font-size:0.74rem; font-weight:600;
+      background:#fff; color:var(--ink); border:1.5px solid color-mix(in srgb, var(--c, var(--blue)) 55%, white);
+      box-shadow:none; display:inline-flex; align-items:center; gap:6px; outline:none;
+    }
+    .player-chip::before, .shot-btn::before {
+      content:''; width:9px; height:9px; border-radius:50%; background:var(--c); flex-shrink:0;
+    }
+    .player-chip.active, .shot-btn.active, .zone-btn.active, .work-btn.active {
+      background:var(--c, var(--blue)); color:var(--on, #fff); border-color:var(--c, var(--blue));
+      box-shadow:0 3px 10px color-mix(in srgb, var(--c, var(--blue)) 40%, transparent); outline:none; transform:none;
+    }
+    .player-chip.active::before, .shot-btn.active::before { background:var(--on, #fff); }
+    .shot-btn.last-used:not(.active) { border-style:dashed; outline:none; box-shadow:none; }
+    .hero-play-btn { min-height:30px; border-radius:999px; padding:5px 12px; }
+    .btn-muted { min-height:30px; border-radius:999px; padding:5px 12px; }
+    .terrain-shell { background:transparent; border:none; }
+    .court-hint {
+      position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:2;
+      background:rgba(10,32,69,.86); color:#fff; font-size:0.74rem; font-weight:600;
+      padding:5px 14px; border-radius:999px; pointer-events:none; white-space:nowrap;
+      box-shadow:0 4px 14px rgba(10,32,69,.25); max-width:94%; overflow:hidden; text-overflow:ellipsis;
+    }
+    .court-hint:empty { display:none; }
+    .main-area { align-items:stretch; }
+    .tools-panel { align-self:stretch; justify-content:space-evenly; overflow-y:auto; padding:12px; gap:10px; }
+    .tools-panel .btn-row { gap:6px; }
+    .tools-panel .tool-section { gap:7px; }
+    .terrain-topbar { display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:2px; }
+    .terrain-topbar .situation-nav { margin-bottom:0; }
+    .view-switch { display:flex; gap:4px; flex-wrap:wrap; }
+    .view-btn {
+      min-height:28px; border-radius:999px; padding:4px 11px; font-size:0.72rem;
+      background:#fff; color:var(--navy); border:1.5px solid rgba(18,84,204,.25);
+    }
+    .view-btn.cam { background:var(--sf2); font-weight:600; }
+    .view-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
     /* ── PORTRAIT ── */
     @media (orientation: portrait) {
       html, body { height:auto; overflow:auto; }
@@ -251,21 +335,126 @@
       .terrain-panel { height:55vw; min-height:180px; }
       .consignes-strip textarea { height:80px; }
     }
+
+    /* ══ HABILLAGE v3 : académie de Nantes (bleu France, vert d'eau) + nouvelle mise en page en 3 colonnes ══ */
+    :root {
+      --navy:#000091; --blue:#000091; --blue2:#2a3fc9; --sky:#e8edff; --green:#18753c; --teal:#1f8d6b;
+      --orange:#e4794a; --red:#e1000f; --ink:#161616; --ink2:#3a3a3a; --ink3:#666;
+      --ff-h:'Marianne','Syne',Arial,sans-serif;
+    }
+    body { background: linear-gradient(160deg, #98d2b9 0%, #bfe3d1 45%, #e2f2ea 100%) fixed; padding:8px; gap:8px; }
+    .header { background:rgba(255,255,255,.92); border:1px solid rgba(0,0,145,.10); box-shadow:0 4px 18px rgba(0,60,40,.10); padding:6px 12px; border-radius:16px; }
+    .header::before { background:linear-gradient(90deg, rgba(0,0,145,.06), transparent 40%, rgba(31,141,107,.08)); }
+    .header-grid { align-items:center; gap:12px; }
+    .icon-slot { width:56px; height:56px; border-radius:50%; background:#fff; border:none; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+    .brand { display:flex; flex-direction:column; line-height:1.05; flex-shrink:0; }
+    .brand b { font-family:var(--ff-h); font-size:1.35rem; font-weight:800; color:var(--navy); letter-spacing:-.01em; }
+    .brand small { font-size:.66rem; color:var(--teal); font-weight:700; }
+    .header-fields { gap:10px; }
+    .f-name { flex:1 1 150px; } .f-theme { flex:1.4 1 190px; } .f-why { flex:2.4 1 260px; }
+    .h-label { color:var(--navy); opacity:.8; font-size:.6rem; }
+    .header input { background:#f3f6ff; border:1px solid rgba(0,0,145,.18); color:var(--ink); height:30px; font-size:.82rem; }
+    .header input::placeholder { color:#8a8fa8; }
+    .header input:focus { background:#fff; border-color:var(--navy); }
+    .header-actions button { height:32px; border-radius:999px; }
+    .btn-primary { background:var(--navy); } .btn-accent { background:var(--teal); } .btn-danger { background:var(--red); }
+    .btn-ghost { background:#eef1fb; color:var(--navy); border:1px solid rgba(0,0,145,.2); }
+    .btn-bank { background:var(--teal); color:#fff; padding:2px 12px !important; }
+    .situation-count-btn { background:#eef1fb; color:var(--navy); border:1px solid rgba(0,0,145,.2); }
+    .situation-count-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
+    .main-area { grid-template-columns: minmax(250px, 25fr) minmax(0, 50fr) minmax(230px, 25fr); gap:8px; }
+    .panel { border-radius:16px; border:1px solid rgba(0,0,145,.08); box-shadow:0 4px 18px rgba(0,60,40,.10); }
+    .tools-panel { justify-content:flex-start; }
+    .tool-label, .dev-label { color:var(--navy); font-size:.66rem; }
+    .tool-label::after, .dev-label::after { background:rgba(0,0,145,.14); }
+    .work-first { background:linear-gradient(135deg, #eef1ff, #e6f5ee); border-radius:12px; padding:8px; }
+    .work-row .work-btn { flex:1 1 calc(50% - 6px); justify-content:center; font-size:.78rem; min-height:36px; }
+    .work-btn { --c: var(--navy); }
+    .free-tools { border:1px dashed rgba(0,0,145,.25); border-radius:12px; padding:6px 8px; display:flex; flex-direction:column; gap:8px; }
+    .free-tools > summary { cursor:pointer; font-weight:700; font-size:.72rem; color:var(--navy); list-style:none; }
+    .free-tools > summary::-webkit-details-marker { display:none; }
+    .free-tools[open] > summary { margin-bottom:6px; }
+    .free-tools .tool-section { margin-bottom:8px; }
+    .pf-wizard { background:#f2f8f5; border-color:rgba(31,141,107,.25); }
+    .pf-step { border-color:rgba(0,0,145,.15); color:var(--ink); }
+    .pf-step b { background:#dfe5ff; color:var(--navy); }
+    .pf-step.active { border-color:var(--navy); box-shadow:0 0 0 3px rgba(0,0,145,.12); }
+    .pf-step.active b { background:var(--navy); }
+    .pf-step.done b { background:var(--teal); }
+    .pf-play { background:var(--teal); }
+    .form-btn { border-color:rgba(0,0,145,.25); color:var(--navy); }
+    .form-btn.active { background:var(--navy); border-color:var(--navy); }
+    .mt-score { background:var(--navy); }
+    .terrain-panel { padding:6px; }
+    .terrain-shell { background:linear-gradient(180deg, #f6fbf8, #e9f4ee); border-radius:12px; }
+    .view-btn.active { background:var(--navy); border-color:var(--navy); }
+    .court-hint { background:rgba(0,0,145,.88); }
+
+    .consignes-panel { align-self:stretch; display:flex; flex-direction:column; gap:9px; padding:12px; overflow-y:auto; }
+    .consignes-panel label { color:var(--navy); font-size:.6rem; margin-bottom:3px; }
+    .consignes-panel textarea { font-size:.78rem; background:#f7f9ff; }
+    .cs-work { background:#eef1ff; border-radius:10px; padding:8px 10px; font-size:.74rem; line-height:1.4; color:var(--ink2); }
+    .cs-work b { display:block; color:var(--navy); font-size:.8rem; margin-bottom:3px; }
+    .cs-auto { background:#e6f5ee; border-radius:10px; padding:8px 10px; font-size:.74rem; line-height:1.45; color:#14432f; }
+    .cs-auto:empty { display:none; }
+    .cs-auto ul { margin:4px 0 0 16px; }
+    .cs-src { font-size:.64rem; color:var(--ink3); }
+    .cs-src:empty { display:none; }
+    .cs-src a { color:var(--navy); }
+
+    /* Banque de situations */
+    .bank-modal[hidden] { display:none; }
+    .bank-modal { position:fixed; inset:0; background:rgba(0,0,40,.45); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .bank-box { background:#fff; border-radius:18px; width:min(1080px, 100%); max-height:92vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,40,.35); }
+    .bank-head { display:flex; align-items:center; gap:10px; padding:12px 16px; background:linear-gradient(90deg, #000091, #1f8d6b); color:#fff; }
+    .bank-head h2 { font-family:var(--ff-h); font-size:1.05rem; flex:1; }
+    .bank-head button { background:rgba(255,255,255,.18); color:#fff; border-radius:999px; height:30px; }
+    .bank-tabs { display:flex; gap:6px; flex-wrap:wrap; padding:10px 16px 0; }
+    .bank-tab { background:#eef1ff; color:var(--navy); border-radius:999px; padding:6px 12px; font-size:.74rem; }
+    .bank-tab.active { background:var(--navy); color:#fff; }
+    .bank-intro { padding:6px 16px 0; font-size:.74rem; color:var(--ink2); }
+    .bank-list { padding:10px 16px 16px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+    .bank-card { border:1px solid rgba(0,0,145,.14); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; background:#fbfcff; }
+    .bank-card h3 { font-size:.86rem; color:var(--navy); }
+    .bank-card .bk-form { align-self:flex-start; background:#e6f5ee; color:#14432f; border-radius:999px; padding:2px 8px; font-size:.64rem; font-weight:700; }
+    .bank-card p { font-size:.72rem; color:var(--ink2); line-height:1.4; }
+    .bank-card .bk-src { font-size:.62rem; color:var(--ink3); }
+    .bank-card .bk-actions { display:flex; gap:6px; margin-top:auto; }
+    .bank-card .bk-actions button { border-radius:999px; }
+    .bank-save { padding:10px 16px; border-top:1px solid rgba(0,0,145,.1); display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.74rem; background:#f5f7ff; }
+    .bank-save select, .bank-save input { width:auto; min-width:160px; height:30px; }
+
+    @media (orientation: portrait), (max-width: 1100px) {
+      html, body { height:auto; overflow:auto; }
+      .header-grid { flex-wrap:wrap; }
+      .header-fields { order:3; flex:1 1 100%; flex-wrap:wrap; }
+      .header-fields .h-field { flex:1 1 220px; }
+      .header-actions { flex-wrap:wrap; margin-left:auto; }
+      .main-area { grid-template-columns:1fr; height:auto; flex:none; }
+      .terrain-panel { height:60vw; min-height:260px; order:-1; }
+      .consignes-panel { overflow:visible; }
+    }
   </style>
 </head>
 <body>
 <div class="header">
   <div class="header-grid">
-    <div class="icon-slot"><img src="logo_app.png" alt="Logo" /></div>
+    <div class="icon-slot"><img src="logo_app.png" alt="Logo N'EPS numérique · CA4 Badminton" /></div>
+    <div class="brand"><b>BadSitu</b><small>Situations d'entraînement · Badminton CA4</small></div>
 
     <div class="header-fields">
-      <div class="h-field" style="flex:1.2; min-width:110px;">
-        <span class="h-label">Nom &amp; prénom</span>
-        <input id="studentName" type="text" maxlength="30" placeholder="Ex. Quentin Delisle" />
+      <div class="h-field f-name">
+        <span class="h-label">1 · Nom &amp; prénom</span>
+        <input id="studentName" type="text" maxlength="40" placeholder="Ex. Léa Martin" />
       </div>
-      <div class="h-field" style="flex:1.5; min-width:130px;">
-        <span class="h-label">Thème</span>
-        <input id="theme" type="text" placeholder="Ex. Fixer l'adversaire au fond" />
+      <div class="h-field f-theme">
+        <span class="h-label">2 · Thème choisi</span>
+        <input id="theme" type="text" placeholder="Ex. Déplacer l'adversaire en avant / arrière" />
+      </div>
+      <div class="h-field f-why">
+        <span class="h-label">Explications de ce choix</span>
+        <input id="themeWhy" type="text" placeholder="Pourquoi ce thème ? Ce que j'ai observé dans mes matchs…" />
       </div>
     </div>
 
@@ -274,7 +463,8 @@
         <span class="nb-sit-label">Situations</span>
         <div id="situationCountButtons" class="situation-toolbar"></div>
       </div>
-      <button id="saveBtn"       class="btn-primary">💾</button>
+      <button id="bankBtn"       class="btn-bank" title="Banque de situations">📚 Banque</button>
+      <button id="saveBtn"       class="btn-primary" title="Enregistrer mon travail (fichier)">💾</button>
       <button id="importJsonBtn" class="btn-accent">📂</button>
       <input  id="importJsonInput" type="file" accept="application/json,.json" hidden />
       <button id="fullscreenBtn" class="btn-ghost">⛶</button>
@@ -290,15 +480,52 @@
   <!-- ── GAUCHE : outils + forme de travail ── -->
   <div class="panel tools-panel">
 
+    <div class="tool-section work-first">
+      <div class="tool-label">Forme de travail</div>
+      <div class="btn-row work-row" id="workButtons"></div>
+    </div>
+
+    <div class="tool-section pf-wizard" id="pfWizard" hidden>
+      <div class="tool-label">Poste fixe · écrire la situation</div>
+      <button class="pf-step" id="pfStep1"><b>1</b><span>Zone du poste fixe<small id="pfStep1Info">touche une ou plusieurs cases voisines</small></span></button>
+      <button class="pf-step" id="pfStep2"><b>2</b><span>Zones visées chez l'élève<small id="pfStep2Info">touche les cases visées</small></span></button>
+      <div class="pf-step pf-step3"><b>3</b><span>Animation automatique
+        <small class="pf-count">Frappes : <button id="pfMinus" aria-label="Moins de frappes">−</button><output id="pfCount">10</output><button id="pfPlus" aria-label="Plus de frappes">+</button></small>
+        <small class="pf-order">Difficulté : <button id="pfRoutine" class="form-btn">Routinier</button><button id="pfRandom" class="form-btn">Aléatoire</button></small></span></div>
+      <button class="pf-play" id="pfPlay">▶ Lancer l'animation</button>
+      <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
+    </div>
+
+    <div class="tool-section pf-wizard" id="mtWizard" hidden></div>
+
+    <div class="tool-section pf-wizard" id="mvWizard" hidden>
+      <div class="tool-label">Multivolant · écrire la situation</div>
+      <button class="pf-step" id="mvStep1"><b>1</b><span>Place du distributeur<small id="mvStep1Info">touche sa case</small></span></button>
+      <button class="pf-step" id="mvStep2"><b>2</b><span>Zones où il envoie (chez l'élève)<small id="mvStep2Info">touche les cases, ou « Tout terrain »</small></span></button>
+      <div class="pf-order"><button id="mvAll" class="form-btn">🌐 Tout terrain</button></div>
+      <button class="pf-step" id="mvStep3"><b>3</b><span>Zones visées par l'élève<small id="mvStep3Info">touche les cases chez le distributeur</small></span></button>
+      <div class="pf-step pf-step3"><b>4</b><span>Animation automatique
+        <small class="pf-count">Volants : <button id="mvMinus" aria-label="Moins de volants">−</button><output id="mvCount">10</output><button id="mvPlus" aria-label="Plus de volants">+</button></small>
+        <small class="pf-order">Difficulté : <button id="mvRoutine" class="form-btn">Routinier</button><button id="mvRandom" class="form-btn">Aléatoire</button></small></span></div>
+      <button class="pf-play" id="mvPlay">▶ Lancer l'animation</button>
+      <div class="pf-note">Le distributeur ne bouge pas et ne récupère aucun volant. Le coup de l'élève dépend de la zone qu'il vise.</div>
+    </div>
+
+    <details class="free-tools" id="freeTools">
+    <summary>✏️ Outils libres : joueurs, frappes, zones</summary>
     <div class="tool-section">
-      <div class="tool-label">1 · Joueurs</div>
+      <div class="tool-label">Joueurs</div>
       <div class="btn-row" id="playerButtons"></div>
+      <div class="formation" id="formationBox" hidden>
+        <div class="formation-label">Deux partenaires du même côté :</div>
+        <div class="btn-row" id="formationButtons"></div>
+      </div>
     </div>
 
     <div class="divider"></div>
 
     <div class="tool-section">
-      <div class="tool-label">2 · Frappes</div>
+      <div class="tool-label">Frappes</div>
       <div class="btn-row" id="shotButtons"></div>
       <div class="btn-row" style="margin-top:4px;">
         <button id="undoShotBtn" class="btn-muted">↩ Annuler</button>
@@ -309,38 +536,63 @@
     <div class="divider"></div>
 
     <div class="tool-section">
-      <div class="tool-label">3 · Zones</div>
+      <div class="tool-label">Zones</div>
       <div class="btn-row" id="zoneButtons"></div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="tool-section">
-      <div class="dev-label">4 · Forme de Travail</div>
-      <div class="btn-row" id="workButtons"></div>
-    </div>
+    </details>
 
   </div>
 
-  <!-- ── DROITE : terrain seul ── -->
+  <!-- ── CENTRE : visualisation 3D ── -->
   <div class="panel terrain-panel">
-    <div id="situationNav" class="situation-nav"></div>
+    <div class="terrain-topbar">
+      <div id="situationNav" class="situation-nav"></div>
+      <div id="viewSwitch" class="view-switch"></div>
+    </div>
     <div class="terrain-shell">
+      <div id="courtHint" class="court-hint"></div>
       <svg id="courtSvg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" aria-label="Terrain de badminton interactif"></svg>
     </div>
   </div>
 
+  <!-- ── DROITE : consignes et explications ── -->
+  <div class="panel consignes-panel">
+    <div class="tool-label">Consignes et explications</div>
+    <div class="cs-block">
+      <label for="situationTitle">Titre de la situation</label>
+      <input id="situationTitle" type="text" placeholder="Ex. Le 4 coins en poste fixe" />
+    </div>
+    <div class="cs-work"><b id="workName">Forme de travail</b><div id="workAdviceDisplay"></div></div>
+    <div class="cs-auto" id="autoSummary"></div>
+    <div class="cs-block"><label for="goalText">But de la situation</label>
+      <textarea id="goalText" rows="2" placeholder="Ce que je veux améliorer : ex. jouer loin du centre pour déplacer l'adversaire"></textarea></div>
+    <div class="cs-block"><label for="deviceText">Consignes : rôle de chacun, répétitions, rotations</label>
+      <textarea id="deviceText" rows="4" placeholder="Qui fait travailler, qui travaille, combien de volants, quand on change de rôle…"></textarea></div>
+    <div class="cs-block"><label for="successText">Critères de réussite</label>
+      <textarea id="successText" rows="2" placeholder="Ex. 7 volants sur 10 dans les zones visées"></textarea></div>
+    <div class="cs-src" id="bankSource"></div>
+  </div>
+
 </div>
 
-<!-- ── CONSIGNES : pleine largeur sous les 2 colonnes ── -->
-<div class="panel consignes-strip">
-  <div class="dev-label">5 · Consignes et Dispositif</div>
-  <textarea id="deviceText" placeholder="Décris le rôle de chacun, la réussite attendue, le critère d'efficacité, les répétitions…"></textarea>
+<!-- Banque de situations -->
+<div class="bank-modal" id="bankModal" hidden>
+  <div class="bank-box" role="dialog" aria-label="Banque de situations">
+    <div class="bank-head"><h2>📚 Banque de situations</h2>
+      <button id="bankExport">⬇ Exporter mes situations</button><button id="bankImport">⬆ Importer</button><input id="bankImportInput" type="file" accept="application/json,.json" hidden />
+      <button id="bankClose">✕</button></div>
+    <div class="bank-tabs"></div>
+    <div class="bank-intro"></div>
+    <div class="bank-list"></div>
+    <div class="bank-save"><b>Enregistrer la situation en cours :</b>
+      <input id="bankTitle" type="text" placeholder="Titre" />
+      <select id="bankFamilySel" aria-label="Famille"></select>
+      <button id="bankSaveBtn" class="btn-primary">⭐ Enregistrer dans la banque</button></div>
+  </div>
 </div>
 
 <!-- IDs fantômes pour compatibilité JS -->
-<input id="situationTitle" type="text" hidden />
-<div id="workAdviceDisplay" hidden></div>
 <textarea id="workAdvice" hidden readonly></textarea>
 
 <script>
@@ -349,11 +601,15 @@
   const studentName = document.getElementById('studentName');
   const theme = document.getElementById('theme');
   const situationTitle = document.getElementById('situationTitle');
+  const themeWhy = document.getElementById('themeWhy'), goalText = document.getElementById('goalText'), successText = document.getElementById('successText');
   const situationCountButtons = document.getElementById('situationCountButtons');
   const deviceText = document.getElementById('deviceText');
   const workAdvice = document.getElementById('workAdvice');
   const workAdviceDisplay = document.getElementById('workAdviceDisplay');
   const playerButtons = document.getElementById('playerButtons');
+  const mvWizard = document.getElementById('mvWizard');
+  const [pfWizard, pfStep1, pfStep2, pfStep1Info, pfStep2Info, pfCount, pfPlay] = ['pfWizard', 'pfStep1', 'pfStep2', 'pfStep1Info', 'pfStep2Info', 'pfCount', 'pfPlay'].map(id => document.getElementById(id));
+  const formationBox = document.getElementById('formationBox'), formationButtons = document.getElementById('formationButtons');
   const workButtons = document.getElementById('workButtons');
   const shotButtons = document.getElementById('shotButtons');
   const zoneButtons = document.getElementById('zoneButtons');
@@ -361,33 +617,34 @@
   const situationNav = document.getElementById('situationNav');
 
   const works = {
+    matchTheme: {
+      label: 'Match à thème',
+      help: `Opposition au cours de laquelle les joueurs doivent valoriser une zone, un coup, un enchaînement de coup qui apporte un bonus au score. On peut envisager du 2c1 ou du 1c1.`
+    },
+    routine: {
+      label: 'Routine',
+      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives. Les frappes fixées se répètent à l'infini : le service ne compte que pour le tout premier geste, ensuite on repart de la trajectoire précédente.`
+    },
     multivolant: {
       label: 'Multivolant',
-      help: `Le partenaire prépare plusieurs volants et vise une ou plusieurs zones identifiées dans le terrain adverse. Utile pour travailler un coup précis, un ou plusieurs déplacements, le replacement. Possible de jouer sur l'intensité en enchaînant les lancers plus facilement.`
+      help: `Le partenaire distribue plein de volants depuis sa place, sans jamais les récupérer : il ne bouge pas et enchaîne sur le lancer suivant, comme s'il servait partout sur le terrain. L'élève renvoie dans des zones visées ou libres. Utile pour travailler un coup précis, un ou plusieurs déplacements, le replacement. Possible de jouer sur l'intensité en enchaînant les lancers plus facilement.`
     },
     posteFixe: {
       label: 'Poste fixe',
       help: `Le partenaire se place dans une zone et lance les volants depuis cette zone pour créer une continuité pour celui qui travaille. Utile pour faire travailler l'atteinte d'une zone précise ou la réalisation d'un coup précis à partir de plusieurs endroits du terrain. Peut également servir pour améliorer le déplacement de celui qui travaille.`
-    },
-    routine: {
-      label: 'Routine',
-      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives.`
-    },
-    matchTheme: {
-      label: 'Match à thème',
-      help: `Opposition au cours de laquelle les joueurs doivent valoriser une zone, un coup, un enchaînement de coup qui apporte un bonus au score. On peut envisager du 2c1 ou du 1c1.`
     }
   };
 
+
   const shots = {
-    service:      { label:'Service',       color:'#4f5b62', kind:'service' },
-    smash:        { label:'Smash',         color:'#7CFC00', kind:'line' },
-    amorti:       { label:'Amorti',        color:'#ec6aa7', kind:'drop' },
-    degage:       { label:'Dégagé',        color:'#e53935', kind:'clear' },
-    contreAmorti: { label:'Contre amorti', color:'#fdd835', kind:'counterdrop' },
-    drive:        { label:'Drive',         color:'#fb8c00', kind:'drive' },
-    kill:         { label:'Kill',          color:'#111111', kind:'kill' },
-    lob:          { label:'Lob',           color:'#8e24aa', kind:'lob' }
+    service:      { label:'Service',       color:'#64748b', kind:'service' },
+    smash:        { label:'Smash',         color:'#22c55e', kind:'line' },
+    amorti:       { label:'Amorti',        color:'#ec4899', kind:'drop' },
+    degage:       { label:'Dégagé',        color:'#ef4444', kind:'clear' },
+    contreAmorti: { label:'Contre amorti', color:'#facc15', kind:'counterdrop' },
+    drive:        { label:'Drive',         color:'#f97316', kind:'drive' },
+    kill:         { label:'Kill',          color:'#111827', kind:'kill' },
+    lob:          { label:'Lob',           color:'#a855f7', kind:'lob' }
   };
 
   const zoneTypes = {
@@ -405,7 +662,7 @@
 
   const storageKey = 'eps-badminton-situations-v17';
   let deferredPrompt = null;
-  const playback = { active:false, shotIndex:-1, progress:0, playerPositions:[], fromPositions:[], toPositions:[], rafId:null };
+  const playback = { active:false, shotIndex:-1, progress:0, playerPositions:[], fromPositions:[], toPositions:[], roles:[], shuttleGround:null, rafId:null };
 
   let state = loadState() || {
     meta: { studentName: '', theme: '' },
@@ -421,9 +678,13 @@
       selectedAnnotation: null,
       lastPlacedShot: 'service',
       isPlayingShots: false,
-      playIndex: -1
+      playIndex: -1,
+      view: '3d', camAz: -72, camEl: 26, v3: true
     }
   };
+  { const s0 = state.situations[state.currentSituationIndex];
+    if (s0 && s0.workKey === 'multivolant' && !(s0.multi && s0.multi.post) && state.ui.activeMode === 'placement') state.ui.activeMode = 'mvPoste'; }
+  if (!state.ui.v3) { state.ui.view = '3d'; state.ui.camAz = -72; state.ui.camEl = 26; state.ui.v3 = true; }   // nouvelle mise en page : 3D vue de côté par défaut
 
   function createSituation() {
     return {
@@ -442,6 +703,280 @@
 
   function getSituation() { return state.situations[state.currentSituationIndex]; }
 
+  /* Deux partenaires du même côté : chacun sa zone (avant / arrière ou côte à côte) pour savoir qui va au volant */
+  function partnerRegions(s) {
+    const f = s.formation;
+    if (!f || f === 'auto') return null;
+    const z1 = s.players[1]?.zoneId && zoneById[s.players[1].zoneId], z2 = s.players[2]?.zoneId && zoneById[s.players[2].zoneId];
+    if (!z1 || !z2 || z1.side !== z2.side) return null;
+    const side = z1.side, L = side === 'left';
+    const x0 = L ? geometry.x[0] : geometry.x[3], x1 = L ? geometry.x[3] : geometry.x[6], xm = (x0 + x1) / 2;
+    const y0 = geometry.y[0], y1 = geometry.y[4], ym = geometry.y[2];
+    let a, b;
+    if (f === 'avantArriere') {
+      const front = L ? { x0:xm, x1, y0, y1 } : { x0, x1:xm, y0, y1 }, back = L ? { x0, x1:xm, y0, y1 } : { x0:xm, x1, y0, y1 };
+      const firstFront = Math.abs(z1.cx - geometry.x[3]) <= Math.abs(z2.cx - geometry.x[3]);
+      [a, b] = firstFront ? [front, back] : [back, front];
+      a.name = firstFront ? 'Avant' : 'Fond'; b.name = firstFront ? 'Fond' : 'Avant';
+    } else {
+      const top = { x0, x1, y0, y1:ym }, bot = { x0, x1, y0:ym, y1 };
+      const firstTop = z1.cy <= z2.cy;
+      [a, b] = firstTop ? [top, bot] : [bot, top];
+    }
+    const base = r => ({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 });
+    return { side, map: { 1: { ...a, base: base(a) }, 2: { ...b, base: base(b) } } };
+  }
+  /* ── POSTE FIXE : le poste fixe (partenaire) lance vers des zones visées, l'élève renvoie vers le poste fixe ── */
+  const netDist = z => Math.abs(z.cx - geometry.x[3]) / PLAN_PER_M;           // distance au filet (m)
+  const depthOf = z => netDist(z) < 2.2 ? 'avant' : netDist(z) > 4.2 ? 'fond' : 'milieu';
+  function feedShot(F, T) {               // coup du poste fixe vers la zone visée
+    const f = depthOf(F), t = depthOf(T);
+    if (t === 'fond')  return f === 'avant' ? 'lob' : 'degage';
+    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'amorti';
+    return f === 'fond' ? 'smash' : 'drive';
+  }
+  function returnShot(T, F, attack) {     // renvoi de l'élève vers le poste fixe (attack : multivolant, personne ne reprend)
+    const f = depthOf(F), t = depthOf(T);
+    if (f === 'fond') return t === 'avant' ? 'lob' : 'degage';          // vers l'arrière : toujours vers le haut
+    if (attack && f === 'milieu') return t === 'fond' ? 'smash' : t === 'avant' ? 'kill' : 'drive';   // vers le milieu : on attaque
+    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'lob';   // collé au filet et court : volant tendu
+    if (t === 'fond')  return 'amorti';
+    return f === 'avant' ? 'amorti' : 'drive';
+  }
+  const zonesTouch = (a, b) => {          // deux cases voisines (un côté en commun)
+    const e = 1.5;
+    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return (ox > e && Math.abs(oy) <= e) || (oy > e && Math.abs(ox) <= e);
+  };
+  const connected = ids => {              // les cases forment un seul bloc
+    if (ids.length <= 1) return true;
+    const seen = new Set([ids[0]]), stack = [ids[0]];
+    while (stack.length) { const a = zoneById[stack.pop()]; ids.forEach(id => { if (!seen.has(id) && zonesTouch(a, zoneById[id])) { seen.add(id); stack.push(id); } }); }
+    return seen.size === ids.length;
+  };
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function pfData(s) {
+    const pf = s.posteFixe || (s.posteFixe = {});
+    if (!Array.isArray(pf.targets)) pf.targets = [];
+    if (!Array.isArray(pf.posts)) pf.posts = s.players[1]?.zoneId ? [s.players[1].zoneId] : [];
+    if (!pf.count) pf.count = 10;
+    if (!pf.order) pf.order = 'routine';
+    return pf;
+  }
+  // le poste fixe se place sur la case du bloc la plus proche de son centre
+  function placeFeeder(s) {
+    const pf = pfData(s), P = pf.posts.map(id => zoneById[id]).filter(Boolean);
+    if (!P.length) { s.players[1].zoneId = null; return; }
+    const cx = P.reduce((a, z) => a + z.cx, 0) / P.length, cy = P.reduce((a, z) => a + z.cy, 0) / P.length;
+    s.players[1].zoneId = P.reduce((b, z) => Math.hypot(z.cx-cx, z.cy-cy) < Math.hypot(b.cx-cx, b.cy-cy) ? z : b).id;
+  }
+  function zoneAtPoint(p) { const z = getZoneFromPoint(p.x, p.y); return z && z.id; }
+  function buildPosteFixeShots(s) {
+    const pf = pfData(s);
+    const posts = pf.posts.map(id => zoneById[id]).filter(Boolean);
+    const targets = pf.targets.map(id => zoneById[id]).filter(z => z && posts.length && z.side !== posts[0].side);
+    if (!posts.length || !targets.length) { s.shots = []; return; }
+    const rand = rng(pf.seed || 1);
+    // routine : toujours l'ordre des zones ; aléatoire : zone tirée au hasard (jamais deux fois de suite si possible)
+    let last = -1;
+    const nextTarget = i => {
+      if (pf.order !== 'aleatoire') return targets[i % targets.length];
+      let k = Math.floor(rand() * targets.length);
+      if (targets.length > 1 && k === last) k = (k + 1 + Math.floor(rand() * (targets.length - 1))) % targets.length;
+      last = k; return targets[k];
+    };
+    const nextPost = i => pf.order === 'aleatoire' ? posts[Math.floor(rand() * posts.length)] : posts[i % posts.length];
+    const out = [];
+    let F = zoneById[s.players[1]?.zoneId] || posts[0];
+    for (let i = 0; out.length < pf.count; i++) {
+      const T = nextTarget(i);
+      out.push({ type: feedShot(F, T), startZoneId: F.id, endZoneId: T.id });
+      if (out.length >= pf.count) break;
+      const F2 = nextPost(i);
+      out.push({ type: returnShot(T, F2), startZoneId: T.id, endZoneId: F2.id });
+      F = F2;
+    }
+    s.shots = out;
+  }
+  function placeStudentOpposite(s) {
+    const F = zoneById[s.players[1].zoneId];
+    const cur = s.players[0].zoneId && zoneById[s.players[0].zoneId];
+    if (cur && cur.side !== F.side) return;
+    const c = sideCenters[F.side === 'left' ? 'right' : 'left'];
+    s.players[0].zoneId = zoneAtPoint(c) || s.players[0].zoneId;
+  }
+
+  /* ── MULTIVOLANT : le distributeur ne bouge pas et « sert » partout ; personne ne reprend les renvois de l'élève ── */
+  const feederZone = s => s.workKey === 'multivolant' ? zoneById[s.players[1]?.zoneId] || null : null;
+  function isMVReturn(s, sh) { const F = feederZone(s), a = sh && zoneById[sh.startZoneId]; return !!(F && a && a.side !== F.side); }
+  // assistant multivolant : place du distributeur, zones d'envoi (ou tout terrain), zones visées par l'élève
+  function mvData(s) {
+    const m = s.multi || (s.multi = {});
+    if (!Array.isArray(m.sends)) m.sends = [];
+    if (!Array.isArray(m.targets)) m.targets = [];
+    if (!m.count) m.count = 10;
+    if (!m.order) m.order = 'routine';
+    return m;
+  }
+  const sideZones = side => zones.filter(z => z.side === side);
+  function buildMultiShots(s) {
+    const m = mvData(s), F = m.post && zoneById[m.post];
+    if (!F) return;
+    const other = F.side === 'left' ? 'right' : 'left';
+    const sends = m.all ? sideZones(other) : m.sends.map(id => zoneById[id]).filter(z => z && z.side === other);
+    const targets = m.targets.map(id => zoneById[id]).filter(z => z && z.side === F.side);
+    if (!sends.length) { s.shots = []; return; }
+    const rand = rng(m.seed || 1);
+    const picker = (arr, alwaysRandom) => { let last = -1; return i => {
+      if (!alwaysRandom && m.order !== 'aleatoire') return arr[i % arr.length];
+      let k = Math.floor(rand() * arr.length);
+      if (arr.length > 1 && k === last) k = (k + 1 + Math.floor(rand() * (arr.length - 1))) % arr.length;
+      last = k; return arr[k];
+    }; };
+    const nextSend = picker(sends, m.all);                                         // tout terrain : il envoie n'importe où
+    const nextTarget = targets.length ? picker(targets, false) : picker(sideZones(F.side).filter(z => z.id !== F.id), true);   // sans zone visée : zones libres
+    const out = [];
+    for (let i = 0; i < m.count; i++) {
+      const T = nextSend(i), R = nextTarget(i);
+      out.push({ type:'service', startZoneId:F.id, endZoneId:T.id });            // lancer du distributeur
+      out.push({ type:returnShot(T, R, true), startZoneId:T.id, endZoneId:R.id });     // renvoi de l'élève : le coup dépend de la zone visée
+    }
+    s.shots = out;
+  }
+  /* ══ MATCH À THÈME : un thème par joueur (ou aucun, ou le même pour les deux), puis simulation d'un point ══
+     Frappes : normale / valorisée (bonus) / malus / interdite. Zones : annotations Bonus / Malus / Interdite posées
+     dans le camp d'en face (elles comptent pour celui qui y envoie le volant). Plot : replacement obligatoire. */
+  const ST_CYCLE = ['', 'bonus', 'malus', 'interdite'];
+  const ST_ICON = { bonus:'★ ', malus:'− ', interdite:'⛔ ' };
+  function mtData(s) {
+    const t = s.theme || (s.theme = {});
+    if (!Array.isArray(t.p)) t.p = [{ mode:'none', shots:{}, plot:false }, { mode:'none', shots:{}, plot:false }];
+    t.p.forEach(r => { if (!r.shots) r.shots = {}; });
+    if (!t.seed) t.seed = 1;
+    return t;
+  }
+  function mtEnsurePlayers(s) {
+    if (!s.players[0].zoneId) s.players[0].zoneId = getZoneFromPoint(sideCenters.left.x, sideCenters.left.y)?.id || null;
+    if (!s.players[1].zoneId || zoneById[s.players[1].zoneId]?.side === zoneById[s.players[0].zoneId]?.side) {
+      const c = zoneById[s.players[0].zoneId]?.side === 'right' ? sideCenters.left : sideCenters.right;
+      s.players[1].zoneId = getZoneFromPoint(c.x, c.y)?.id || null;
+    }
+    if (s.players[2]) s.players[2].zoneId = null;
+  }
+  const mirrorZone = z => getZoneFromPoint(2*geometry.x[3] - z.cx, geometry.y[0] + geometry.y[4] - z.cy);
+  // règles effectives du joueur i : frappes, zones visées (camp d'en face), plot de replacement (son camp)
+  function mtRules(s, i) {
+    const t = mtData(s), r = t.p[i];
+    const sideI = zoneById[s.players[i].zoneId]?.side || (i ? 'right' : 'left'), opp = sideI === 'left' ? 'right' : 'left';
+    if (r.mode === 'none') return { on:false, shots:{}, zones:{}, plot:null, side:sideI, opp };
+    const same = r.mode === 'same', src = same ? t.p[0] : r;
+    const zonesMap = {}, plots = [];
+    s.zoneAnnotations.forEach(a => {
+      const z = zoneById[a.zoneId]; if (!z) return;
+      if (a.type === 'plot') { if (z.side === sideI) plots.push(z); else if (same) { const m = mirrorZone(z); if (m && m.side === sideI) plots.push(m); } return; }
+      if (!['bonus', 'malus', 'interdite'].includes(a.type)) return;
+      if (z.side === opp) zonesMap[z.id] = a.type;
+      else if (same && t.p[0].mode !== 'none') { const m = mirrorZone(z); if (m && m.side === opp && !zonesMap[m.id]) zonesMap[m.id] = a.type; }
+    });
+    return { on:true, shots: src.shots || {}, zones: zonesMap, plot: src.plot ? plots[0] || null : null, side:sideI, opp };
+  }
+  function themePlot(s, i) {
+    if (s.workKey !== 'matchTheme' || i > 1) return null;
+    return mtRules(s, i).plot;
+  }
+  const SHOT_DEPTH = { degage:['fond'], lob:['fond'], amorti:['avant'], contreAmorti:['avant'], smash:['milieu', 'fond'], drive:['milieu'], kill:['avant', 'milieu'] };
+  const SHOT_ATTACK = { smash:1.2, kill:1.4, amorti:0.9, contreAmorti:0.8, drive:0.7, degage:0.6, lob:0.5 };
+  const ERR_P = { smash:0.09, kill:0.07, amorti:0.08, contreAmorti:0.10, drive:0.06, degage:0.05, lob:0.05 };   // fautes directes
+  const WIN_P = { smash:0.30, kill:0.45, amorti:0.14, contreAmorti:0.16, drive:0.10, degage:0.05, lob:0.04 };
+  function shotOptions(depth, incoming) {
+    const low = ['smash', 'kill', 'drive'].includes(incoming), short = ['amorti', 'contreAmorti', 'service'].includes(incoming);
+    if (depth === 'fond') return low ? ['lob', 'drive', 'degage'] : ['degage', 'amorti', 'smash'];
+    if (depth === 'milieu') return low ? ['drive', 'lob', 'contreAmorti'] : ['smash', 'amorti', 'degage', 'drive'];
+    if (incoming === 'contreAmorti') return ['contreAmorti', 'lob', 'kill'];   // filet un peu haut : on peut tuer
+    return short ? ['contreAmorti', 'lob'] : ['contreAmorti', 'lob', 'drive'];
+  }
+  function buildThemeRally(s) {
+    const t = mtData(s); mtEnsurePlayers(s);
+    const rand = rng(t.seed || 1), R = [mtRules(s, 0), mtRules(s, 1)];
+    const home = i => { const p = R[i].plot; return p ? { x:p.cx, y:p.cy } : sideCenters[R[i].side]; };
+    const tagOf = (r, type, z) => {
+      const tags = [];
+      if (r.on && r.shots[type] === 'bonus') tags.push('★ frappe'); if (r.on && r.shots[type] === 'malus') tags.push('− frappe');
+      if (r.on && r.zones[z.id] === 'bonus') tags.push('★ zone');    if (r.on && r.zones[z.id] === 'malus') tags.push('− zone');
+      return tags;
+    };
+    // service : de la zone de service vers le carré adverse (court ou long), en respectant zones et frappes
+    const sd = R[0].side === 'left' ? 1 : -1, xN = geometry.x[3], yMid = (geometry.y[2] + geometry.y[3]) / 2, yOpp = (geometry.y[1] + geometry.y[2]) / 2;
+    const S = getZoneFromPoint(xN - sd*(2.6*PLAN_PER_M), yMid);
+    const serveTargets = [getZoneFromPoint(xN + sd*(2.3*PLAN_PER_M), yOpp), getZoneFromPoint(xN + sd*(5.9*PLAN_PER_M), yOpp)].filter(z => z && R[0].zones[z.id] !== 'interdite');
+    const zScore = (r, z) => !r.on ? 0 : r.zones[z.id] === 'bonus' ? 3 : r.zones[z.id] === 'malus' ? -3 : 0;
+    const T0 = (serveTargets.length ? serveTargets : [getZoneFromPoint(xN + sd*(2.3*PLAN_PER_M), yOpp)]).reduce((b, z) => zScore(R[0], z) + rand() > zScore(R[0], b) + rand() ? z : b);
+    const out = [{ type:'service', startZoneId:S.id, endZoneId:T0.id, by:0, tags:tagOf(R[0], 'service', T0) }];
+    let at = T0, incoming = 'service', hitter = 1;
+    const maxN = 5 + Math.floor(rand() * 5);
+    for (let n = 1; n < 14; n++) {
+      const r = R[hitter], other = 1 - hitter, H = home(other);
+      let opts = shotOptions(depthOf(at), incoming).filter(k => !(r.on && r.shots[k] === 'interdite'));
+      if (!opts.length) opts = Object.keys(SHOT_DEPTH).filter(k => !(r.on && r.shots[k] === 'interdite'));
+      if (!opts.length) opts = ['lob'];
+      let best = null;
+      opts.forEach(k => {
+        const kScore = SHOT_ATTACK[k] + (r.on && r.shots[k] === 'bonus' ? 3 : 0) - (r.on && r.shots[k] === 'malus' ? 3 : 0);
+        sideZones(r.opp).forEach(z => {
+          if (!SHOT_DEPTH[k].includes(depthOf(z))) return;
+          if (r.on && r.zones[z.id] === 'interdite') return;
+          const sc = kScore + zScore(r, z) + Math.hypot(z.cx - H.x, z.cy - H.y) / 180 + rand() * 1.6;
+          if (!best || sc > best.sc) best = { k, z, sc };
+        });
+      });
+      if (!best) { const z = sideZones(r.opp).find(z => depthOf(z) === 'fond' && !(r.on && r.zones[z.id] === 'interdite')) || sideZones(r.opp)[0]; best = { k:'lob', z }; }
+      const tags = tagOf(r, best.k, best.z);
+      const p = n < 2 ? 0 : n >= maxN ? 1 : WIN_P[best.k] + (tags.includes('★ zone') && !['degage', 'lob'].includes(best.k) ? 0.12 : 0);
+      // faute directe : volant dans le filet (coups courts ou descendants) ou dehors (coups longs) ; on prend plus de risques pour un bonus
+      const pErr = n < 2 ? 0 : ERR_P[best.k] + (tags.some(x => x[0] === '★') ? 0.04 : 0);
+      if (rand() < pErr) {
+        const net = ['smash', 'kill', 'amorti', 'contreAmorti'].includes(best.k);
+        const own = sideZones(r.side), oppZ = sideZones(r.opp);
+        const z = net ? own.reduce((b, c) => Math.abs(c.cx - geometry.x[3]) + Math.abs(c.cy - at.cy)/4 < Math.abs(b.cx - geometry.x[3]) + Math.abs(b.cy - at.cy)/4 ? c : b)
+                      : oppZ.reduce((b, c) => Math.abs(c.cx - geometry.x[3]) - Math.abs(c.cy - best.z.cy)/4 > Math.abs(b.cx - geometry.x[3]) - Math.abs(b.cy - best.z.cy)/4 ? c : b);
+        out.push({ type:best.k, startZoneId:at.id, endZoneId:z.id, by:hitter, tags:[], fault: net ? 'net' : 'out', lost:true });
+        break;
+      }
+      const win = rand() < p;
+      out.push({ type:best.k, startZoneId:at.id, endZoneId:best.z.id, by:hitter, tags, win });
+      if (win) break;
+      at = best.z; incoming = best.k; hitter = other;
+    }
+    // décompte selon le barème choisi : valeur d'un bonus (+1, +2, point double) et d'un malus (−1, point annulé, point à l'adversaire)
+    const last = out[out.length - 1], pts = [0, 0];
+    const winner = last.lost ? 1 - last.by : last.by;
+    const nb = last.lost ? 0 : last.tags.filter(x => x[0] === '★').length, nm = last.lost ? 0 : last.tags.filter(x => x[0] === '−').length;
+    let val = 1, to = winner;
+    if (nb) val = t.bonusVal === '+2' ? 1 + 2*nb : t.bonusVal === 'x2' ? 2 : 1 + nb;
+    if (nm) { if (t.malusVal === 'annule') val = 0; else if (t.malusVal === 'adverse') to = 1 - winner; else val -= nm; }
+    pts[to] += val;
+    if ((t.malusVal || '-1') === '-1') out.forEach(sh => { if (sh !== last) pts[sh.by] -= sh.tags.filter(x => x[0] === '−').length; });   // chaque malus joué coûte 1 point
+    const why = last.fault === 'net' ? 'faute : volant dans le filet' : last.fault === 'out' ? 'faute : volant dehors' : 'volant non rattrapé, il tombe au sol';
+    t.result = { winner: to, pts, detail: [why].concat(last.lost ? [] : last.tags) };
+    s.players[0].zoneId = S.id;                         // le serveur se place dans sa zone de service
+    s.shots = out;
+  }
+
+  /* ── ROUTINE : les frappes fixées se répètent à l'infini ; on repart toujours de la trajectoire précédente.
+     Le service ne compte que pour le 1er geste : au tour suivant, on garde la zone visée et on choisit un vrai coup. ── */
+  function routineCycle(list) {
+    const n = list.length; if (n < 2) return [];
+    const last = zoneById[list[n-1].endZoneId], e0 = zoneById[list[0].endZoneId];
+    if (!last || !e0) return [];
+    const k = last.side === e0.side ? 1 : 0;              // le dernier receveur frappe vers la zone visée suivante
+    const head = list[k], end = zoneById[head.endZoneId];
+    if (!end || end.side === last.side) return [];
+    const type = head.type === 'service' ? feedShot(last, end) : head.type;
+    return [{ type, startZoneId: last.id, endZoneId: head.endZoneId }, ...list.slice(k + 1)];
+  }
+
+  const inRegion = (r, z) => z.cx >= r.x0 && z.cx <= r.x1 && z.cy >= r.y0 && z.cy <= r.y1;
+
   function getStudentFirstName() {
     const raw = (state.meta.studentName || studentName.value || '').trim();
     if (!raw) return 'Élève';
@@ -451,6 +986,8 @@
   function getPlayerDisplayLabel(player, idx) {
     if (idx === 0) return getStudentFirstName();
     const s = getSituation();
+    if (idx === 1 && s.workKey === 'posteFixe') return 'Poste fixe';
+    if (idx === 1 && s.workKey === 'matchTheme') return 'Adversaire';
     const secondPartnerUsed = !!s.players[2]?.zoneId;
     if (idx === 1) return secondPartnerUsed ? 'Partenaire 1' : 'Partenaire';
     if (idx === 2) return 'Partenaire 2';
@@ -469,13 +1006,17 @@
   function saveState() {
     state.meta.studentName = studentName.value;
     state.meta.theme = theme.value;
+    state.meta.themeWhy = themeWhy.value;
     try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
   }
 
   function syncFormFromState() {
     studentName.value = state.meta.studentName || '';
     theme.value       = state.meta.theme || '';
+    themeWhy.value    = state.meta.themeWhy || '';
     const s = getSituation();
+    goalText.value    = s.goal || '';
+    successText.value = s.success || '';
     situationTitle.value = s.title || '';
     deviceText.value     = s.deviceText || '';
     workAdvice.value     = works[s.workKey]?.help || '';
@@ -486,6 +1027,8 @@
     const s = getSituation();
     s.title      = situationTitle.value;
     s.deviceText = deviceText.value;
+    s.goal       = goalText.value;
+    s.success    = successText.value;
   }
 
   function resetUiTransient() {
@@ -517,10 +1060,9 @@
       }
     }
 
-    addGrid('bg-left',  x0, x1, y0, y4, 1, 3, 'left',  'alley');
-    addGrid('bg-right', x4, x5, y0, y4, 1, 3, 'right', 'alley');
-    addGrid('bg-botalley', x1, x2, y3, y4, 1, 1, 'left',  'back');
-    addGrid('bd-botalley', x4, x5, y3, y4, 1, 1, 'right', 'back');
+    // fond de court : seulement la largeur du simple (pas sur les couloirs de double)
+    addGrid('bg-left',  x0, x1, y1, y3, 1, 3, 'left',  'alley');
+    addGrid('bg-right', x4, x5, y1, y3, 1, 3, 'right', 'alley');
 
     addGrid('cg-up',   x1, x2, y1, y2, 4, 3, 'left',  'central-high');
     addGrid('cg-down', x1, x2, y2, y3, 4, 3, 'left',  'central-low');
@@ -597,6 +1139,10 @@
       b.onpointerdown = (e) => {
         e.preventDefault();
         getSituation().workKey = key;
+        if (key === 'posteFixe') { const sp = getSituation(); pfData(sp); state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
+        else if (key === 'matchTheme') { const sp = getSituation(); mtData(sp); mtEnsurePlayers(sp); state.ui.activeMode = 'placement'; }
+        else if (key === 'multivolant') { const sp = getSituation(), m = mvData(sp); state.ui.activeMode = !m.post ? 'mvPoste' : (m.sends.length || m.all) ? 'mvCible' : 'mvEnvoi'; }
+        else if (/^(pf|mv)/.test(state.ui.activeMode)) state.ui.activeMode = 'placement';
         workAdvice.value = val.help;
         if (workAdviceDisplay) workAdviceDisplay.textContent = val.help;
         stopPlayback(false); saveState(); renderAll();
@@ -609,10 +1155,120 @@
     getSituation().players.forEach((player, idx) => {
       const b = document.createElement('button');
       b.className = 'player-chip' + (state.ui.activePlayer === idx ? ' active' : '');
-      b.style.background = player.color;
+      b.style.setProperty('--c', idx === 0 ? '#16a34a' : '#dc2626');
       b.textContent = getPlayerDisplayLabel(player, idx);
       b.onpointerdown = (e) => { e.preventDefault(); state.ui.activePlayer = idx; state.ui.activeMode = 'placement'; stopPlayback(false); renderAll(); };
       playerButtons.appendChild(b);
+    });
+
+    /* Assistant poste fixe */
+    { const sp = getSituation(), on = sp.workKey === 'posteFixe';
+      pfWizard.hidden = !on;
+      if (on) {
+        const pf = pfData(sp);
+        const placed = !!sp.players[1]?.zoneId, nT = pf.targets.length, nP = pf.posts.length;
+        pfStep1.className = 'pf-step' + (state.ui.activeMode === 'pfPoste' ? ' active' : placed ? ' done' : '');
+        pfStep2.className = 'pf-step' + (state.ui.activeMode === 'pfCible' ? ' active' : nT ? ' done' : '');
+        pfStep1Info.textContent = nP ? `${nP} case${nP > 1 ? 's' : ''} ✓ (cases voisines ; re-touche pour enlever)` : 'touche une ou plusieurs cases voisines';
+        pfStep2Info.textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases visées';
+        pfCount.textContent = pf.count;
+        document.getElementById('pfRoutine').classList.toggle('active', pf.order !== 'aleatoire');
+        document.getElementById('pfRandom').classList.toggle('active', pf.order === 'aleatoire');
+        pfPlay.disabled = !(placed && nT);
+        pfPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
+      }
+    }
+
+    /* Assistant match à thème */
+    { const sp = getSituation(), on = sp.workKey === 'matchTheme', box = document.getElementById('mtWizard');
+      box.hidden = !on;
+      const key = on ? JSON.stringify([sp.theme, !!playback.active, state.ui.activeMode, state.ui.activeZoneType, state.ui.mtFor, sp.zoneAnnotations, sp.players.map(p => p.zoneId), state.meta.studentName]) : '';
+      if (on && box.dataset.key !== key) {                 // reconstruit seulement si quelque chose a changé (pas à chaque image)
+        box.dataset.key = key;
+        const t = mtData(sp); box.innerHTML = '';
+        const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+        const btn = (txt, cls, fn) => { const b = el('button', 'form-btn' + (cls ? ' ' + cls : ''), txt); b.onclick = e => { e.preventDefault(); fn(); }; return b; };
+        const upd = f => { f(); t.result = null; stopPlayback(false); buildThemeRally(sp); saveState(); renderAll(); };
+        box.appendChild(el('div', 'tool-label', 'Match à thème · thème de chaque joueur'));
+        [0, 1].forEach(i => {
+          const r = t.p[i], name = getPlayerDisplayLabel(sp.players[i], i), card = el('div', 'mt-card');
+          const h = el('h4'); const dot = el('i'); dot.style.background = i ? '#dc2626' : '#16a34a'; h.append(dot, `Thème de ${name}`); card.appendChild(h);
+          const modes = el('div', 'mt-row');
+          [['none', 'Aucun'], ['on', 'Un thème']].concat(i ? [['same', `Le même que ${getPlayerDisplayLabel(sp.players[0], 0)}`]] : [])
+            .forEach(([k, lab]) => modes.appendChild(btn(lab, r.mode === k ? 'active' : '', () => upd(() => { r.mode = k; }))));
+          card.appendChild(modes);
+          if (r.mode === 'on') {
+            const shotsRow = el('div', 'mt-row'); shotsRow.appendChild(el('span', '', 'Frappes (touche pour changer) :'));
+            Object.keys(shots).forEach(k => {
+              const st = r.shots[k] || '';
+              shotsRow.appendChild(btn((ST_ICON[st] || '') + shots[k].label, st ? 'st-' + st : '', () => upd(() => { r.shots[k] = ST_CYCLE[(ST_CYCLE.indexOf(st) + 1) % ST_CYCLE.length]; if (!r.shots[k]) delete r.shots[k]; })));
+            });
+            card.appendChild(shotsRow);
+            const R = mtRules(sp, i), nz = Object.keys(R.zones).length;
+            const zr = el('div', 'mt-row'); zr.appendChild(el('span', '', `Zones visées dans le camp d'en face${nz ? ` (${nz})` : ''} :`));
+            [['bonus', '★ Bonus'], ['malus', '− Malus'], ['interdite', '⛔ Interdite']].forEach(([k, lab]) => zr.appendChild(btn(lab, state.ui.activeMode === 'zone' && state.ui.activeZoneType === k && state.ui.mtFor === i ? 'active' : '', () => {
+              stopPlayback(false); state.ui.activeMode = 'zone'; state.ui.activeZoneType = k; state.ui.mtFor = i; renderAll(); })));
+            card.appendChild(zr);
+            const pr = el('div', 'mt-row');
+            pr.appendChild(btn(r.plot ? '✓ Replacement obligatoire sur un plot' : 'Replacement obligatoire sur un plot', r.plot ? 'active' : '', () => upd(() => { r.plot = !r.plot; if (r.plot) { state.ui.activeMode = 'zone'; state.ui.activeZoneType = 'plot'; state.ui.mtFor = i; } })));
+            if (r.plot) pr.appendChild(btn(R.plot ? '🔶 Déplacer le plot' : '🔶 Placer le plot (dans son camp)', '', () => { stopPlayback(false); state.ui.activeMode = 'zone'; state.ui.activeZoneType = 'plot'; state.ui.mtFor = i; renderAll(); }));
+            card.appendChild(pr);
+          } else if (r.mode === 'same') card.appendChild(el('div', 'pf-note', 'Mêmes frappes, zones (en miroir) et plot que l\'élève.'));
+          else card.appendChild(el('div', 'pf-note', 'Pas de contrainte : il joue pour marquer.'));
+          box.appendChild(card);
+        });
+        // barème : comment valoriser un bonus, comment compter un malus
+        const sc = el('div', 'mt-card'); sc.appendChild(el('h4', '', 'Comment compter les points ?'));
+        const rb = el('div', 'mt-row'); rb.appendChild(el('span', '', 'Un bonus vaut :'));
+        [['+1', '+1 point'], ['+2', '+2 points'], ['x2', 'point double']].forEach(([k, lab]) => rb.appendChild(btn(lab, (t.bonusVal || '+1') === k ? 'active' : '', () => upd(() => { t.bonusVal = k; }))));
+        const rm = el('div', 'mt-row'); rm.appendChild(el('span', '', 'Un malus :'));
+        [['-1', '−1 point'], ['annule', 'point annulé'], ['adverse', 'point à l\'adversaire']].forEach(([k, lab]) => rm.appendChild(btn(lab, (t.malusVal || '-1') === k ? 'active' : '', () => upd(() => { t.malusVal = k; }))));
+        sc.append(rb, rm); box.appendChild(sc);
+        const play = el('button', 'pf-play', playback.active ? '■ Arrêter' : '▶ Simuler un point');
+        play.onclick = () => { if (playback.active) { stopPlayback(true); return; } t.seed = Date.now() % 100000; state.ui.activeMode = 'placement'; state.ui.mtFor = null; buildThemeRally(sp); saveState(); startShotsPlayback(); };
+        box.appendChild(play);
+        if (t.result && !playback.active && t.result.shown) {
+          const w = getPlayerDisplayLabel(sp.players[t.result.winner], t.result.winner);
+          box.appendChild(el('div', 'mt-score', `🏆 Point pour ${w} · ${getPlayerDisplayLabel(sp.players[0], 0)} ${t.result.pts[0] >= 0 ? '+' : ''}${t.result.pts[0]} · ${getPlayerDisplayLabel(sp.players[1], 1)} ${t.result.pts[1] >= 0 ? '+' : ''}${t.result.pts[1]}${t.result.detail.length ? ' (' + t.result.detail.join(', ') + ')' : ''}`));
+        }
+        box.appendChild(el('div', 'pf-note', 'Chacun essaie de marquer : il évite les frappes et zones interdites, cherche les bonus, fuit les malus. Un point se gagne aussi sur une faute adverse (filet, dehors).'));
+      }
+    }
+
+    /* Assistant multivolant */
+    { const sp = getSituation(), on = sp.workKey === 'multivolant';
+      mvWizard.hidden = !on;
+      if (on) {
+        const m = mvData(sp), mode = state.ui.activeMode, nS = m.sends.length, nT = m.targets.length;
+        document.getElementById('mvStep1').className = 'pf-step' + (mode === 'mvPoste' ? ' active' : m.post ? ' done' : '');
+        document.getElementById('mvStep2').className = 'pf-step' + (mode === 'mvEnvoi' ? ' active' : (nS || m.all) ? ' done' : '');
+        document.getElementById('mvStep3').className = 'pf-step' + (mode === 'mvCible' ? ' active' : nT ? ' done' : '');
+        document.getElementById('mvStep1Info').textContent = m.post ? 'placé ✓ (touche une autre case pour le déplacer)' : 'touche sa case';
+        document.getElementById('mvStep2Info').textContent = m.all ? 'tout le terrain de l\'élève ✓' : nS ? `${nS} zone${nS > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases, ou « Tout terrain »';
+        document.getElementById('mvStep3Info').textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases (sinon : zones libres)';
+        document.getElementById('mvAll').classList.toggle('active', !!m.all);
+        document.getElementById('mvCount').textContent = m.count;
+        document.getElementById('mvRoutine').classList.toggle('active', m.order !== 'aleatoire');
+        document.getElementById('mvRandom').classList.toggle('active', m.order === 'aleatoire');
+        const mvPlay = document.getElementById('mvPlay');
+        mvPlay.disabled = !(m.post && (nS || m.all));
+        mvPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
+      }
+    }
+
+    /* Formation des deux partenaires */
+    const sit = getSituation(), zp1 = sit.players[1]?.zoneId && zoneById[sit.players[1].zoneId], zp2 = sit.players[2]?.zoneId && zoneById[sit.players[2].zoneId];
+    formationBox.hidden = !(zp1 && zp2 && zp1.side === zp2.side);
+    formationButtons.innerHTML = '';
+    [['auto', 'Libre'], ['avantArriere', 'Avant / arrière'], ['coteACote', 'Côte à côte']].forEach(([key, label]) => {
+      const b = document.createElement('button');
+      b.className = 'form-btn' + ((sit.formation || 'auto') === key ? ' active' : '');
+      b.textContent = label;
+      b.title = key === 'auto' ? 'Le partenaire le plus proche va chercher le volant'
+              : key === 'avantArriere' ? 'Un partenaire couvre l\'avant, l\'autre le fond du terrain'
+              : 'Chaque partenaire couvre son couloir (gauche / droite)';
+      b.onpointerdown = (e) => { e.preventDefault(); sit.formation = key; stopPlayback(false); saveState(); renderAll(); };
+      formationButtons.appendChild(b);
     });
 
     /* Shots */
@@ -621,8 +1277,8 @@
       const b = document.createElement('button');
       b.className = 'shot-btn' + (state.ui.activeShot === key ? ' active' : '') + (state.ui.lastPlacedShot === key ? ' last-used' : '');
       b.textContent = shot.label;
-      b.style.background = shot.color;
-      b.style.color = ['kill','service'].includes(key) ? '#fff' : '#10243c';
+      b.style.setProperty('--c', shot.color);
+      b.style.setProperty('--on', key === 'contreAmorti' ? '#10243c' : '#fff');
       b.onpointerdown = (e) => {
         e.preventDefault();
         state.ui.activeShot = key;
@@ -648,11 +1304,7 @@
       const b = document.createElement('button');
       b.className = 'zone-btn' + (state.ui.activeZoneType === key ? ' active' : '');
       b.textContent = `${zoneType.icon} ${zoneType.label}`;
-      const bgMap = { autorisee:'rgba(46,125,50,0.75)', interdite:'rgba(200,40,40,0.70)',
-                      bonus:'rgba(180,130,0,0.72)', malus:'rgba(210,50,50,0.62)', plot:'rgba(230,92,0,0.80)' };
-      b.style.background = bgMap[key] || zoneType.stroke;
-      b.style.border = `2px solid ${zoneType.stroke}`;
-      b.style.color = key === 'bonus' ? '#10243c' : '#fff';
+      b.style.setProperty('--c', zoneType.stroke);
       b.onpointerdown = (e) => { e.preventDefault(); state.ui.activeZoneType = key; state.ui.activeMode = 'zone'; stopPlayback(false); renderAll(); };
       zoneButtons.appendChild(b);
     });
@@ -665,39 +1317,114 @@
     return el;
   }
 
+  const COURT_DEFS = `
+      <linearGradient id="sky3d" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f5f8fc"/><stop offset="1" stop-color="#e6edf6"/>
+      </linearGradient>
+      <linearGradient id="matGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2273b8"/><stop offset="1" stop-color="#1a5c96"/>
+      </linearGradient>
+      <linearGradient id="floorGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f3f6fb"/><stop offset="1" stop-color="#e3eaf4"/>
+      </linearGradient>
+      <pattern id="strings" width="2.6" height="2.6" patternUnits="userSpaceOnUse">
+        <rect width="2.6" height="2.6" fill="rgba(255,255,255,0.10)"/>
+        <path d="M0 0 H2.6 M0 0 V2.6" stroke="rgba(255,255,255,0.75)" stroke-width="0.5"/>
+      </pattern>
+      <pattern id="stringsM" width="0.03" height="0.03" patternUnits="userSpaceOnUse">
+        <rect width="0.03" height="0.03" fill="rgba(255,255,255,0.15)"/>
+        <path d="M0 0 H0.03 M0 0 V0.03" stroke="rgba(30,41,59,0.55)" stroke-width="0.004"/>
+      </pattern>
+      <pattern id="netMesh" width="6" height="6" patternUnits="userSpaceOnUse">
+        <path d="M0 0 L6 6 M6 0 L0 6" stroke="rgba(15,23,42,0.45)" stroke-width="0.6"/>
+      </pattern>`;
+
   function drawCourtBase() {
+    svg.setAttribute('viewBox', '0 0 1000 560');
     svg.innerHTML = '';
     const [x0,x1,x2,xNet,x3,x4,x5] = geometry.x;
     const [y0,y1,y2,y3,y4] = geometry.y;
 
-    const bg    = createSvgEl('rect', { x:30, y:30, width:940, height:500, rx:20, fill:'#f0f5fc' });
-    const court = createSvgEl('rect', { x:x0, y:y0, width:x5-x0, height:y4-y0, rx:10, fill:'#1976d2' });
-    svg.appendChild(bg);
-    svg.appendChild(court);
+    const defs = createSvgEl('defs');
+    defs.innerHTML = COURT_DEFS;
+    svg.appendChild(defs);
 
-    const lineGroup = createSvgEl('g', { stroke:'#111111', 'stroke-width':4, fill:'none', 'stroke-linecap':'round' });
+    svg.appendChild(createSvgEl('rect', { x:20, y:22, width:960, height:516, rx:22, fill:'url(#floorGrad)' }));
+    svg.appendChild(createSvgEl('rect', { x:x0-18, y:y0-18, width:(x5-x0)+36, height:(y4-y0)+36, rx:8, fill:'rgba(10,32,69,0.10)' }));
+    svg.appendChild(createSvgEl('rect', { x:x0-14, y:y0-14, width:(x5-x0)+28, height:(y4-y0)+28, rx:6, fill:'url(#matGrad)' }));
+
+    const lineGroup = createSvgEl('g', { stroke:'#ffffff', 'stroke-width':3.4, fill:'none', 'stroke-linecap':'square', opacity:0.95 });
     [
       [x0,y0,x5,y0],[x0,y4,x5,y4],[x0,y0,x0,y4],[x5,y0,x5,y4],
-      [x1,y0,x1,y4],[x2,y0,x2,y4],[xNet,y0,xNet,y4],[x3,y0,x3,y4],[x4,y0,x4,y4],
+      [x1,y0,x1,y4],[x2,y0,x2,y4],[x3,y0,x3,y4],[x4,y0,x4,y4],
       [x0,y1,x5,y1],[x0,y3,x5,y3],
       [x0,y2,x2,y2],[x3,y2,x5,y2]
     ].forEach(([xa,ya,xb,yb]) => lineGroup.appendChild(createSvgEl('line',{x1:xa,y1:ya,x2:xb,y2:yb})));
     svg.appendChild(lineGroup);
 
-    const netGroup  = createSvgEl('g');
-    const netBand   = createSvgEl('rect', { x:xNet-4, y:y0-10, width:8, height:(y4-y0)+20, rx:2, fill:'rgba(120,130,140,0.14)', stroke:'rgba(80,90,100,0.45)', 'stroke-width':1 });
-    netGroup.appendChild(netBand);
-    for (let hy = y0-6; hy <= y4+6; hy += 12) {
-      netGroup.appendChild(createSvgEl('line',{x1:xNet-4,y1:hy,x2:xNet+4,y2:hy+6,stroke:'rgba(120,130,140,0.55)','stroke-width':1}));
-      netGroup.appendChild(createSvgEl('line',{x1:xNet+4,y1:hy,x2:xNet-4,y2:hy+6,stroke:'rgba(180,190,198,0.35)','stroke-width':1}));
-    }
-    const net        = createSvgEl('line', { x1:xNet, y1:y0-12, x2:xNet, y2:y4+12, stroke:'#6b7680', 'stroke-width':1.6 });
-    const topPost    = createSvgEl('circle', { cx:xNet, cy:y0-16, r:4, fill:'#ffffff', stroke:'#263238', 'stroke-width':2 });
-    const bottomPost = createSvgEl('circle', { cx:xNet, cy:y4+16, r:4, fill:'#ffffff', stroke:'#263238', 'stroke-width':2 });
-    svg.appendChild(netGroup);
-    svg.appendChild(net);
-    svg.appendChild(topPost);
-    svg.appendChild(bottomPost);
+    // filet : ombre au sol, maille, bande blanche, poteaux
+    svg.appendChild(createSvgEl('rect', { x:xNet+2, y:y0-16, width:6, height:(y4-y0)+32, fill:'rgba(5,20,45,0.14)', rx:3 }));
+    svg.appendChild(createSvgEl('rect', { x:xNet-4, y:y0-16, width:8, height:(y4-y0)+32, fill:'url(#netMesh)' }));
+    svg.appendChild(createSvgEl('rect', { x:xNet-2, y:y0-16, width:4, height:(y4-y0)+32, fill:'#ffffff', stroke:'#cbd5e1', 'stroke-width':0.6 }));
+    [y0-20, y4+20].forEach(py => {
+      svg.appendChild(createSvgEl('circle', { cx:xNet+2, cy:py+2, r:7, fill:'rgba(5,20,45,0.25)' }));
+      svg.appendChild(createSvgEl('circle', { cx:xNet, cy:py, r:6.5, fill:'#f8fafc', stroke:'#334155', 'stroke-width':2 }));
+      svg.appendChild(createSvgEl('circle', { cx:xNet, cy:py, r:2.2, fill:'#334155' }));
+    });
+  }
+
+  /* zones des deux partenaires (formation avant / arrière ou côte à côte) */
+  function partnerRegionShapes(toPts) {
+    const s = getSituation(), regs = partnerRegions(s);
+    const g = createSvgEl('g', { 'pointer-events':'none' });
+    if (!regs) return g;
+    [1, 2].forEach(i => {
+      const r = regs.map[i], col = (playerLooks[i] || playerLooks[1]).jersey, m = 4;
+      const corners = [[r.x0+m, r.y0+m], [r.x1-m, r.y0+m], [r.x1-m, r.y1-m], [r.x0+m, r.y1-m]];
+      g.appendChild(createSvgEl('polygon', { points: toPts(corners), fill: col, 'fill-opacity':0.14, stroke: col, 'stroke-width':2.2, 'stroke-dasharray':'7 5', 'stroke-linejoin':'round' }));
+      const c = toPts([[r.base.x, r.base.y]]).split(',').map(Number);
+      const t = createSvgEl('text', { x:c[0], y:c[1], 'text-anchor':'middle', 'font-size':12, 'font-weight':800, fill:'#ffffff', stroke: col, 'stroke-width':3, 'paint-order':'stroke', opacity:0.95 });
+      t.textContent = getPlayerDisplayLabel(s.players[i], i) + (r.name ? ' · ' + r.name : '');
+      g.appendChild(t);
+    });
+    return g;
+  }
+
+  function pfTargetShapes(toPts) {
+    const s = getSituation(), g = createSvgEl('g', { 'pointer-events':'none' });
+    if (s.workKey === 'multivolant') return mvShapes(toPts, g);
+    if (s.workKey !== 'posteFixe') return g;
+    const pf = pfData(s), m = 2;
+    const quad = z => toPts([[z.x+m, z.y+m], [z.x+z.w-m, z.y+m], [z.x+z.w-m, z.y+z.h-m], [z.x+m, z.y+z.h-m]]);
+    // zone(s) du poste fixe : marquées au sol
+    pf.posts.forEach(id => { const z = zoneById[id]; if (z) g.appendChild(createSvgEl('polygon', { points: quad(z), fill:'#ffb3a8', 'fill-opacity':0.62, stroke:'#e2463c', 'stroke-width':2.6, 'stroke-linejoin':'round' })); });
+    // zones visées : pas de numéro, juste la zone et une cible
+    pf.targets.forEach(id => {
+      const z = zoneById[id]; if (!z) return;
+      const col = '#ff6a13';
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: col, 'fill-opacity':0.25, stroke: col, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' }));
+      const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
+      [7, 3].forEach((r, k) => g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r, fill: k ? col : '#fff', stroke: col, 'stroke-width':2 })));
+    });
+    return g;
+  }
+
+  function mvShapes(toPts, g) {
+    const s = getSituation(), m = mvData(s), mm = 2, F = m.post && zoneById[m.post];
+    if (!F) return g;
+    const quad = z => toPts([[z.x+mm, z.y+mm], [z.x+z.w-mm, z.y+mm], [z.x+z.w-mm, z.y+z.h-mm], [z.x+mm, z.y+z.h-mm]]);
+    const target = (z, col) => { const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
+      [7, 3].forEach((r, k) => g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r, fill: k ? col : '#fff', stroke: col, 'stroke-width':2 }))); };
+    g.appendChild(createSvgEl('polygon', { points: quad(F), fill:'#ffb3a8', 'fill-opacity':0.62, stroke:'#e2463c', 'stroke-width':2.6, 'stroke-linejoin':'round' }));   // place du distributeur
+    const blue = '#38bdf8', orange = '#ff6a13';   // bleu ciel : bien visible sur le terrain bleu
+    if (m.all) {                                       // tout terrain : tout le camp de l'élève
+      const xs = F.side === 'left' ? [geometry.x[3], geometry.x[6]] : [geometry.x[0], geometry.x[3]], [y0, y1] = [geometry.y[1], geometry.y[3]];
+      g.appendChild(createSvgEl('polygon', { points: toPts([[xs[0]+4, y0+4], [xs[1]-4, y0+4], [xs[1]-4, y1-4], [xs[0]+4, y1-4]]), fill: '#bae6fd', 'fill-opacity':0.30, stroke: '#e0f2fe', 'stroke-width':3, 'stroke-dasharray':'10 6', 'stroke-linejoin':'round' }));
+    } else m.sends.forEach(id => { const z = zoneById[id]; if (!z) return;
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: blue, 'fill-opacity':0.45, stroke: '#e0f2fe', 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' })); target(z, blue); });
+    m.targets.forEach(id => { const z = zoneById[id]; if (!z) return;
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: orange, 'fill-opacity':0.25, stroke: orange, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' })); target(z, orange); });
+    return g;
   }
 
   function drawZoneAnnotations() {
@@ -738,7 +1465,7 @@
       const boxW = Math.max(0, z.w-12);
       const boxH = Math.max(0, z.h-12);
       const fs = Math.max(10, Math.min(16, boxW/(ann.type==='autorisee'?7.2:5.8), boxH*0.34));
-      const text = createSvgEl('text', { x:z.cx, y:z.cy+fs*0.30, 'text-anchor':'middle', 'font-size':fs, 'font-weight':900, fill:t.textColor, 'pointer-events':'none' });
+      const text = createSvgEl('text', { x:z.cx, y:z.cy+fs*0.30, 'text-anchor':'middle', 'font-size':fs, 'font-weight':900, fill:'#ffffff', stroke:t.stroke, 'stroke-width':3, 'paint-order':'stroke', 'stroke-linejoin':'round', 'pointer-events':'none' });
       text.textContent = t.text;
       g.appendChild(text);
     });
@@ -795,9 +1522,12 @@
     return defs;
   }
 
+  // liste jouée : en lecture, celle de la lecture (routine en boucle, multivolant), sinon celle de la situation
+  const shotList = () => playback.active && playback.list ? playback.list : getSituation().shots;
   function stopPlayback(render = false) {
+    playback.list = null; playback.loopAt = -1;
     playback.active = false; playback.shotIndex = -1; playback.progress = 0;
-    playback.playerPositions = []; playback.fromPositions = []; playback.toPositions = [];
+    playback.playerPositions = []; playback.fromPositions = []; playback.toPositions = []; playback.roles = []; playback.shuttleGround = null;
     if (playback.rafId) cancelAnimationFrame(playback.rafId);
     playback.rafId = null;
     state.ui.isPlayingShots = false; state.ui.playIndex = -1;
@@ -840,31 +1570,261 @@
     return { first, second, labelBg, label };
   }
 
-  function getRenderedPlayerPositions() {
+  /* ══ MOTEUR VECTORIEL : joueurs vus de dessus, volant avec ombre ══ */
+  const ease = {
+    inOut: t => t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2,
+    smooth: t => t*t*t*(t*(6*t-15)+10),
+    out:   t => 1-Math.pow(1-t,3),
+    clamp: (t,a=0,b=1) => Math.max(a, Math.min(b, t))
+  };
+  const seg = (t, a, b) => ease.clamp((t-a)/(b-a));
+  const lerp = (a, b, t) => a + (b-a)*t;
+
+  const playerLooks = [
+    { jersey:'#86cf6b', jerseyDark:'#4f9a3a', hair:'#c0703a', skin:'#f8d3b4', skinDark:'#eab996', accent:'#4cc27a', shorts:'#3d4a63' },
+    { jersey:'#f2807a', jerseyDark:'#c2524c', hair:'#5a3d29', skin:'#deac8a', skinDark:'#cc9572', accent:'#f2807a', shorts:'#3d4a63' },
+    { jersey:'#f6a05a', jerseyDark:'#c0702e', hair:'#4a3a30', skin:'#f3c9a6', skinDark:'#e2b08b', accent:'#f6a05a', shorts:'#3d4a63' }
+  ];
+  const RACKET_READY = 35, RACKET_BACK = 150, RACKET_FOLLOW = -75;
+
+  /* Gestes : angle du bras raquette (0 = horizontal vers l'avant, -90 = vertical en haut) */
+  const strokeFamily = { smash:'jump', degage:'over', amorti:'over', kill:'over', drive:'drive', service:'service', lob:'low', contreAmorti:'low' };
+  /* Point de contact devant les pieds (m) : le joueur se place derrière le volant.
+     fwd = distance devant les pieds, h = hauteur, lean = buste penché vers l'avant, drop = flexion, lunge = fente */
+  const CONTACT = {
+    over:    { fwd:0.60, h:2.50, lean:0.17, drop:0.00, lunge:0.00 },  // dégagé, amorti, kill
+    jump:    { fwd:0.60, h:2.50, lean:0.20, drop:0.00, lunge:0.00, jump:0.22 },  // smash sauté en ciseau : contact toujours à 2,50 m
+    drive:   { fwd:1.00, h:1.35, lean:0.04, drop:0.04, lunge:0.20 },
+    service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
+    low:     { fwd:1.00, h:0.75, lean:0.15, drop:0.24, lunge:0.50 },  // contre-amorti, lob : bras tendu vers l'avant, en fente
+    net:     { fwd:0.75, h:1.40, lean:0.10, drop:0.10, lunge:0.40 },  // collé au filet : volant pris haut, près de la bande
+    hip:     { fwd:0.85, h:0.95, lean:0.12, drop:0.14, lunge:0.15 }   // défense après un smash : volant pris à hauteur du bassin
+  };
+  const SHOULDER_H = 1.40, ARM_L = 0.60, RACKET_C = 0.58;           // épaule 1,40 m, bras 0,60 m, centre du tamis à 0,58 m de la main
+  Object.values(CONTACT).forEach(c => {
+    const dx = c.fwd - c.lean, dz = c.h - (SHOULDER_H - c.drop);
+    c.phi = Math.atan2(-dz, dx) * 180/Math.PI;                       // angle du bras au contact
+    c.dHand = Math.max(0.25, Math.min(ARM_L, Math.hypot(dx, dz) - RACKET_C));
+  });
+  const SWING = {
+    over:    { back:-160, hit:CONTACT.over.phi,    follow:40 },
+    jump:    { back:-160, hit:CONTACT.jump.phi,    follow:45 },
+    drive:   { back:180,  hit:CONTACT.drive.phi,   follow:-35 },
+    service: { back:130,  hit:CONTACT.service.phi, follow:-40 },
+    low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 },
+    net:     { back:120,  hit:CONTACT.net.phi,     follow:-30 },
+    hip:     { back:130,  hit:CONTACT.hip.phi,     follow:-45 }
+  };
+  const PHI_READY = -45;
+  // famille de geste d'une frappe : un contre-amorti joué collé au filet se prend haut, près de la bande
+  function familyOf(sh) {
+    if (!sh) return null;
+    if (sh.type === 'contreAmorti') { const z = zoneById[sh.startZoneId]; if (z && Math.abs(z.cx - geometry.x[3]) / PLAN_PER_M < 1.3) return 'net'; }
+    return strokeFamily[sh.type];
+  }
+  // un volant qui descend (smash, kill, amorti) ne se reprend jamais haut : bassin après un smash, bas en fente après un amorti
+  function hitFamily(list, idx) {
+    const sh = list[idx]; if (!sh) return null;
+    const base = familyOf(sh), prev = list[idx-1];
+    if (!prev) return base;
+    const F = feederZone(getSituation());
+    if (F && zoneById[sh.startZoneId]?.side === F.side) return base;          // lancer du distributeur (multivolant)
+    const pk = shots[prev.type].kind;
+    if ((pk === 'line' || pk === 'kill') && base !== 'low') return 'hip';
+    if (pk === 'drop' && base !== 'low') return 'low';
+    return base;
+  }
+  const FAST_SHOTS = new Set(['smash', 'degage', 'kill']);
+  const PLAN_PER_M = (geometry.x[6] - geometry.x[0]) / 13.4;
+  // famille du geste qui reçoit une frappe : celui de la frappe suivante, sinon un geste type
+  function receiveFamily(list, idx) {
+    if (list[idx+1]) return hitFamily(list, idx+1);
+    const sh = list[idx], kind = shots[sh.type].kind;
+    if (kind === 'line' || kind === 'kill') return 'hip';
+    if (kind === 'clear' || kind === 'lob') return 'over';
+    if (kind === 'drive') return 'drive';
+    if (kind === 'service') {
+      const a = zoneById[sh.startZoneId], b = zoneById[sh.endZoneId];
+      return a && b && Math.abs(b.cx - a.cx) > 400 ? 'over' : 'low';
+    }
+    return 'low';
+  }
+
+  /* Calcule, pour chaque joueur, la pose à afficher (position, orientation, raquette, pas) */
+  function getPlayerPoses() {
     const s = getSituation();
+    const basePositions = s.players.map(p => {
+      const z = p.zoneId && zoneById[p.zoneId];
+      return z ? { x:z.cx, y:z.cy, side:z.side } : null;
+    });
     if (!playback.active || playback.shotIndex < 0) {
-      return s.players.map(player => {
-        const z = player.zoneId && zoneById[player.zoneId];
-        return z ? { x:z.cx, y:z.cy } : null;
+      return basePositions.map(p => p && {
+        x:p.x, y:p.y, angle: p.side === 'right' ? 180 : 0,
+        racket: RACKET_READY, phi: PHI_READY, bend: 1, stride: 0, moveAngle: 0, kfA:'ready', kfB:'ready', kfW:0, gaitW:0
       });
     }
+    const t = playback.progress;
+    const list = shotList(), si = playback.shotIndex;
+    const fam = SWING[hitFamily(list, si) || 'over'];
+    const recFam = SWING[receiveFamily(list, si)];
+    const t0 = si === 0 ? 0.12 : 0;
     return s.players.map((player, idx) => {
-      const base   = playback.fromPositions[idx] || playback.playerPositions[idx] || null;
-      const target = playback.toPositions[idx] || base;
-      if (!base) return null;
-      const t = playback.progress;
-      return { x: base.x+(target.x-base.x)*t, y: base.y+(target.y-base.y)*t };
+      const from = playback.fromPositions[idx];
+      if (!from) return null;
+      const to = playback.toPositions[idx] || from;
+      const role = playback.roles[idx];
+      let k = 0, racket = RACKET_READY, phi = PHI_READY, bend = 1, cfam = null;
+      let kfA = 'ready', kfB = 'ready', kfW = 0, kfam = null, hop = 0;
+      // reprise d'appuis : petit sursaut au moment où l'adversaire frappe, puis amorti en flexion
+      if (role !== 'hitter') {
+        const u = seg(t, Math.max(0, t0 - 0.12), t0 + 0.20);
+        if (u > 0 && u < 1) hop = u < 0.55 ? 0.05*Math.sin(Math.PI*u/0.55) : -0.04*Math.sin(Math.PI*(u - 0.55)/0.45);
+      }
+      if (role === 'hitter') {
+        cfam = hitFamily(list, si) || 'over'; kfam = cfam;
+        const fol = FAST_SHOTS.has(list[si]?.type) ? 0.16 : 0.24;   // accompagnement bref sur les frappes rapides
+        if (t < t0)              { kfA = 'armed';  kfB = 'hit';    kfW = ease.inOut(t / t0); }
+        else if (t < t0 + fol)   { kfA = 'hit';    kfB = 'follow'; kfW = ease.out((t - t0) / fol); }
+        else if (t < t0 + fol + 0.28) { kfA = 'follow'; kfB = 'ready';  kfW = ease.inOut((t - t0 - fol) / 0.28); }
+        if (t < t0) phi = lerp(si === 0 ? fam.back : fam.hit, fam.hit, ease.inOut(t / t0));
+        else if (t < t0 + 0.22) phi = lerp(fam.hit, fam.follow, ease.out((t - t0) / 0.22));
+        else phi = lerp(fam.follow, PHI_READY, ease.inOut(seg(t, t0 + 0.22, t0 + 0.45)));
+        bend = t < t0 ? 1 - ease.inOut(t / t0) : ease.inOut(seg(t, t0 + 0.04, t0 + 0.2));
+        k = ease.smooth(seg(t, 0.18, 0.98));
+        const sw = seg(t, 0, 0.30);
+        racket = sw < 0.55
+          ? lerp(RACKET_BACK, RACKET_FOLLOW, ease.out(sw/0.55))
+          : lerp(RACKET_FOLLOW, RACKET_READY, ease.inOut((sw-0.55)/0.45));
+        if (t > 0.30) racket = RACKET_READY;
+      } else if (role === 'receiver') {
+        k = ease.smooth(seg(t, 0.0, 0.84));
+        racket = lerp(RACKET_READY, RACKET_BACK, ease.inOut(seg(t, 0.62, 0.92)));
+        phi = t < 0.86 ? lerp(PHI_READY, recFam.back, ease.inOut(seg(t, 0.5, 0.86)))
+                       : lerp(recFam.back, recFam.hit, ease.inOut(seg(t, 0.86, 1)));
+        bend = 1 - ease.inOut(seg(t, 0.84, 1));
+        cfam = receiveFamily(list, si); kfam = cfam;
+        const defend = list[si]?.type === 'smash' || list[si]?.type === 'kill';
+        // le bras part beaucoup plus vite sur une frappe rapide (smash, dégagé, kill)
+        const st = FAST_SHOTS.has(list[si+1]?.type) ? 0.945 : 0.86;
+        if (defend && t < 0.45)     { kfA = 'ready'; kfB = 'def';  kfW = ease.inOut(seg(t, 0, 0.2)); }
+        else if (t >= 0.45 && t < st) { kfA = defend ? 'def' : 'ready'; kfB = 'armed'; kfW = ease.inOut(seg(t, 0.45, st - 0.04)); }
+        else if (t >= st)          { kfA = 'armed'; kfB = 'hit';   kfW = (t - st) / (1 - st); }
+      }
+      // élève qui enchaîne deux frappes : il repasse par le centre de son demi-terrain
+      const via = role === 'receiver' && playback.via && playback.via[idx];
+      let S = from, E = to, kk = k, done = 0, gk = k;
+      if (via) {
+        // un seul mouvement continu (pas d'arrêt au centre) : on parcourt from → centre → volant
+        const d1 = Math.hypot(via.x-from.x, via.y-from.y), d2 = Math.hypot(to.x-via.x, to.y-via.y), L = d1 + d2 || 1;
+        const sAll = ease.smooth(seg(t, 0.0, 0.84)) * L; gk = sAll / L;
+        if (sAll < d1) { E = via; kk = d1 ? sAll/d1 : 1; }
+        else { S = via; kk = d2 ? (sAll - d1)/d2 : 1; done = d1; }
+      }
+      const x = lerp(S.x, E.x, kk), y = lerp(S.y, E.y, kk);
+      const travelled = done + Math.hypot(x-S.x, y-S.y);
+      const moving = Math.hypot(to.x-from.x, to.y-from.y) + done > 1 && gk > 0 && gk < 1;
+      k = kk;
+      // Orientation : vers le volant (au sol), sinon vers le filet
+      const homeAngle = from.x < geometry.x[3] ? 0 : 180;
+      let angle = homeAngle;
+      const target = playback.shuttleGround;
+      if (target) {
+        const a = Math.atan2(target.y - y, target.x - x) * 180/Math.PI;
+        // on reste globalement tourné vers le filet (±75°)
+        let d = ((a - homeAngle + 540) % 360) - 180;
+        d = Math.max(-75, Math.min(75, d));
+        angle = homeAngle + d;
+      }
+      return {
+        x, y, angle, racket, phi, bend, cfam, kfam, kfA, kfB, kfW, hop,
+        gaitW: moving ? Math.min(1, 4*Math.min(gk, 1-gk)) : 0,
+        gaitDist: travelled / PLAN_PER_M,
+        gaitSign: (E.x - S.x) * (from.x < geometry.x[3] ? 1 : -1) >= 0 ? 1 : -1,
+        stride: moving ? Math.sin(travelled/15*Math.PI) : 0,
+        moveAngle: Math.atan2(E.y-S.y, E.x-S.x) * 180/Math.PI
+      };
     });
+  }
+
+  function drawVectorPlayer(parent, pose, look, labelText, badgeColor) {
+    const { x, y, angle, racket, stride, moveAngle } = pose;
+    const S = 1.7;
+    const root = createSvgEl('g', { class:'vplayer' });
+
+    // ombre portée
+    root.appendChild(createSvgEl('ellipse', { cx:x+4, cy:y+5, rx:12*S, ry:17*S, fill:'rgba(5,20,45,0.22)', transform:`rotate(${angle} ${x+4} ${y+5})` }));
+
+    const g = createSvgEl('g', { transform:`translate(${x} ${y}) rotate(${angle}) scale(${S})` });
+
+    // pieds : le pas se fait dans la direction du déplacement (pas chassés si latéral)
+    const ma = (moveAngle - angle) * Math.PI/180;
+    const ox = Math.cos(ma) * stride * 6, oy = Math.sin(ma) * stride * 6;
+    [[5, 11, 1], [-4, -11, -1]].forEach(([fx, fy, sgn]) => {
+      g.appendChild(createSvgEl('ellipse', {
+        cx: fx + ox*sgn, cy: fy + oy*sgn, rx:6.2, ry:3.4,
+        fill:'#f8fafc', stroke:'#94a3b8', 'stroke-width':1
+      }));
+    });
+
+    // bras libre (côté gauche)
+    const freeA = (-40 + (racket - RACKET_READY) * -0.15) * Math.PI/180;
+    const fsx = 1, fsy = -12.5;
+    const fhx = fsx + Math.cos(freeA)*13, fhy = fsy + Math.sin(freeA)*13;
+    g.appendChild(createSvgEl('line', { x1:fsx, y1:fsy, x2:fhx, y2:fhy, stroke:look.skin, 'stroke-width':4.6, 'stroke-linecap':'round' }));
+    g.appendChild(createSvgEl('circle', { cx:fhx, cy:fhy, r:2.7, fill:look.skin }));
+
+    // buste (maillot) + épaules
+    g.appendChild(createSvgEl('ellipse', { cx:0, cy:0, rx:9.5, ry:15.5, fill:look.jersey, stroke:look.jerseyDark, 'stroke-width':1.4 }));
+    g.appendChild(createSvgEl('path', { d:'M -6 -12 Q -9 0 -6 12', fill:'none', stroke:'rgba(255,255,255,0.35)', 'stroke-width':2.2, 'stroke-linecap':'round' }));
+    g.appendChild(createSvgEl('ellipse', { cx:-1, cy:-13.5, rx:4, ry:3.2, fill:look.jerseyDark }));
+    g.appendChild(createSvgEl('ellipse', { cx:-1, cy: 13.5, rx:4, ry:3.2, fill:look.jerseyDark }));
+
+    // bras raquette (côté droit) + raquette
+    const ra = racket * Math.PI/180;
+    const sx = 1, sy = 12.5;
+    const hx = sx + Math.cos(ra)*15, hy = sy + Math.sin(ra)*15;
+    g.appendChild(createSvgEl('line', { x1:sx, y1:sy, x2:hx, y2:hy, stroke:look.skin, 'stroke-width':4.8, 'stroke-linecap':'round' }));
+    const rg = createSvgEl('g', { transform:`translate(${hx} ${hy}) rotate(${racket - 20})` });
+    rg.appendChild(createSvgEl('line', { x1:0, y1:0, x2:7, y2:0, stroke:'#1f2937', 'stroke-width':3.2, 'stroke-linecap':'round' }));
+    rg.appendChild(createSvgEl('line', { x1:7, y1:0, x2:19, y2:0, stroke:'#cbd5e1', 'stroke-width':1.5 }));
+    rg.appendChild(createSvgEl('ellipse', { cx:27, cy:0, rx:9, ry:6.6, fill:'url(#strings)', stroke:'#0f172a', 'stroke-width':1.8 }));
+    g.appendChild(rg);
+    g.appendChild(createSvgEl('circle', { cx:hx, cy:hy, r:2.8, fill:look.skin }));
+
+    // tête vue de dessus : visage devant, cheveux derrière
+    g.appendChild(createSvgEl('circle', { cx:1.2, cy:-7.3, r:2, fill:look.skin }));
+    g.appendChild(createSvgEl('circle', { cx:1.2, cy: 7.3, r:2, fill:look.skin }));
+    g.appendChild(createSvgEl('ellipse', { cx:2.4, cy:0, rx:7.4, ry:7.6, fill:look.skin }));
+    g.appendChild(createSvgEl('ellipse', { cx:-0.6, cy:0, rx:7.2, ry:7.5, fill:look.hair }));
+    g.appendChild(createSvgEl('path', { d:'M -4 -3.5 Q -1 0 -4 3.5', fill:'none', stroke:'rgba(255,255,255,0.18)', 'stroke-width':1.4, 'stroke-linecap':'round' }));
+
+    root.appendChild(g);
+
+    // étiquette du nom
+    const bW = Math.max(54, labelText.length * 7.6 + 18);
+    const bY = y + 36;
+    root.appendChild(createSvgEl('rect', { x:x-bW/2, y:bY+1.5, width:bW, height:19, rx:9.5, fill:'rgba(5,20,45,0.25)' }));
+    root.appendChild(createSvgEl('rect', { x:x-bW/2, y:bY, width:bW, height:19, rx:9.5, fill:badgeColor, stroke:'#fff', 'stroke-width':1.6 }));
+    const lbl = createSvgEl('text', { x, y:bY+13.5, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':800, 'font-family':'DM Sans,Arial,sans-serif', fill:'#fff' });
+    lbl.textContent = labelText;
+    root.appendChild(lbl);
+    parent.appendChild(root);
+  }
+
+  function getRenderedPlayerPositions() {
+    return getPlayerPoses().map(p => p && { x:p.x, y:p.y });
   }
 
   function drawShots() {
     const s = getSituation();
     svg.appendChild(buildMarkers());
     const g = createSvgEl('g');
-    let shuttlePoint = null;
-    s.shots.forEach((shotObj, idx) => {
+    let flight = null;
+    const pfMode = s.workKey === 'posteFixe' || s.workKey === 'matchTheme' || (s.workKey === 'multivolant' && !!s.multi?.post);
+    shotList().forEach((shotObj, idx) => {
       const start = zoneById[shotObj.startZoneId], end = zoneById[shotObj.endZoneId];
       if (!start || !end) return;
+      if (pfMode && !playback.active) return;          // poste fixe : on ne montre que les zones, pas la liste des coups
       const shotDef = shots[shotObj.type];
       const pathD = pathForShot(shotObj.type, start, end);
       const isPast    = playback.active && idx < playback.shotIndex;
@@ -874,222 +1834,88 @@
       if (!playback.active || isPast) {
         const split = createShotPathElements(pathD, shotObj, shotDef, String(idx+1), isPast && playback.active);
         g.appendChild(split.first); g.appendChild(split.second);
-        g.appendChild(split.labelBg); g.appendChild(split.label);
+        if (!pfMode) { g.appendChild(split.labelBg); g.appendChild(split.label); }
       } else if (isCurrent) {
-        const path = createSvgEl('path', { d:pathD, fill:'none', stroke:shotDef.color, color:shotDef.color, 'stroke-width':shotObj.type==='kill'?4.5:3.6, 'stroke-linecap':'round','stroke-linejoin':'round', opacity:0.98 });
-        const metrics = getPathMetrics(pathD, playback.progress);
-        path.setAttribute('stroke-dasharray', String(metrics.total));
-        path.setAttribute('stroke-dashoffset', String(metrics.total*(1-playback.progress)));
-        path.style.filter = 'drop-shadow(0 1px 0 rgba(255,255,255,0.35))';
+        const fp = flightProgress(playback.progress);
+        const metrics = getPathMetrics(pathD, fp);
+        const path = createSvgEl('path', { d:pathD, fill:'none', stroke:shotDef.color, 'stroke-width':shotObj.type==='kill'?4.5:3.6, 'stroke-linecap':'round', opacity:0.95,
+          'stroke-dasharray':String(metrics.total), 'stroke-dashoffset':String(metrics.total*(1-fp)) });
         g.appendChild(path);
-        const midpoint = getPathMetrics(pathD, 0.5).point;
-        const labelBg = createSvgEl('circle',{ cx:midpoint.x, cy:midpoint.y, r:12, fill:'#ffffff', opacity:0.96 });
-        const label = createSvgEl('text',{ x:midpoint.x, y:midpoint.y+5, fill:shotDef.color, 'font-size':17, 'font-weight':900, 'text-anchor':'middle' });
-        label.textContent = String(idx+1);
-        g.appendChild(labelBg); g.appendChild(label);
-        shuttlePoint = { x:metrics.point.x, y:metrics.point.y, color:shotDef.color };
+        const tangent = getPathMetrics(pathD, Math.min(1, fp + 0.01)).point;
+        const ground = { x: lerp(start.cx, end.cx, fp), y: lerp(start.cy, end.cy, fp) };
+        flight = { p: metrics.point, ground, tangent, color: shotDef.color, end, landed: playback.progress >= LAND_AT };
       }
     });
-    if (shuttlePoint) drawShuttlecock(g, shuttlePoint.x, shuttlePoint.y, -20, 0.9);
     svg.appendChild(g);
+    if (flight) drawFlight(flight);
   }
 
+  const LAND_AT = 1.01; // le volant n'atterrit plus : il est joué par le receveur
+  const flightProgress = t => playback.shotIndex === 0 ? seg(t, 0.12, 1) : ease.clamp(t);
+
+  function drawFlight({ p, ground, tangent, color, end, landed }) {
+    const g = createSvgEl('g');
+    const height = Math.max(0, ground.y - p.y);
+    // ombre du volant au sol
+    const sh = 1 - Math.min(0.6, height/400);
+    g.appendChild(createSvgEl('ellipse', { cx:ground.x, cy:ground.y, rx:7*sh, ry:3.2*sh, fill:'rgba(5,20,45,0.35)' }));
+    if (height > 6) g.appendChild(createSvgEl('line', { x1:ground.x, y1:ground.y, x2:p.x, y2:p.y, stroke:'rgba(255,255,255,0.25)', 'stroke-width':1, 'stroke-dasharray':'3 4' }));
+    if (landed) {
+      const r = seg(playback.progress, LAND_AT, 1);
+      g.appendChild(createSvgEl('circle', { cx:end.cx, cy:end.cy, r:6 + r*22, fill:'none', stroke:color, 'stroke-width':3*(1-r)+0.5, opacity:1-r }));
+    }
+    const ang = Math.atan2(tangent.y - p.y, tangent.x - p.x) * 180/Math.PI;
+    drawShuttlecock(g, p.x, p.y, landed ? -90 : ang + 180, 0.7 + Math.min(1, height/260) * 0.4);
+    svg.appendChild(g);
+    playback.shuttleGround = ground;
+  }
+
+  /* Volant en plumes vu de profil : bouchon devant (sens du vol), jupe de 16 plumes, 2 fils de couture */
   function drawShuttlecock(parent, x, y, angleDeg, scale = 1) {
     const g = createSvgEl('g', { transform:`translate(${x} ${y}) rotate(${angleDeg}) scale(${scale})` });
-    const cork        = createSvgEl('ellipse', { cx:0, cy:0, rx:6, ry:4.6, fill:'#fff7e6', stroke:'#5d4037','stroke-width':1.4 });
-    const band        = createSvgEl('path', { d:'M -4 -1 Q 0 1 4 -1', fill:'none', stroke:'#8d6e63','stroke-width':1 });
-    const featherFill = createSvgEl('path', { d:'M 4 -1 L 16 -9 L 15 -4 L 18 0 L 15 4 L 16 9 L 4 1 Z', fill:'#ffffff', stroke:'#546e7a','stroke-width':1.1,'stroke-linejoin':'round' });
-    const feather1    = createSvgEl('line', { x1:7,  y1:-1, x2:15,   y2:-6, stroke:'#90a4ae','stroke-width':0.9 });
-    const feather2    = createSvgEl('line', { x1:7.5,y1:0,  x2:16.5, y2:0,  stroke:'#90a4ae','stroke-width':0.9 });
-    const feather3    = createSvgEl('line', { x1:7,  y1:1,  x2:15,   y2:6,  stroke:'#90a4ae','stroke-width':0.9 });
-    [featherFill, feather1, feather2, feather3, cork, band].forEach(el => g.appendChild(el));
-    parent.appendChild(g);
-  }
-
-  function drawStickPlayer(parent, x, y, side, color, labelText, motionPhase = 0) {
-    // facing: left players → right (positive scale), right players → left (mirrored)
-    const facing = side === 'right' ? -1 : 1;
-    const bounce = Math.sin(motionPhase * Math.PI * 2) * 2.0;
-
-    function shadeColor(hex, t) { // t=0 → black, t=1 → original
-      const r=parseInt(hex.slice(1,3),16), g2=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
-      return `rgb(${Math.round(r*t)},${Math.round(g2*t)},${Math.round(b*t)})`;
+    const add = (tag, at) => g.appendChild(createSvgEl(tag, at));
+    const INK = '#334155';
+    if (angleDeg !== -90) {                       // traînée de vitesse derrière la jupe
+      [[-5, 0.35], [0, 0.5], [5, 0.35]].forEach(([e, o]) => add('line', { x1:23, y1:e*1.05, x2:34, y2:e*1.25, stroke:'#ffffff', 'stroke-width':1.6, 'stroke-linecap':'round', opacity:o }));
     }
-    const cMain = color;
-    const cDark = shadeColor(color, 0.65);
-    const skin   = '#d4956a';
-    const skinD  = '#b87850';
-    const hair   = '#1a1010';
-    const shoe   = '#1a1a1a';
-    const wh     = 'rgba(255,255,255,0.80)';
-    const str    = 'rgba(200,225,200,0.85)';
-
-    // ── Skeleton Y anchors (local space, x=0 = player centre) ──
-    const gY  = y + 28;               // ground
-    const akY = gY - 4;               // ankle
-    const knFY= gY - 26 - bounce*0.3; // front knee
-    const knBY= gY - 22 - bounce*0.2; // back knee
-    const hiY = gY - 50 - bounce;     // hip
-    const waY = hiY + 7;              // waist / bottom of torso
-    const shY = hiY - 22;             // shoulders  ← SLIMMER: was -26
-    const nkBY= shY - 4;              // neck base
-    const hdY = shY - 20;             // head centre
-
-    // Foot/knee X — narrow stance for slim look
-    const fFX= 13, fBX= -11, knFX= 8, knBX= -7;
-
-    // ── Arm articulation points ──
-    // Racket arm (back/left): shoulder → elbow wide out → hand raised
-    const rShX= -7,  rShY= shY+2;
-    const rElX= -22, rElY= shY-10;   // elbow pushed far out sideways
-    const rHdX= -16, rHdY= shY-28;   // hand — not too close to head
-
-    // Balance/aiming arm (front/right): hand raised to eye level
-    const fShX=  7,  fShY= shY+2;
-    const fElX=  19, fElY= shY-8;    // elbow mid-height
-    const fHdX=  17, fHdY= shY-24;   // hand at eye level
-
-    // Racket head centre (above hand along shaft direction)
-    const rfx= rHdX - 6, rfy= rHdY - 34;
-
-    // ── Helpers ──
-    const mk = (tag, a) => { const e=createSvgEl(tag,a); return e; };
-    const P = (d, fill, stroke, sw, op) => {
-      const e=createSvgEl('path',{d, fill:fill||'none', stroke:stroke||'none', 'stroke-width':sw||0, 'stroke-linecap':'round','stroke-linejoin':'round'});
-      if (op!==undefined) e.setAttribute('opacity', String(op)); return e;
-    };
-    const C  = (cx,cy,r,f,s,sw) => mk('circle', {cx,cy,r,fill:f, stroke:s||'none','stroke-width':sw||0});
-    const E  = (cx,cy,rx,ry,f,s,sw) => mk('ellipse',{cx,cy,rx,ry,fill:f,stroke:s||'none','stroke-width':sw||0});
-    const L  = (x1,y1,x2,y2,s,sw,op) => {
-      const e=createSvgEl('line',{x1,y1,x2,y2,stroke:s,'stroke-width':sw,'stroke-linecap':'round'});
-      if(op!==undefined) e.setAttribute('opacity',String(op)); return e;
-    };
-
-    const g = createSvgEl('g', { transform:`translate(${x} 0) scale(${facing} 1)` });
-
-    // Ground shadow
-    g.appendChild(E(0, gY+4, 22, 5, 'rgba(0,0,0,0.20)'));
-
-    // ── BACK LEG ──
-    g.appendChild(L(0,hiY, knBX,knBY, cDark, 7, 0.80));
-    g.appendChild(L(knBX,knBY, fBX,akY, cDark, 6, 0.80));
-    g.appendChild(C(knBX,knBY, 4, cDark,'none',0));          // knee joint
-    // back shoe blanc
-    g.appendChild(P(`M ${fBX-7} ${akY+1} Q ${fBX-8} ${gY} ${fBX-4} ${gY+2} L ${fBX+5} ${gY+2} Q ${fBX+7} ${gY} ${fBX+5} ${akY+1} Z`, '#f0f0f0','#c8c8c8',0.8, 0.80));
-
-    // ── FRONT LEG ──
-    g.appendChild(L(0,hiY, knFX,knFY, cMain, 9));
-    g.appendChild(L(knFX,knFY, fFX,akY, cMain, 8));
-    g.appendChild(C(knFX,knFY, 4.5, cDark,'none',0));         // knee joint
-    // sock white band
-    g.appendChild(L(fFX-4,akY+1, fFX+5,akY+1, wh, 2.5));
-    // front shoe blanc
-    g.appendChild(P(`M ${fFX-5} ${akY+2} Q ${fFX-6} ${gY} ${fFX-2} ${gY+3} L ${fFX+9} ${gY+3} Q ${fFX+12} ${gY+1} ${fFX+11} ${akY+2} Z`, '#f0f0f0','#c8c8c8',0.8));
-    g.appendChild(L(fFX-2,gY+1, fFX+8,gY+1, '#aaaaaa', 1.2)); // lace
-
-    // ── SHORT — blanc, moins large (±8 au lieu de fBX/fFX) ──
-    const sL = -8, sR = 8; // bords du short, plus étroit que les jambes
-    g.appendChild(P(`M ${sL} ${hiY+3} Q ${sL-2} ${waY+7} ${sL+1} ${waY+14} Q 0 ${waY+16} ${sR-1} ${waY+14} Q ${sR+1} ${waY+7} ${sR} ${hiY+3} Q 0 ${hiY+6} ${sL} ${hiY+3} Z`, '#e8edf2','none',0));
-    g.appendChild(P(`M ${sL} ${hiY+3} Q ${sL-2} ${waY+7} ${sL+1} ${waY+14} Q -2 ${waY+15} -2 ${waY+7} Q -2 ${waY-1} -2 ${hiY+5} Q 0 ${hiY+6} ${sL} ${hiY+3} Z`, '#c8d0da','none',0, 0.55));
-    g.appendChild(P(`M ${sL} ${hiY+3} Q 0 ${hiY+6} ${sR} ${hiY+3}`, 'none', '#b0b8c4', 1.5));
-    g.appendChild(P(`M ${sL+1} ${waY+14} Q 0 ${waY+16} ${sR-1} ${waY+14}`, 'none', '#b0b8c4', 1.2));
-
-    // ── TORSO  (slim: ±9 shoulders, ±7 waist) ──
-    g.appendChild(P(`M -7 ${waY} Q -10 ${(waY+shY)/2} -9 ${shY+1} Q 0 ${shY-1} 9 ${shY+1} Q 10 ${(waY+shY)/2} 7 ${waY} Q 0 ${waY+2} -7 ${waY} Z`, cMain,'none',0));
-    // shadow left half
-    g.appendChild(P(`M -7 ${waY} Q -10 ${(waY+shY)/2} -9 ${shY+1} Q 0 ${shY} 0 ${waY} Q 0 ${waY+2} -7 ${waY} Z`, cDark,'none',0, 0.55));
-    // collar
-    g.appendChild(P(`M -5 ${shY+1} Q 0 ${shY-3} 5 ${shY+1}`, 'none', wh, 2.0));
-    // bottom band
-    g.appendChild(P(`M -7 ${waY} Q 0 ${waY+3} 7 ${waY}`, 'none', wh, 1.5));
-
-    // ── BACK ARM  (racket) — upper arm → elbow → forearm ──
-    g.appendChild(L(rShX,rShY, rElX,rElY, cMain, 6));   // upper arm
-    g.appendChild(C(rElX,rElY, 3.5, cDark,'none',0));    // elbow joint
-    g.appendChild(L(rElX,rElY, rHdX,rHdY, cDark, 5));   // forearm
-
-    // Racket: grip → shaft → throat → head
-    g.appendChild(L(rHdX,rHdY, rHdX-5,rHdY-12, '#7a4520', 4.5)); // grip
-    g.appendChild(L(rHdX,rHdY, rHdX-2,rHdY-6, wh, 2, 0.75));     // grip tape
-    g.appendChild(L(rHdX-5,rHdY-12, rfx+2,rfy+16, '#5d3a18', 3.5)); // shaft
-    // throat (V shape)
-    g.appendChild(P(`M ${rfx-5} ${rfy+14} L ${rfx+2} ${rfy+16} L ${rfx+7} ${rfy+12}`, 'none','#4a2e10', 2.5));
-    // frame oval
-    g.appendChild(E(rfx, rfy, 11, 16, 'none','#2a2a2a', 3.2));
-    // strings
-    for (let sv=-1; sv<=1; sv++) g.appendChild(L(rfx+sv*5, rfy-14, rfx+sv*5, rfy+13, str, 0.9));
-    for (let sh=-2; sh<=2; sh++) g.appendChild(L(rfx-10, rfy+sh*5, rfx+10, rfy+sh*5, str, 0.9));
-
-    // ── FRONT ARM (visée) — main à hauteur des yeux ──
-    g.appendChild(L(fShX,fShY, fElX,fElY, cMain, 6));
-    g.appendChild(C(fElX,fElY, 3.5, cDark,'none',0));
-    g.appendChild(L(fElX,fElY, fHdX,fHdY, cMain, 5));
-    g.appendChild(C(fHdX, fHdY, 4, skin, skinD, 1));
-    // doigts légèrement vers le haut — pointant vers le volant
-    g.appendChild(L(fHdX-1,fHdY-3, fHdX-3,fHdY-9, skinD, 1.8));
-    g.appendChild(L(fHdX+1,fHdY-4, fHdX+1,fHdY-10,skinD, 1.8));
-    g.appendChild(L(fHdX+3,fHdY-3, fHdX+5,fHdY-8, skinD, 1.8));
-
-    // ── NECK ──
-    g.appendChild(P(`M -4 ${nkBY+3} Q 0 ${nkBY-2} 4 ${nkBY+3} Q 0 ${nkBY+5} -4 ${nkBY+3} Z`, skin,'none',0));
-
-    // ── HEAD — full face, centred ──
-    // Head shape
-    g.appendChild(E(0, hdY, 13, 15, skin, skinD, 1));
-    // Ears (both sides — face seen from front)
-    g.appendChild(E(-13, hdY+2, 3.5, 5, skinD,'none',0));
-    g.appendChild(E( 13, hdY+2, 3.5, 5, skinD,'none',0));
-    // Hair cap
-    g.appendChild(P(`M -13 ${hdY+3} Q -12 ${hdY-17} 0 ${hdY-17} Q 12 ${hdY-17} 13 ${hdY+3} Q 6 ${hdY-5} 0 ${hdY-6} Q -6 ${hdY-5} -13 ${hdY+3} Z`, hair,'none',0));
-    // Left eyebrow
-    g.appendChild(P(`M -8 ${hdY-5} Q -5 ${hdY-7} -2 ${hdY-5}`, 'none', hair, 1.4));
-    // Right eyebrow
-    g.appendChild(P(`M  2 ${hdY-5} Q  5 ${hdY-7}  8 ${hdY-5}`, 'none', hair, 1.4));
-    // Left eye white
-    g.appendChild(E(-5, hdY+1, 4, 3, '#ffffff','none',0));
-    // Left iris
-    g.appendChild(C(-5, hdY+1, 2, '#2a1205','none',0));
-    g.appendChild(C(-4, hdY,   0.9,'#ffffff','none',0)); // highlight
-    // Right eye white
-    g.appendChild(E( 5, hdY+1, 4, 3, '#ffffff','none',0));
-    // Right iris
-    g.appendChild(C( 5, hdY+1, 2, '#2a1205','none',0));
-    g.appendChild(C( 6, hdY,   0.9,'#ffffff','none',0)); // highlight
-    // Nose (simple bridge + nostrils)
-    g.appendChild(P(`M 0 ${hdY+3} L 0 ${hdY+7} Q -2 ${hdY+9} -3 ${hdY+8}`, 'none', skinD, 1.3));
-    g.appendChild(P(`M 0 ${hdY+7} Q  2 ${hdY+9}  3 ${hdY+8}`, 'none', skinD, 1.3));
-    // Mouth
-    g.appendChild(P(`M -5 ${hdY+12} Q 0 ${hdY+15} 5 ${hdY+12}`, 'none', '#a06040', 1.8));
-    // Chin line hint
-    g.appendChild(P(`M -5 ${hdY+13} Q 0 ${hdY+16} 5 ${hdY+13}`, 'none', skinD, 0.8, 0.4));
-
+    const X0 = 3, X1 = 20, R0 = 3.4, R1 = 9.6;   // jupe : du bouchon à l'ouverture
+    // intérieur de la jupe (ouverture vue en biais)
+    add('ellipse', { cx:X1, cy:0, rx:2.4, ry:R1, fill:'#e2e8f0', stroke:INK, 'stroke-width':0.8 });
+    // jupe : bord en festons (pointes des plumes)
+    const tips = 7; let rim = '';
+    for (let k = 0; k < tips; k++) {
+      const y0 = -R1 + (2*R1)*k/tips, y1 = -R1 + (2*R1)*(k+1)/tips;
+      rim += ` Q ${X1 + 2.6} ${(y0 + y1)/2} ${X1} ${y1}`;
+    }
+    add('path', { d:`M ${X0} ${-R0} L ${X1} ${-R1}${rim} L ${X0} ${R0} Z`, fill:'#ffffff', stroke:INK, 'stroke-width':0.9, 'stroke-linejoin':'round' });
+    // ombre douce sur la moitié basse de la jupe
+    add('path', { d:`M ${X0} 0 L ${X1} 0 L ${X1} ${R1} L ${X0} ${R0} Z`, fill:'#94a3b8', opacity:0.16 });
+    // tiges des plumes
+    [-0.75, -0.4, 0, 0.4, 0.75].forEach(f => add('line', { x1:X0 + 0.5, y1:f*R0, x2:X1 + 0.8, y2:f*R1, stroke:'#cbd5e1', 'stroke-width':0.6 }));
+    // fils de couture
+    [[9.5, '#475569'], [13, '#475569']].forEach(([xx, c]) => {
+      const r = R0 + (R1 - R0)*(xx - X0)/(X1 - X0);
+      add('path', { d:`M ${xx} ${-r} Q ${xx + 1.2} 0 ${xx} ${r}`, fill:'none', stroke:c, 'stroke-width':0.9 });
+    });
+    // bouchon : base cylindrique + dôme en liège, bande colorée
+    add('rect', { x:0.4, y:-R0 - 0.4, width:X0 - 0.2, height:2*R0 + 0.8, rx:0.6, fill:'#ffffff', stroke:INK, 'stroke-width':0.9 });
+    add('rect', { x:1.2, y:-R0 - 0.4, width:1.1, height:2*R0 + 0.8, fill:'#2563eb' });
+    add('path', { d:`M 0.6 ${-R0 - 0.2} A 4.3 ${R0 + 0.2} 0 0 0 0.6 ${R0 + 0.2} Z`, fill:'#f1e4cf', stroke:'#7c5a3a', 'stroke-width':0.9 });
+    add('path', { d:`M -1.6 -1.8 Q -2.6 0 -1.6 1.8`, fill:'none', stroke:'#ffffff', 'stroke-width':0.9, 'stroke-linecap':'round', opacity:0.8 });
     parent.appendChild(g);
-
-    // ── NAME BADGE ──
-    const bW = Math.max(52, labelText.length * 7.8);
-    const bX = x - bW/2, bY = gY + 9;
-    const bg = createSvgEl('g');
-    bg.appendChild(mk('rect',{x:bX+1,y:bY+2,width:bW,height:18,rx:9,fill:'rgba(0,0,0,0.20)'}));
-    bg.appendChild(mk('rect',{x:bX,y:bY,width:bW,height:18,rx:9,fill:cMain,stroke:'#fff','stroke-width':1.5}));
-    const lbl = createSvgEl('text',{x:String(x),y:String(bY+13),'text-anchor':'middle','font-size':'11','font-weight':'800','font-family':'DM Sans,Arial,sans-serif',fill:'#fff','letter-spacing':'0.04em'});
-    lbl.textContent = labelText;
-    bg.appendChild(lbl);
-    parent.appendChild(bg);
   }
 
   function drawPlayers() {
     const s = getSituation();
-    const positions = getRenderedPlayerPositions();
+    const poses = getPlayerPoses();
     const g = createSvgEl('g');
     s.players.forEach((player, idx) => {
-      const pos = positions[idx];
-      if (!pos) return;
-      const side = player.zoneId && zoneById[player.zoneId]?.side;
-      drawStickPlayer(g, pos.x, pos.y, side, idx===0?'#67c96b':'#e53935', getPlayerDisplayLabel(player, idx), playback.active?playback.progress:0);
+      const pose = poses[idx];
+      if (!pose) return;
+      drawVectorPlayer(g, pose, playerLooks[idx] || playerLooks[1], getPlayerDisplayLabel(player, idx), idx === 0 ? '#16a34a' : '#dc2626');
     });
     svg.appendChild(g);
   }
-
   function drawFlashLabels() {
     const now = Date.now();
     state.ui.flashLabels = state.ui.flashLabels.filter(l => now - l.ts < 3000);
@@ -1143,6 +1969,64 @@
 
   function onZoneClick(zoneId) {
     const s = getSituation();
+    if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') {
+      stopPlayback(false);
+      const pf = pfData(s);
+      const z = zoneById[zoneId];
+      const flash = text => state.ui.flashLabels.push({ text, x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
+      if (state.ui.activeMode === 'pfPoste') {
+        const k = pf.posts.indexOf(zoneId);
+        if (k >= 0) {                                   // retirer une case (le bloc doit rester d'un seul tenant)
+          const rest = pf.posts.filter(id => id !== zoneId);
+          if (!connected(rest)) { flash('Le bloc doit rester d\'un seul tenant'); renderAll(); return; }
+          pf.posts = rest;
+        } else {
+          const first = pf.posts.length && zoneById[pf.posts[0]];
+          if (first && first.side !== z.side) pf.posts = [];             // autre camp : on recommence le bloc
+          if (pf.posts.length && !pf.posts.some(id => zonesTouch(zoneById[id], z))) { flash('Choisis une case voisine'); renderAll(); return; }
+          pf.posts.push(zoneId);
+        }
+        if (s.players[2]) s.players[2].zoneId = null;
+        placeFeeder(s);
+        if (s.players[1].zoneId) {
+          placeStudentOpposite(s);
+          const side = zoneById[s.players[1].zoneId].side;
+          pf.targets = pf.targets.filter(id => zoneById[id] && zoneById[id].side !== side);
+        }
+      } else {
+        const F = s.players[1].zoneId && zoneById[s.players[1].zoneId];
+        if (!F) { state.ui.activeMode = 'pfPoste'; renderAll(); return; }
+        if (z.side === F.side) { flash('Vise le camp de l\'élève'); renderAll(); return; }
+        const k = pf.targets.indexOf(zoneId);
+        if (k >= 0) pf.targets.splice(k, 1); else pf.targets.push(zoneId);
+      }
+      buildPosteFixeShots(s);
+      saveState(); renderAll(); return;
+    }
+    if (/^mv/.test(state.ui.activeMode)) {
+      stopPlayback(false);
+      const m = mvData(s), z = zoneById[zoneId];
+      const flash = text => state.ui.flashLabels.push({ text, x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
+      if (state.ui.activeMode === 'mvPoste') {
+        m.post = zoneId; s.players[1].zoneId = zoneId;
+        if (s.players[2]) s.players[2].zoneId = null;
+        placeStudentOpposite(s);
+        m.sends = m.sends.filter(id => zoneById[id] && zoneById[id].side !== z.side);
+        m.targets = m.targets.filter(id => zoneById[id] && zoneById[id].side === z.side && id !== zoneId);
+        if (!m.sends.length && !m.all) state.ui.activeMode = 'mvEnvoi';
+      } else {
+        const F = m.post && zoneById[m.post];
+        if (!F) { state.ui.activeMode = 'mvPoste'; renderAll(); return; }
+        const list = state.ui.activeMode === 'mvEnvoi' ? m.sends : m.targets;
+        if (state.ui.activeMode === 'mvEnvoi' && z.side === F.side) { flash('Choisis chez l\'élève'); renderAll(); return; }
+        if (state.ui.activeMode === 'mvCible' && z.side !== F.side) { flash('Vise le camp du distributeur'); renderAll(); return; }
+        const k = list.indexOf(zoneId);
+        if (k >= 0) list.splice(k, 1); else list.push(zoneId);
+        if (state.ui.activeMode === 'mvEnvoi') m.all = false;
+      }
+      buildMultiShots(s);
+      saveState(); renderAll(); return;
+    }
     if (state.ui.activeMode === 'placement') {
       stopPlayback(false);
       s.players[state.ui.activePlayer].zoneId = zoneId;
@@ -1151,6 +2035,19 @@
     if (state.ui.activeMode === 'frappe') {
       stopPlayback(false);
       if (!state.ui.pendingShotStart) {
+        // enchaînement en un seul toucher : routine (on repart de la zone d'arrivée précédente) et multivolant (le distributeur lance depuis sa place)
+        const zz = zoneById[zoneId], last = s.shots[s.shots.length - 1], lastEnd = last && zoneById[last.endZoneId], F = feederZone(s);
+        let from = null, type = state.ui.activeShot;
+        if (F && zz.side !== F.side) { from = F; type = 'service'; }                                   // lancer du distributeur
+        else if (F && lastEnd && lastEnd.side !== F.side && zz.side === F.side) from = lastEnd;          // renvoi de l'élève
+        else if (s.workKey === 'routine' && lastEnd && lastEnd.side !== zz.side) from = lastEnd;
+        if (from) {
+          if (type === 'service' && s.shots.length && !(F && from === F)) type = feedShot(from, zz);   // le service ne compte qu'au 1er geste
+          s.shots.push({ type, startZoneId: from.id, endZoneId: zoneId });
+          state.ui.lastPlacedShot = type;
+          state.ui.flashLabels.push({ text:shots[type].label, x:zz.cx, y:zz.cy-12, color:shots[type].color, ts:Date.now() });
+          saveState(); renderAll(); return;
+        }
         state.ui.pendingShotStart = zoneId;
         const z = zoneById[zoneId];
         state.ui.flashLabels.push({ text:'Début', x:z.cx, y:z.cy-12, color:shots[state.ui.activeShot].color, ts:Date.now() });
@@ -1174,7 +2071,14 @@
       stopPlayback(false);
       const activeType = state.ui.activeZoneType;
 
-      if (activeType === 'plot') {
+      if (activeType === 'plot' && s.workKey === 'matchTheme' && state.ui.mtFor != null) {
+        // match à thème : un seul plot de replacement par camp (on le déplace)
+        const zc = zoneById[zoneId], sideP = zoneById[s.players[state.ui.mtFor]?.zoneId]?.side;
+        if (sideP && zc.side !== sideP) { state.ui.flashLabels.push({ text:'Le plot va dans son camp', x:zc.cx, y:zc.cy-12, color:'#c62828', ts:Date.now() }); renderAll(); return; }
+        s.zoneAnnotations = s.zoneAnnotations.filter(a => !(a.type === 'plot' && zoneById[a.zoneId]?.side === zc.side));
+        s.zoneAnnotations.push({ zoneId, type:'plot' });
+        state.ui.selectedAnnotation = s.zoneAnnotations.length - 1;
+      } else if (activeType === 'plot') {
         // Les plots sont indépendants : on peut en ajouter plusieurs par zone
         // Un clic sur une zone avec plot actif : ajoute un plot (ou le retire si déjà un plot sur cette zone exacte)
         const plotIdx = s.zoneAnnotations.findIndex(a => a.zoneId === zoneId && a.type === 'plot');
@@ -1201,26 +2105,746 @@
     }
   }
 
-  function updateStatus() {}
+  function updateStatus() {
+    const hint = document.getElementById('courtHint');
+    if (!hint) return;
+    const s = getSituation();
+    let txt = '';
+    if (playback.active) { const L = shotList(), lab = shots[L[playback.shotIndex]?.type]?.label || '';
+      const cur = L[playback.shotIndex] || {}, extra = (cur.tags && cur.tags.length ? ' · ' + cur.tags.join(' ') : '') + (cur.win ? ' · volant non rattrapé : point !' : '') + (cur.fault === 'net' ? ' · faute : dans le filet' : cur.fault === 'out' ? ' · faute : dehors' : '');
+      txt = playback.loopAt >= 0 ? `🔁 Routine en boucle · ${lab} (« Arrêter la visualisation » pour stopper)` : `🎥 Frappe ${playback.shotIndex + 1} / ${L.length} · ${lab}${extra}`; }
+    else if (state.ui.activeMode === 'placement') txt = `👤 Touche le terrain pour placer ${getPlayerDisplayLabel(s.players[state.ui.activePlayer], state.ui.activePlayer)}`;
+    else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
+      ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone d'arrivée (camp adverse)`
+      : feederZone(s) ? `🏸 Touche une case chez l'élève (lancer du distributeur) ou chez le distributeur (renvoi de l'élève)`
+      : s.workKey === 'routine' && s.shots.length ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone visée suivante (la frappe part de l'arrivée précédente)`
+      : `🏸 ${shots[state.ui.activeShot].label} : touche la zone de départ`;
+    else if (state.ui.activeMode === 'mvPoste') txt = '📍 Étape 1 : touche la case où se place le distributeur';
+    else if (state.ui.activeMode === 'mvEnvoi') txt = `🏸 Étape 2 : touche les zones où le distributeur envoie, chez l'élève (ou « Tout terrain »)`;
+    else if (state.ui.activeMode === 'mvCible') txt = `🎯 Étape 3 : touche les zones visées par l'élève, chez le distributeur (${(s.multi?.targets || []).length} choisie·s)`;
+    else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
+    else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
+    else if (state.ui.activeMode === 'zone' && s.workKey === 'matchTheme' && state.ui.mtFor != null) {
+      const i = state.ui.mtFor, nm = getPlayerDisplayLabel(s.players[i], i);
+      txt = state.ui.activeZoneType === 'plot' ? `🔶 Touche la case du plot où ${nm} doit se replacer (dans son camp)`
+          : `🎯 ${nm} : touche les cases « ${zoneTypes[state.ui.activeZoneType].label} » dans le camp d'en face (re-touche pour enlever)`; }
+    else if (state.ui.activeMode === 'zone') txt = `🎯 Touche une case pour poser « ${zoneTypes[state.ui.activeZoneType].label} » (re-touche pour l'enlever)`;
+    hint.textContent = txt;
+  }
 
+  /* ══ VUE 3D : direction + hauteur des frappes ══ */
+  const COURT_L = 13.4, COURT_W = 6.1;
+  const camPresets = {
+    cote:       { label:'Côté',                 az:-72, el:26 },
+    eleve:      { label:'Derrière l’élève',     az:180, el:24 },
+    partenaire: { label:'Derrière le partenaire', az:0,  el:24 }
+  };
+  // plan (unités SVG) → monde (mètres) ; Y monde vers le haut du plan
+  const planToWorld = (px, py) => ({
+    X: (px - geometry.x[0]) / (geometry.x[6] - geometry.x[0]) * COURT_L,
+    Y: COURT_W - (py - geometry.y[0]) / (geometry.y[4] - geometry.y[0]) * COURT_W
+  });
+  const worldToPlan = (X, Y) => ({
+    x: geometry.x[0] + X / COURT_L * (geometry.x[6] - geometry.x[0]),
+    y: geometry.y[0] + (COURT_W - Y) / COURT_W * (geometry.y[4] - geometry.y[0])
+  });
+
+  const V = {
+    sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+    mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    cross:(a,b)=>[a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    norm:a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+  };
+
+  // hauteur du cadre 3D (unités SVG, largeur 1000) selon la forme de la colonne centrale
+  function view3dH() {
+    const r = svg.parentElement.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? Math.max(480, Math.min(1000, Math.round(1000 * r.height / r.width))) : 560;
+  }
+  function makeCamera() {
+    const az = (state.ui.camAz ?? -72) * Math.PI/180, el = (state.ui.camEl ?? 26) * Math.PI/180;
+    const C = [COURT_L/2, COURT_W/2, 0.6], R = 15.5;
+    const eye = [C[0] + R*Math.cos(el)*Math.cos(az), C[1] + R*Math.cos(el)*Math.sin(az), C[2] + R*Math.sin(el)];
+    const fwd = V.norm(V.sub(C, eye));
+    const right = V.norm(V.cross(fwd, [0,0,1]));
+    const up = V.cross(right, fwd);
+    const raw = (X,Y,Z) => {
+      const d = V.sub([X,Y,Z], eye);
+      const cz = Math.max(0.05, V.dot(d, fwd));
+      return { x: V.dot(d, right)/cz, y: -V.dot(d, up)/cz, z: cz };
+    };
+    // cadrage automatique : terrain + poteaux + un peu d'air au-dessus
+    const pts = [];
+    [[-0.6,-0.6],[COURT_L+0.6,-0.6],[-0.6,COURT_W+0.6],[COURT_L+0.6,COURT_W+0.6]].forEach(([X,Y]) => { pts.push(raw(X,Y,0)); pts.push(raw(X,Y,2.5)); });
+    [[1.5,COURT_W/2],[COURT_L/2,COURT_W/2],[COURT_L-1.5,COURT_W/2]].forEach(([X,Y]) => pts.push(raw(X,Y,6.8)));
+    const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const H = view3dH();                                        // la 3D occupe toute la hauteur de la colonne centrale
+    const s = Math.min(940/(maxX-minX), (H - 60)/(maxY-minY));
+    const ox = 500 - s*(minX+maxX)/2, oy = H/2 + 2 - s*(minY+maxY)/2;
+    const P = (X,Y,Z=0) => { const r = raw(X,Y,Z); return { x: ox + s*r.x, y: oy + s*r.y, z: r.z }; };
+    const unproject = (sx, sy) => {
+      const cx = (sx - ox)/s, cy = -(sy - oy)/s;
+      const dir = V.add(fwd, V.add(V.mul(right, cx), V.mul(up, cy)));
+      if (dir[2] >= -1e-6) return null;
+      const t = -eye[2]/dir[2];
+      return { X: eye[0] + dir[0]*t, Y: eye[1] + dir[1]*t };
+    };
+    return { P, unproject, eye };
+  }
+
+  const poly = (cam, pts) => pts.map(([X,Y,Z=0]) => { const p = cam.P(X,Y,Z); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
+
+  const sideDir = X => X < COURT_L/2 ? 1 : -1;
+  // volant pris bas (fente) : contact un peu plus loin de la bande qu'au filet
+  const netGap = fam => fam === 'low' ? 0.6 : 0.35;
+
+  /* ══ VOL DU VOLANT : vraie physique (poids + traînée de l'air) ══
+     Le volant freine fort : départ rapide, sommet, puis chute régulière proche de sa vitesse limite (≈ 6,8 m/s).
+     Pour chaque frappe on cherche la vitesse (ou l'angle) qui amène le volant de la raquette du frappeur
+     à la raquette du receveur, en passant la bande. Résultat mis en cache. */
+  const SHUTTLE = { g: 9.81, vt: 6.8, dt: 0.004 };
+  SHUTTLE.k = SHUTTLE.g / (SHUTTLE.vt * SHUTTLE.vt);
+  function flySim(s, th, z0, D, xn) {
+    const { g, k, dt } = SHUTTLE;
+    let x = 0, z = z0, vx = s*Math.cos(th), vz = s*Math.sin(th), t = 0, zn = null;
+    const T = [0], X = [0], Z = [z0];
+    while (t < 6) {
+      let v = Math.hypot(vx, vz);
+      const hx = vx + (-k*v*vx)*dt/2, hz = vz + (-g - k*v*vz)*dt/2, v2 = Math.hypot(hx, hz);
+      const ax = -k*v2*hx, az = -g - k*v2*hz;
+      const nx = x + hx*dt, nz = z + hz*dt;
+      vx += ax*dt; vz += az*dt; t += dt;
+      if (zn === null && nx >= xn) zn = z + (nz - z)*(xn - x)/(nx - x);
+      if (nx >= D) {
+        const f = (D - x)/(nx - x), zD = z + (nz - z)*f;
+        T.push(t - dt + f*dt); X.push(D); Z.push(zD);
+        return { zD, T, X, Z, zn: zn ?? zD };
+      }
+      x = nx; z = nz; T.push(t); X.push(x); Z.push(z);
+      if (z < -2 || vx < 0.05) break;
+    }
+    return { zD: -99, T, X, Z, zn: zn ?? -99 };
+  }
+  const FLY = {   // mode a = angle de départ fixé (°), mode s = vitesse fixée (m/s)
+    clear:       { mode:'a', v:36 },   // dégagé : haut et profond
+    lob:         { mode:'a', v:60 },   // lob : monte franchement, au-dessus de la raquette adverse
+    drop:        { mode:'a', v:0 },    // amorti : part à plat ou vers le bas, passe la bande et tombe juste derrière
+    counterdrop: { mode:'a', v:25 },   // contre-amorti
+    service:     { mode:'a', v:20 },
+    drive:       { mode:'s', v:24, lo:-25, hi:25 },
+    line:        { mode:'s', v:30, lo:-60, hi:20 },   // smash
+    kill:        { mode:'s', v:28, lo:-60, hi:20 }
+  };
+  const flyCache = new Map();
+  function flyPath(kind, A, B) {
+    const key = kind + '|' + [A.X, A.Y, A.Z, B.X, B.Y, B.Z].map(v => v.toFixed(3)).join(',');
+    if (flyCache.has(key)) return flyCache.get(key);
+    const D = Math.max(0.3, Math.hypot(B.X - A.X, B.Y - A.Y));
+    const crosses = (A.X - COURT_L/2) * (B.X - COURT_L/2) < 0;
+    const xn = crosses ? D * (COURT_L/2 - A.X) / (B.X - A.X) : -1;
+    const flatNet = kind === 'counterdrop' && Math.abs(A.X - COURT_L/2) < 2.2 && Math.abs(B.X - COURT_L/2) < 2.2;
+    let P = FLY[kind] || FLY.drive;
+    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) P = { mode:'a', v:40 };   // service long
+    if (flatNet) P = { mode:'a', v:12 };                                            // jeu au filet : tendu
+    const clearH = flatNet ? 1.60 : 1.66;
+    let res = null, v = P.v;
+    if (P.mode === 's' && kind !== 'drive') v = Math.max(P.v, 4.2*D);              // smash : plus loin, plus fort
+    for (let it = 0; it < 30; it++) {
+      let s, th;
+      if (P.mode === 'a') {
+        th = v*deg; let lo = 1, hi = 140;
+        for (let i = 0; i < 40; i++) { const m = (lo + hi)/2; if (flySim(m, th, A.Z, D, xn).zD < B.Z) lo = m; else hi = m; }
+        s = hi;
+      } else {
+        s = v; let lo = P.lo*deg, hi = P.hi*deg;
+        for (let i = 0; i < 40; i++) { const m = (lo + hi)/2; if (flySim(s, m, A.Z, D, xn).zD < B.Z) lo = m; else hi = m; }
+        th = hi;
+      }
+      res = flySim(s, th, A.Z, D, xn);
+      const netOk = res.zD > -50 && (xn <= 0 || xn >= D || res.zn >= clearH);
+      const down = !(kind === 'line' || kind === 'kill') || th <= -2*deg;          // smash / kill : le volant part vers le bas
+      if (netOk && down) break;
+      if (!netOk) { if (P.mode === 'a') v = Math.min(78, v + 3); else v *= 0.92; } // pas assez haut à la bande : on monte
+      else v = Math.min(70, v * 1.1);                                               // smash qui remonte : on frappe plus fort
+    }
+    const path = { T: res.T, X: res.X, Z: res.Z, dur: res.T[res.T.length-1], D };
+    flyCache.set(key, path);
+    if (flyCache.size > 400) flyCache.delete(flyCache.keys().next().value);
+    return path;
+  }
+  // position du volant à la fraction u du TEMPS de vol (le volant ralentit vraiment)
+  function flyAt(path, u) {
+    const t = Math.max(0, Math.min(1, u)) * path.dur, T = path.T;
+    let lo = 0, hi = T.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+    const f = T[hi] > T[lo] ? (t - T[lo]) / (T[hi] - T[lo]) : 0;
+    return { x: path.X[lo] + (path.X[hi] - path.X[lo])*f, z: path.Z[lo] + (path.Z[hi] - path.Z[lo])*f };
+  }
+  function shotEnds(idx) {
+    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh) || !!sh.win || !!sh.fault;
+    const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
+    const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
+    const ca = CONTACT[hitFamily(list, idx)], cb = CONTACT[receiveFamily(list, idx)];
+    const keepSide = (X, fam) => {                        // la case = point de contact, à distance minimale du filet
+      const sd = sideDir(X), lim = COURT_L/2 - sd*netGap(fam);
+      return sd > 0 ? Math.min(X, lim) : Math.max(X, lim);
+    };
+    return {
+      A: { X: keepSide(A.X, hitFamily(list, idx)), Y: A.Y, Z: ca.h },
+      B: sh.fault === 'net' ? { X: COURT_L/2 - sideDir(A.X)*0.15, Y: lerp(A.Y, B.Y, 0.5), Z: 0 }        // faute : dans le filet
+       : sh.fault === 'out' ? { X: sideDir(A.X) > 0 ? COURT_L + 0.6 : -0.6, Y: B.Y, Z: 0 }              // faute : dehors (trop long)
+       : mvRet ? { X: B.X, Y: B.Y, Z: 0 }                // multivolant : personne ne reprend, le volant tombe au sol
+               : { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
+    };
+  }
+  function shot3DPoint(shotObj, u, idx) {
+    if (idx === undefined) idx = shotList().indexOf(shotObj);
+    const { A, B } = shotEnds(idx);
+    const path = flyPath(shots[shotObj.type].kind, A, B), q = flyAt(path, u), f = q.x / path.D;
+    return { X: lerp(A.X, B.X, f), Y: lerp(A.Y, B.Y, f), Z: Math.max(0, q.z) };
+  }
+
+  function drawCourt3D(cam) {
+    svg.innerHTML = '';
+    const defs = createSvgEl('defs'); defs.innerHTML = COURT_DEFS; svg.appendChild(defs);
+    svg.setAttribute('viewBox', `0 0 1000 ${view3dH()}`);
+    svg.appendChild(createSvgEl('rect', { x:0, y:0, width:1000, height:view3dH(), rx:22, fill:'url(#sky3d)' }));
+    svg.appendChild(createSvgEl('polygon', { points: poly(cam, [[-1.4,-1.2],[COURT_L+1.4,-1.2],[COURT_L+1.4,COURT_W+1.2],[-1.4,COURT_W+1.2]]), fill:'#dfe6ef' }));
+    svg.appendChild(createSvgEl('polygon', { points: poly(cam, [[-0.5,-0.5],[COURT_L+0.5,-0.5],[COURT_L+0.5,COURT_W+0.5],[-0.5,COURT_W+0.5]]), fill:'url(#matGrad)' }));
+    const xm = geometry.x.map(x => planToWorld(x, geometry.y[0]).X);
+    const ym = geometry.y.map(y => planToWorld(geometry.x[0], y).Y);
+    const [x0,x1,x2,xn,x3,x4,x5] = xm, [y0,y1,y2,y3,y4] = ym;
+    const g = createSvgEl('g', { stroke:'#fff', 'stroke-width':2.2, 'stroke-linecap':'round', opacity:0.95 });
+    [[x0,y0,x5,y0],[x0,y4,x5,y4],[x0,y0,x0,y4],[x5,y0,x5,y4],[x1,y0,x1,y4],[x2,y0,x2,y4],[x3,y0,x3,y4],[x4,y0,x4,y4],
+     [x0,y1,x5,y1],[x0,y3,x5,y3],[x0,y2,x2,y2],[x3,y2,x5,y2]].forEach(([a,b,c,d]) => {
+      const p = cam.P(a,b,0), q = cam.P(c,d,0);
+      g.appendChild(createSvgEl('line', { x1:p.x, y1:p.y, x2:q.x, y2:q.y }));
+    });
+    svg.appendChild(g);
+  }
+
+  function drawZones3D(cam) {
+    const s = getSituation();
+    const g = createSvgEl('g');
+    s.zoneAnnotations.forEach(ann => {
+      const z = zoneById[ann.zoneId], t = zoneTypes[ann.type];
+      if (!z || !t) return;
+      const a = planToWorld(z.x+3, z.y+3), b = planToWorld(z.x+z.w-3, z.y+z.h-3);
+      const c = planToWorld(z.cx, z.cy);
+      if (ann.type === 'plot') {
+        const base = cam.P(c.X, c.Y, 0), top = cam.P(c.X, c.Y, 0.32);
+        const w = (base.y - top.y) * 0.45;
+        g.appendChild(createSvgEl('ellipse', { cx:base.x, cy:base.y, rx:w*1.2, ry:w*0.4, fill:'#c84800' }));
+        g.appendChild(createSvgEl('polygon', { points:`${top.x},${top.y} ${base.x-w},${base.y} ${base.x+w},${base.y}`, fill:'#ff8c00', stroke:'#c84800', 'stroke-width':1 }));
+        return;
+      }
+      g.appendChild(createSvgEl('polygon', { points: poly(cam, [[a.X,a.Y],[b.X,a.Y],[b.X,b.Y],[a.X,b.Y]]), fill:t.fill, stroke:t.stroke, 'stroke-width':2 }));
+      const p = cam.P(c.X, c.Y, 0);
+      const fs = Math.max(9, Math.min(15, (cam.P(c.X,c.Y,0).y - cam.P(c.X,c.Y,0.5).y) * 0.5));
+      const txt = createSvgEl('text', { x:p.x, y:p.y + fs*0.35, 'text-anchor':'middle', 'font-size':fs, 'font-weight':900, fill:'#fff', stroke:t.stroke, 'stroke-width':3, 'paint-order':'stroke' });
+      txt.textContent = t.text;
+      g.appendChild(txt);
+    });
+    svg.appendChild(g);
+  }
+
+  function netItem(cam) {
+    const xn = COURT_L/2;
+    const centre = cam.P(xn, COURT_W/2, 1);
+    return { depth: centre.z, draw: (parent) => {
+      const g = createSvgEl('g');
+      g.appendChild(createSvgEl('polygon', { points: poly(cam, [[xn,0,0.76],[xn,COURT_W,0.76],[xn,COURT_W,1.55],[xn,COURT_W/2,1.524],[xn,0,1.55]]), fill:'url(#netMesh)', stroke:'rgba(15,23,42,0.35)', 'stroke-width':0.8 }));
+      g.appendChild(createSvgEl('polygon', { points: poly(cam, [[xn,0,0.76],[xn,COURT_W,0.76],[xn,COURT_W,1.55],[xn,COURT_W/2,1.524],[xn,0,1.55]]), fill:'rgba(255,255,255,0.06)' }));
+      g.appendChild(createSvgEl('polyline', { points: poly(cam, [[xn,0,1.55],[xn,COURT_W/2,1.524],[xn,COURT_W,1.55]]), fill:'none', stroke:'#fff', 'stroke-width':3, 'stroke-linejoin':'round' }));
+      [0, COURT_W].forEach(Y => {
+        const a = cam.P(xn, Y, 0), b = cam.P(xn, Y, 1.55);
+        g.appendChild(createSvgEl('line', { x1:a.x, y1:a.y, x2:b.x, y2:b.y, stroke:'#334155', 'stroke-width':4, 'stroke-linecap':'round' }));
+      });
+      parent.appendChild(g);
+    }};
+  }
+
+  /* articulation à deux segments (genou, coude) : renvoie le point du milieu */
+  function joint2(ax, ay, bx, by, l1, l2, bend) {
+    let dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy) || 0.001;
+    const dm = Math.min(d, l1 + l2 - 0.001);
+    const a = (l1*l1 - l2*l2 + dm*dm) / (2*dm);
+    const h = Math.sqrt(Math.max(0, l1*l1 - a*a));
+    const ux = dx/d, uy = dy/d;
+    return { x: ax + ux*a + uy*h*bend, y: ay + uy*a - ux*h*bend };
+  }
+
+  /* ══ PERSONNAGE 3D façon illustration : squelette complet, gestes par étapes, pas chassés ══
+     Repère du joueur (mètres) : x vers l'avant (vers le filet), y vers le haut, pieds en (0,0). */
+  const BODY = { thigh:0.45, shin:0.45, hipH:0.95, torso:0.48, upper:0.31, fore:0.29, racketC:0.52, headR:0.15 };
+  const deg = Math.PI/180;
+  // Angles absolus (degrés, 0 = vers l'avant, 90 = vers le haut) : ra = [bras, avant-bras, raquette], fa = bras libre
+  // Position d'attente (droitier) : appuis écartés de la largeur des épaules, jambe gauche légèrement derrière,
+  // sur l'avant des pieds (talons décollés), genoux fléchis, raquette disponible devant, coude écarté du corps.
+  // out = écart latéral du coude et de la main (m, vers la droite), fout = écart de la main libre, toes = talons levés (0..1)
+  const READY_KF = { twist:0, ra:[-35, 25, 65], fa:[-45, 10], lean:0.13, drop:0.05, rise:0, feet:[0.07, -0.12], out:[0.20, 0.14], fout:-0.14, toes:1 };
+  // Défense contre un smash : appuis parallèles très écartés, centre de gravité bas, raquette devant en revers
+  const DEFENSE_KF = { ra:[-20, 15, 40], fa:[-50, 5], lean:0.16, drop:0.14, rise:0, feet:[0.02, -0.02], out:[0.12, -0.02], fout:-0.22, toes:1, wide:0.34 };
+  const KEYS = {
+    jump: {   // smash sauté : armé sur la jambe droite en arrière, réception jambe gauche puis jambe droite devant
+      armed:  { twist:50, ra:[150, 88, 112], fa:[80, 88], lean:-0.06, drop:0.06, rise:0.08, air:0.06, feet:[-0.34, 0.20], out:[0.30, 0.20], fout:-0.10, toes:0.6, wide:0.22 },
+      follow: { twist:-30, ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.12, rise:0, feet:[0.32, -0.22], out:[0.05, -0.28], fout:-0.20, toes:0.6, wide:0.22 }
+    },
+    over: {   // smash, dégagé, amorti, kill : coude armé écarté du corps à hauteur d'épaule, raquette dans le dos
+      armed:  { twist:45, ra:[150, 88, 112], fa:[80, 88], lean:-0.04, drop:0.05, rise:0, feet:[-0.30, 0.22], out:[0.30, 0.20], fout:-0.10, toes:0.4 },
+      follow: { twist:-28, ra:[-65, -80, -105], fa:[-115, -70], lean:0.18, drop:0.06, rise:0, feet:[0.26, -0.12], out:[0.05, -0.28], fout:-0.20, toes:0.6 }
+    },
+    drive: {
+      armed:  { twist:35, ra:[-160, 110, 165], fa:[35, 60], lean:0.04, drop:0.06, rise:0, feet:[0.25, -0.15], out:[0.28, 0.32], fout:-0.15, toes:0.8 },
+      follow: { twist:-22, ra:[25, 100, 130], fa:[-110, -80], lean:0.06, drop:0.06, rise:0, feet:[0.28, -0.15], out:[0.02, -0.28], fout:-0.20, toes:0.8 }
+    },
+    service: {
+      armed:  { twist:15, ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.16, 0.22], fout:-0.05, toes:0.2 },
+      follow: { twist:-12, ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
+    },
+    net: {    // collé au filet : petite fente, raquette haute devant, geste court
+      armed:  { twist:8, ra:[-5, 30, 60], fa:[-150, -160], lean:0.10, drop:0.10, rise:0, feet:[0.55, -0.35], out:[0.12, 0.08], fout:-0.18, toes:0.4, wide:0.18 },
+      follow: { twist:-4, ra:[5, 25, 40], fa:[-140, -150], lean:0.10, drop:0.12, rise:0, feet:[0.62, -0.38], out:[0.06, 0.02], fout:-0.18, toes:0.4, wide:0.18 }
+    },
+    hip: {    // défense sur smash : appuis parallèles écartés, centre de gravité bas, raquette devant à hauteur du bassin
+      armed:  { twist:12, ra:[-20, 5, 35], fa:[-150, -165], lean:0.14, drop:0.14, rise:0, feet:[0.06, -0.06], out:[0.12, 0.0], fout:-0.22, toes:0.6, wide:0.32 },
+      follow: { twist:-10, ra:[20, 55, 85], fa:[-130, -130], lean:0.14, drop:0.14, rise:0, feet:[0.06, -0.06], out:[0.04, -0.04], fout:-0.22, toes:0.6, wide:0.32 }
+    },
+    low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
+      armed:  { twist:18, ra:[-25, -5, 20], fa:[-150, -165], lean:0.12, drop:0.20, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
+      follow: { twist:-8, ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.24, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
+    }
+  };
+  // Pose de frappe : bras tendu jusqu'au point de contact (fwd, h) devant les pieds
+  function hitKeyframe(famName) {
+    const C = CONTACT[famName], base = KEYS[famName].armed;
+    const lean = C.lean, drop = C.drop;
+    const L1 = BODY.upper, L2 = BODY.fore + BODY.racketC;
+    const isOver = famName === 'over' || famName === 'jump';
+    let rise = C.jump || 0;
+    let S = { x: lean, y: BODY.hipH - drop + BODY.torso + rise };
+    let dx = C.fwd - S.x, dy = C.h - S.y;
+    const maxR = (L1 + L2) * 0.995;
+    if (Math.hypot(dx, dy) > maxR && dy > 0) { rise += Math.min(0.2, dy - Math.sqrt(Math.max(0, maxR*maxR - dx*dx))); S.y += rise; dy -= rise; }
+    const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, isOver ? 1 : -1);
+    const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
+    const fa = isOver ? [-45, 150] : (famName === 'low' || famName === 'net' || famName === 'hip') ? [-165, -175] : [-60, -20];
+    // fente : grand pas de la jambe droite, jambe arrière tendue, bras libre en arrière pour l'équilibre
+    // smash sauté : en l'air les jambes se croisent (ciseau), la droite passe devant
+    const feet = famName === 'low' ? [0.85, -0.50] : famName === 'net' ? [0.62, -0.38] : famName === 'jump' ? [0.10, -0.22] : famName === 'over' ? [-0.28, 0.30] : base.feet;
+    return { twist:0, ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: isOver ? -0.05 : -0.15, toes: isOver ? 1 : 0.3,
+             air: famName === 'jump' ? 0.20 : 0, wide: famName === 'low' ? 0.16 : famName === 'hip' ? 0.32 : 0.20 };
+  }
+  Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
+  const kfOf = (fam, key) => key === 'ready' ? READY_KF : key === 'def' ? DEFENSE_KF : KEYS[fam][key];
+  const angLerp = (a, b, w) => { let d = ((b - a) % 360 + 540) % 360 - 180; return a + d*w; };
+  // Interpolation directe des angles (pas de « plus court chemin ») : le sens de rotation est celui des images clés,
+  // le tamis ne passe donc jamais sous l'épaule entre la position d'attente et la position armée.
+  // w peut être un nombre ou { sh, el, fa } : frappe déclenchée par l'épaule, puis le coude, puis l'avant-bras.
+  function mixKF(A, B, w, direct) {
+    const ws = typeof w === 'number' ? { sh:w, el:w, fa:w } : w;
+    const lin = direct ? (a, b, k) => a + (b - a)*k : angLerp;
+    w = ws.sh;
+    return {
+      ra: [lin(A.ra[0], B.ra[0], ws.sh), lin(A.ra[1], B.ra[1], ws.el), lin(A.ra[2], B.ra[2], ws.fa)],
+      fa: A.fa.map((v, i) => angLerp(v, B.fa[i], w)),
+      lean: lerp(A.lean, B.lean, w), drop: lerp(A.drop, B.drop, w), rise: lerp(A.rise, B.rise, w),
+      feet: [lerp(A.feet[0], B.feet[0], w), lerp(A.feet[1], B.feet[1], w)],
+      out: [lerp(A.out?.[0] ?? 0, B.out?.[0] ?? 0, ws.el), lerp(A.out?.[1] ?? 0, B.out?.[1] ?? 0, ws.fa)],
+      fout: lerp(A.fout ?? -0.1, B.fout ?? -0.1, w), toes: lerp(A.toes ?? 0, B.toes ?? 0, w),
+      air: lerp(A.air ?? 0, B.air ?? 0, w), wide: lerp(A.wide ?? 0.20, B.wide ?? 0.20, w),
+      twist: lerp(A.twist ?? 0, B.twist ?? 0, ws.sh)
+    };
+  }
+
+  /* Pas chassés de badminton : la jambe droite part en premier, la gauche vient se rapprocher sans croiser.
+     Renvoie la position (avant/arrière) et la levée de chaque pied, relatives au bassin. */
+  function chasseFeet(distM, s) {
+    const STEP = 0.95, a = STEP/4, base = 0.20;
+    const c = (distM / STEP) % 1;
+    const foot = (swingStart) => {
+      let u = (c - swingStart + 1) % 1;              // 0..0.5 : pied en l'air ; 0.5..1 : pied posé
+      if (u < 0.5) { const v = u/0.5; return { x: lerp(-a, a, ease.inOut(v)), lift: Math.sin(Math.PI*v) * 0.09 }; }
+      const v = (u - 0.5)/0.5; return { x: lerp(a, -a, v), lift: 0 };
+    };
+    const R = foot(0), L = foot(0.5);
+    return { r: s*(base + R.x), rl: R.lift, l: s*(-base + L.x), ll: L.lift };
+  }
+
+  function playerItem(cam, pose, look, labelText, badgeColor) {
+    const w = planToWorld(pose.x, pose.y);
+    const sd = sideDir(w.X);                       // vers le filet
+    // Repère du joueur : x vers l'avant, y vers le haut, z vers sa droite. La ligne de l'épaule droite passe
+    // par la position du joueur, pour que la raquette touche exactement le volant.
+    const SHW = 0.18;
+    const B = { X: w.X, Y: w.Y + sd*SHW };        // centre du corps, décalé vers la gauche du joueur
+    const O = cam.P(B.X, B.Y, 0);
+    const Fp = cam.P(B.X + sd, B.Y, 0), Up = cam.P(B.X, B.Y, 1), Rp = cam.P(B.X, B.Y - sd, 0);
+    const F = { x: Fp.x - O.x, y: Fp.y - O.y }, U = { x: Up.x - O.x, y: Up.y - O.y }, L = { x: Rp.x - O.x, y: Rp.y - O.y };
+    const ppm = Math.hypot(U.x, U.y);
+    const Q = p => ({ x: O.x + p.x*F.x + p.y*U.x + (p.z||0)*L.x, y: O.y + p.x*F.y + p.y*U.y + (p.z||0)*L.y });
+    const toCam = [cam.eye[0] - B.X, cam.eye[1] - B.Y];
+    const tl = Math.hypot(toCam[0], toCam[1]) || 1;
+    const rightNear = (-sd*0*toCam[0] + (-sd)*toCam[1]) / tl > 0;   // côté droit du joueur tourné vers la caméra
+    const facingCam = (sd*toCam[0]) / tl;                              // >0 : on voit le joueur de face
+
+    // pose : images clés + pas chassés
+    const kw = pose.kfW || 0;
+    // frappe haute : enchaînement épaule → coude → avant-bras
+    const overhead = pose.kfam === 'over' || pose.kfam === 'jump';
+    const staged = overhead && pose.kfA === 'armed' && pose.kfB === 'hit';
+    const K = mixKF(kfOf(pose.kfam, pose.kfA || 'ready'), kfOf(pose.kfam, pose.kfB || 'ready'),
+      staged ? { sh: ease.inOut(seg(kw, 0, 0.55)), el: ease.inOut(seg(kw, 0.25, 0.85)), fa: Math.pow(seg(kw, 0.55, 1), 2) } : kw, overhead);
+    let rF = { x: K.feet[0], y: 0 }, lF = { x: K.feet[1], y: 0 };
+    if (pose.gaitW > 0) {
+      const g = chasseFeet(pose.gaitDist, pose.gaitSign);
+      rF = { x: lerp(rF.x, g.r, pose.gaitW), y: g.rl*pose.gaitW };
+      lF = { x: lerp(lF.x, g.l, pose.gaitW), y: g.ll*pose.gaitW };
+    }
+    const bob = pose.gaitW > 0 ? Math.abs(Math.sin(pose.gaitDist/0.95*Math.PI*2)) * 0.025 * pose.gaitW : 0;
+    const hop = pose.hop || 0;                     // reprise d'appuis (petit sursaut) ou saut du smash
+    const hy = BODY.hipH - K.drop + K.rise - bob + hop;
+    const hip = { x: 0, y: hy, z: 0 };
+    const sh  = { x: K.lean, y: hy + BODY.torso, z: 0 };
+    const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21, z: 0 };
+    { const com = 0.70*hip.x + 0.20*sh.x + 0.10*head.x, mid = (rF.x + lF.x)/2 + 0.03, d = com - mid;
+      rF = { ...rF, x: rF.x + d }; lF = { ...lF, x: lF.x + d }; }
+    const toesUp = (K.toes ?? 0) * (1 - (pose.gaitW || 0));
+    const lift = hop + K.air, wd = K.wide;
+    const footR = { x: rF.x, y: rF.y + 0.05*toesUp + lift, z: wd }, footL = { x: lF.x, y: lF.y + 0.05*toesUp + lift*0.75, z: -wd };
+    const hipR = { x: 0, y: hy, z: 0.10 }, hipL = { x: 0, y: hy, z: -0.10 };
+    const knee = (hp, ft) => {
+      const kn = joint2(hp.x, hp.y, ft.x + 0.02, ft.y + 0.08, BODY.thigh, BODY.shin, -1);
+      return { x: kn.x, y: kn.y, z: lerp(hp.z, ft.z, 0.55) + Math.sign(ft.z)*0.04 };   // genoux légèrement vers l'extérieur
+    };
+    const kneeR = knee(hipR, footR), kneeL = knee(hipL, footL);
+    const ankle = f => ({ x: f.x + 0.0, y: f.y + 0.08, z: f.z });
+    // bras raquette : angles dans le plan avant/haut, coude et main écartés du corps (out)
+    const shR0 = { x: sh.x, y: sh.y, z: SHW }, shL0 = { x: sh.x - 0.03, y: sh.y, z: -SHW };
+    const ang = (a) => ({ c: Math.cos(a*deg), s: Math.sin(a*deg) });
+    const a1 = ang(K.ra[0]), a2 = ang(K.ra[1]), a3 = ang(K.ra[2]);
+    const elR0 = { x: shR0.x + a1.c*BODY.upper, y: shR0.y + a1.s*BODY.upper, z: SHW + K.out[0] };
+    const hand0 = { x: elR0.x + a2.c*BODY.fore, y: elR0.y + a2.s*BODY.fore, z: SHW + K.out[1] };
+    const rcC0 = { x: hand0.x + a3.c*BODY.racketC, y: hand0.y + a3.s*BODY.racketC, z: hand0.z };
+    const rcT0 = { x: hand0.x + a3.c*0.40, y: hand0.y + a3.s*0.40, z: hand0.z };
+    const rcG0 = { x: hand0.x + a3.c*0.13, y: hand0.y + a3.s*0.13, z: hand0.z };
+    // rotation du haut du corps (épaule droite en arrière à l'armé, vers l'avant à l'accompagnement)
+    const tw = (K.twist || 0) * deg, ct = Math.cos(tw), stw = Math.sin(tw);
+    const rot = p => ({ ...p, x: sh.x + (p.x - sh.x)*ct - p.z*stw, z: (p.x - sh.x)*stw + p.z*ct });
+    const b1 = ang(K.fa[0]), b2 = ang(K.fa[1]);
+    const elL0 = { x: shL0.x + b1.c*BODY.upper, y: shL0.y + b1.s*BODY.upper, z: -SHW + (K.fout ?? -0.1)*0.7 };
+    const fHand0 = { x: elL0.x + b2.c*BODY.fore, y: elL0.y + b2.s*BODY.fore, z: -SHW + (K.fout ?? -0.1) };
+    const [shR, shL, elR, hand, rcC, rcT, rcG, elL, fHand] = [shR0, shL0, elR0, hand0, rcC0, rcT0, rcG0, elL0, fHand0].map(rot);
+
+    return { depth: O.z, draw: (parent) => {
+      const root = createSvgEl('g');
+      const INK = '#5b6478';                                   // contour doux
+      // contour teinté : version plus foncée de la couleur de remplissage
+      const shade = (hex, f = 0.62) => { const n = parseInt(hex.slice(1), 16); const c = k => Math.round(((n >> k) & 255) * f); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+      const SHORTS = look.shorts || '#3d4a63';
+      const sA = cam.P(w.X - 0.45, B.Y, 0), sB2 = cam.P(w.X + 0.45, B.Y, 0), sC = cam.P(w.X, B.Y - 0.35, 0), sD = cam.P(w.X, B.Y + 0.35, 0);
+      root.appendChild(createSvgEl('ellipse', { cx:O.x, cy:O.y, rx:Math.max(6, Math.hypot(sB2.x-sA.x, sB2.y-sA.y)/2), ry:Math.max(2.5, Math.hypot(sD.x-sC.x, sD.y-sC.y)/2), fill:'rgba(15,35,70,0.16)' }));
+      const g = createSvgEl('g');
+      const pts = arr => arr.map(p => { const q = Q(p); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
+      const limb = (arr, col, wm) => {
+        const pl = pts(arr), wd = Math.max(1.2, wm*ppm);
+        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke: col[0] === '#' && col.length === 7 ? shade(col) : INK, 'stroke-width':wd + Math.max(0.8, 0.014*ppm), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'stroke-opacity':0.85 }));
+        g.appendChild(createSvgEl('polyline', { points:pl, fill:'none', stroke:col, 'stroke-width':wd, 'stroke-linecap':'round', 'stroke-linejoin':'round' }));
+      };
+      const dot = (p, rm, col, st) => { const q = Q(p); g.appendChild(createSvgEl('circle', { cx:q.x, cy:q.y, r:Math.max(1, rm*ppm), fill:col, stroke: st || (col[0] === '#' && col.length === 7 ? shade(col) : INK), 'stroke-width':Math.max(0.5, 0.009*ppm), 'stroke-opacity':0.85 })); };
+      const shoe = (f, dark) => {
+        const heel = { x: f.x - 0.09, y: f.y + 0.03 + 0.06*toesUp, z: f.z }, toe = { x: f.x + 0.13, y: f.y + 0.025, z: f.z };
+        limb([heel, toe], dark ? '#e2e8f0' : '#ffffff', 0.075);
+        limb([{ x: lerp(heel.x, toe.x, 0.3), y: lerp(heel.y, toe.y, 0.3) + 0.015, z: f.z }, { x: lerp(heel.x, toe.x, 0.65), y: lerp(heel.y, toe.y, 0.65) + 0.015, z: f.z }], look.accent, 0.022);
+      };
+      const leg = (hp, kn, f, dark) => {
+        const an = ankle(f);
+        limb([hp, kn, an], dark ? look.skinDark : look.skin, 0.125);
+        limb([{ x: an.x, y: an.y + 0.07, z: an.z }, an], '#ffffff', 0.09);
+        limb([hp, { x: lerp(hp.x, kn.x, 0.6), y: lerp(hp.y, kn.y, 0.6), z: lerp(hp.z, kn.z, 0.6) }], dark ? shade(SHORTS, 0.85) : SHORTS, 0.18);
+        shoe(f, dark);
+      };
+      const racketArm = () => {
+        limb([shR, elR, hand], look.skin, 0.10);
+        limb([shR, { x: lerp(shR.x, elR.x, 0.45), y: lerp(shR.y, elR.y, 0.45), z: lerp(shR.z, elR.z, 0.45) }], look.jersey, 0.13);
+        const wb0 = { x: lerp(elR.x, hand.x, 0.78), y: lerp(elR.y, hand.y, 0.78), z: lerp(elR.z, hand.z, 0.78) };
+        const wb1 = { x: lerp(elR.x, hand.x, 0.9), y: lerp(elR.y, hand.y, 0.9), z: lerp(elR.z, hand.z, 0.9) };
+        limb([wb0, wb1], '#2563eb', 0.085);
+        const qh = Q(hand), qg = Q(rcG), qt = Q(rcT), qc = Q(rcC);
+        g.appendChild(createSvgEl('line', { x1:qh.x, y1:qh.y, x2:qg.x, y2:qg.y, stroke:'#111827', 'stroke-width':Math.max(1.5, 0.035*ppm), 'stroke-linecap':'round' }));
+        g.appendChild(createSvgEl('line', { x1:qg.x, y1:qg.y, x2:qt.x, y2:qt.y, stroke:'#94a3b8', 'stroke-width':Math.max(1, 0.014*ppm) }));
+        const rot = Math.atan2(qc.y - qh.y, qc.x - qh.x) * 180/Math.PI;
+        const along = Math.hypot(qc.x - qh.x, qc.y - qh.y) / BODY.racketC;
+        g.appendChild(createSvgEl('ellipse', { cx:qc.x, cy:qc.y, rx:Math.max(3, 0.125*along), ry:Math.max(2.5, 0.1*ppm), transform:`rotate(${rot} ${qc.x} ${qc.y})`, fill:'url(#strings)', stroke:'#1e3a8a', 'stroke-width':Math.max(1, 0.02*ppm) }));
+        dot(hand, 0.047, look.skin);
+      };
+      const freeArm = () => { limb([shL, elL, fHand], look.skinDark, 0.095); dot(fHand, 0.045, look.skinDark); };
+      const torso = () => {
+        limb([{ x: hip.x - 0.02, y: hy - 0.02, z: 0 }, { x: hip.x + 0.02, y: hy + 0.05, z: 0 }], SHORTS, 0.27);     // short (bassin)
+        limb([{ x: hip.x, y: hy + 0.08, z: 0 }, { x: sh.x, y: sh.y - 0.06, z: 0 }], look.jersey, 0.30);
+        limb([rot({ x: sh.x, y: sh.y - 0.03, z: -SHW + 0.04 }), rot({ x: sh.x, y: sh.y - 0.03, z: SHW - 0.04 })], look.jersey, 0.16);   // épaules
+        const tp = (k, z) => ({ x: lerp(hip.x, sh.x, k) + 0.12*(facingCam >= 0 ? 1 : -1), y: lerp(hy + 0.08, sh.y - 0.06, k), z });
+        if (facingCam > -0.3) g.appendChild(createSvgEl('polyline', { points: pts([tp(0.2, -0.13), tp(0.85, 0.13)]), stroke:'#ffffff', 'stroke-width':Math.max(1, 0.06*ppm), 'stroke-linecap':'round', opacity:0.45 }));
+        // cou + tête
+        limb([{ x: sh.x + 0.01, y: sh.y - 0.02, z: 0 }, { x: head.x - 0.01, y: head.y - 0.08, z: 0 }], look.skin, 0.07);
+        dot(head, BODY.headR, look.skin);
+        const qh = Q(head);
+        // visage dans le plan avant/haut : vu de dos, on ne voit que les cheveux
+        const fl = Math.hypot(F.x, F.y);
+        let fx = F.x, fy = F.y;
+        if (fl < 0.3*ppm) { fx = (F.x >= 0 ? 1 : -1) * 0.3*ppm; fy = 0; }
+        const hg = createSvgEl('g', { transform:`matrix(${fx} ${fy} ${-U.x} ${-U.y} ${qh.x} ${qh.y})` });
+        if (facingCam < -0.55) {
+          hg.appendChild(createSvgEl('circle', { cx:0, cy:0, r:0.15, fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01 }));
+          hg.appendChild(createSvgEl('path', { d:'M -0.16 0.02 Q -0.19 -0.19 0 -0.2 Q 0.19 -0.19 0.16 0.02 Q 0 0.08 -0.16 0.02 Z', fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01, 'stroke-linejoin':'round' }));
+        } else {
+          hg.appendChild(createSvgEl('circle', { cx:-0.025, cy:0.005, r:0.028, fill:look.skinDark, stroke:shade(look.skinDark), 'stroke-width':0.008 }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.13 -0.06 Q 0.12 -0.18 0.0 -0.185 Q -0.14 -0.19 -0.175 -0.06 Q -0.185 0.04 -0.13 0.08 Q -0.1 0.01 -0.05 -0.02 Q 0.0 -0.06 0.05 -0.05 Q 0.1 -0.03 0.13 -0.06 Z', fill:look.hair, stroke:shade(look.hair), 'stroke-width':0.01, 'stroke-linejoin':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M -0.02 -0.18 q 0.05 -0.06 0.1 -0.02', fill:'none', stroke:look.hair, 'stroke-width':0.03, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.075, cy:0.05, r:0.028, fill:'#f19a9a', opacity:0.45 }));
+          hg.appendChild(createSvgEl('circle', { cx:0.065, cy:0, r:0.022, fill:'#2b3445' }));
+          hg.appendChild(createSvgEl('circle', { cx:0.073, cy:-0.008, r:0.009, fill:'#ffffff' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.04 -0.045 q 0.03 -0.02 0.06 0', fill:'none', stroke:look.hair, 'stroke-width':0.012, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.06 0.06 q 0.03 0.02 0.055 -0.01', fill:'none', stroke:'#7c2d12', 'stroke-width':0.011, 'stroke-linecap':'round' }));
+          hg.appendChild(createSvgEl('path', { d:'M 0.145 0.005 l 0.025 0.025 l -0.025 0.008', fill:look.skin, stroke:shade(look.skin), 'stroke-width':0.008, 'stroke-linejoin':'round' }));
+        }
+        g.appendChild(hg);
+      };
+      // ordre de dessin : le côté le plus éloigné de la caméra d'abord
+      if (rightNear) {
+        leg(hipL, kneeL, footL, true); freeArm(); leg(hipR, kneeR, footR, false); torso(); racketArm();
+      } else {
+        racketArm(); leg(hipR, kneeR, footR, true); torso(); leg(hipL, kneeL, footL, false); freeArm();
+      }
+      root.appendChild(g);
+      const bW = Math.max(54, labelText.length * 7.6 + 18), bY = O.y + 8;
+      root.appendChild(createSvgEl('rect', { x:O.x-bW/2, y:bY, width:bW, height:19, rx:9.5, fill:badgeColor, stroke:'#fff', 'stroke-width':1.6 }));
+      const lbl = createSvgEl('text', { x:O.x, y:bY+13.5, 'text-anchor':'middle', 'font-size':11.5, 'font-weight':800, 'font-family':'DM Sans,Arial,sans-serif', fill:'#fff' });
+      lbl.textContent = labelText; root.appendChild(lbl);
+      parent.appendChild(root);
+    }};
+  }
+
+  function drawShots3D(cam) {
+    const s = getSituation();
+    svg.appendChild(buildMarkers());
+    const floor = createSvgEl('g'), air = createSvgEl('g');
+    let flight = null;
+    const pfMode = s.workKey === 'posteFixe' || s.workKey === 'matchTheme' || (s.workKey === 'multivolant' && !!s.multi?.post);
+    shotList().forEach((shotObj, idx) => {
+      if (!zoneById[shotObj.startZoneId] || !zoneById[shotObj.endZoneId]) return;
+      if (pfMode && !playback.active) return;
+      const def = shots[shotObj.type];
+      const isPast = playback.active && idx < playback.shotIndex;
+      const isCurrent = playback.active && idx === playback.shotIndex;
+      if (playback.active && idx > playback.shotIndex) return;
+      const fp = isCurrent ? flightProgress(playback.progress) : 1;
+      const N = 120, pts = [], gpts = [];
+      let apex = null;
+      for (let i = 0; i <= N; i++) {
+        const u = i/N * fp;
+        const q = shot3DPoint(shotObj, u, idx);
+        const p = cam.P(q.X, q.Y, q.Z), gp = cam.P(q.X, q.Y, 0);
+        pts.push(p); gpts.push(gp);
+        if (!apex || q.Z > apex.Z) apex = { ...q, p };
+      }
+      const toD = arr => 'M ' + arr.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ');
+      const faded = isPast;
+      // trace au sol (direction) + point d'impact
+      floor.appendChild(createSvgEl('path', { d:toD(gpts), fill:'none', stroke:def.color, 'stroke-width':2, 'stroke-dasharray':'5 5', opacity: faded ? 0.18 : 0.55 }));
+      if (fp >= 1) {
+        const land = gpts[gpts.length-1];
+        floor.appendChild(createSvgEl('ellipse', { cx:land.x, cy:land.y, rx:9, ry:4, fill:'none', stroke:def.color, 'stroke-width':2.4, opacity: faded ? 0.25 : 0.9 }));
+      }
+      // trajectoire en l'air (hauteur)
+      const path = createSvgEl('path', { d:toD(pts), fill:'none', stroke:def.color, 'stroke-width': shotObj.type==='kill'?4.5:3.6, 'stroke-linecap':'round', 'stroke-linejoin':'round', opacity: faded ? 0.25 : 0.95 });
+      if (!isCurrent) path.setAttribute('marker-end', 'url(#arrow-'+shotObj.type+')');
+      path.style.filter = 'drop-shadow(0 1px 0 rgba(255,255,255,0.4))';
+      air.appendChild(path);
+      if (!isCurrent && apex && !pfMode) {
+        // repère de hauteur au sommet
+        const ga = cam.P(apex.X, apex.Y, 0);
+        floor.appendChild(createSvgEl('line', { x1:ga.x, y1:ga.y, x2:apex.p.x, y2:apex.p.y, stroke:def.color, 'stroke-width':1, 'stroke-dasharray':'2 3', opacity: faded ? 0.15 : 0.45 }));
+        air.appendChild(createSvgEl('circle', { cx:apex.p.x, cy:apex.p.y, r:12, fill:'#fff', opacity:0.96 }));
+        const t = createSvgEl('text', { x:apex.p.x, y:apex.p.y+5, fill:def.color, 'font-size':16, 'font-weight':900, 'text-anchor':'middle', opacity: faded ? 0.6 : 1 });
+        t.textContent = String(idx+1); air.appendChild(t);
+      }
+      if (isCurrent) {
+        const q = shot3DPoint(shotObj, fp, idx);
+        const qa = shot3DPoint(shotObj, Math.max(0, fp - 0.015), idx), qb = shot3DPoint(shotObj, Math.min(1, fp + 0.015), idx);
+        const pq = cam.P(q.X, q.Y, q.Z), pa = cam.P(qa.X, qa.Y, qa.Z), pb = cam.P(qb.X, qb.Y, qb.Z);
+        flight = { p: pq, g: cam.P(q.X, q.Y, 0), n: { x: pq.x + pb.x - pa.x, y: pq.y + pb.y - pa.y }, Z:q.Z, color:def.color, land: gpts[gpts.length-1] };
+        playback.shuttleGround = worldToPlan(q.X, q.Y);
+      }
+    });
+    return { floor, air, flight };
+  }
+
+  function draw3D() {
+    const cam = makeCamera();
+    drawCourt3D(cam);
+    drawZones3D(cam);
+    { const to3 = cs => cs.map(([x, y]) => { const w = planToWorld(x, y), q = cam.P(w.X, w.Y, 0.01); return `${q.x.toFixed(1)},${q.y.toFixed(1)}`; }).join(' ');
+      svg.appendChild(partnerRegionShapes(to3)); svg.appendChild(pfTargetShapes(to3)); }
+    const { floor, air, flight } = drawShots3D(cam);
+    svg.appendChild(floor);
+    if (flight) svg.appendChild(createSvgEl('ellipse', { cx:flight.g.x, cy:flight.g.y, rx:6, ry:2.6, fill:'rgba(5,20,45,0.4)' }));
+    const s = getSituation();
+    const poses = getPlayerPoses();
+    const items = [netItem(cam)];
+    s.players.forEach((pl, idx) => {
+      if (!poses[idx]) return;
+      items.push(playerItem(cam, poses[idx], playerLooks[idx] || playerLooks[1], getPlayerDisplayLabel(pl, idx), idx === 0 ? '#16a34a' : '#dc2626'));
+    });
+    items.sort((a, b) => b.depth - a.depth).forEach(it => it.draw(svg));
+    svg.appendChild(air);
+    if (flight) {
+      const g = createSvgEl('g');
+      if (playback.progress >= LAND_AT) {
+        const r = seg(playback.progress, LAND_AT, 1);
+        g.appendChild(createSvgEl('ellipse', { cx:flight.land.x, cy:flight.land.y, rx:8 + r*26, ry:(8 + r*26)*0.35, fill:'none', stroke:flight.color, 'stroke-width':3*(1-r)+0.5, opacity:1-r }));
+      }
+      g.appendChild(createSvgEl('line', { x1:flight.g.x, y1:flight.g.y, x2:flight.p.x, y2:flight.p.y, stroke:'rgba(15,23,42,0.35)', 'stroke-width':1, 'stroke-dasharray':'3 3' }));
+      const ang = Math.atan2(flight.n.y - flight.p.y, flight.n.x - flight.p.x) * 180/Math.PI;
+      drawShuttlecock(g, flight.p.x, flight.p.y, playback.progress >= LAND_AT ? -90 : ang + 180, 0.78);
+      svg.appendChild(g);
+    }
+    // repères flash (Début / Fin) projetés
+    const now = Date.now();
+    state.ui.flashLabels = state.ui.flashLabels.filter(l => now - l.ts < 3000);
+    if (state.ui.flashLabels.length) {
+      state.ui.flashLabels.forEach(item => {
+        const w = planToWorld(item.x, item.y + 12), p = cam.P(w.X, w.Y, 0);
+        const t = createSvgEl('text', { x:p.x, y:p.y - 10, fill:item.color, 'font-size':18, 'font-weight':900, 'text-anchor':'middle', stroke:'#fff', 'stroke-width':3, 'paint-order':'stroke' });
+        t.textContent = item.text; svg.appendChild(t);
+      });
+      requestAnimationFrame(() => setTimeout(renderAll, 150));
+    }
+    return cam;
+  }
+
+  /* 3D : glisser pour tourner autour du terrain, toucher pour poser comme en vue de dessus */
+  let lastCam = null;
+  const drag3d = { id:null, x0:0, y0:0, az0:0, el0:0, moved:false };
+  svg.addEventListener('pointerdown', (e) => {
+    if (state.ui.view !== '3d') return;
+    e.preventDefault();
+    drag3d.id = e.pointerId; drag3d.x0 = e.clientX; drag3d.y0 = e.clientY;
+    drag3d.az0 = state.ui.camAz ?? -72; drag3d.el0 = state.ui.camEl ?? 26; drag3d.moved = false;
+    svg.setPointerCapture?.(e.pointerId);
+  }, { passive:false });
+  svg.addEventListener('pointermove', (e) => {
+    if (state.ui.view !== '3d' || drag3d.id !== e.pointerId) return;
+    const dx = e.clientX - drag3d.x0, dy = e.clientY - drag3d.y0;
+    if (!drag3d.moved && Math.hypot(dx, dy) < 8) return;
+    drag3d.moved = true;
+    state.ui.camAz = drag3d.az0 - dx * 0.35;
+    state.ui.camEl = Math.max(8, Math.min(70, drag3d.el0 + dy * 0.2));
+    if (!playback.active) renderAll();
+  });
+  svg.addEventListener('pointerup', (e) => {
+    if (state.ui.view !== '3d' || drag3d.id !== e.pointerId) return;
+    drag3d.id = null;
+    if (drag3d.moved) { saveState(); return; }
+    if (!lastCam || playback.active) return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const sp = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const w = lastCam.unproject(sp.x, sp.y);
+    if (!w) return;
+    const pp = worldToPlan(w.X, w.Y);
+    const zone = getZoneFromPoint(pp.x, pp.y);
+    if (zone) onZoneClick(zone.id);
+  });
+
+  function renderViewSwitch() {
+    const box = document.getElementById('viewSwitch');
+    if (!box) return;
+    box.innerHTML = '';
+    const mk = (txt, active, fn, cls='') => {
+      const b = document.createElement('button');
+      b.className = 'view-btn ' + cls + (active ? ' active' : '');
+      b.textContent = txt;
+      b.onclick = (e) => { e.preventDefault(); fn(); saveState(); renderAll(); };
+      box.appendChild(b);
+    };
+    const is3d = state.ui.view === '3d';
+    mk('🗺 Vue de dessus', !is3d, () => { state.ui.view = 'plan'; });
+    mk('🧊 Vue 3D', is3d, () => { state.ui.view = '3d'; });
+    if (is3d) {
+      Object.values(camPresets).forEach(pr => mk(pr.label, Math.abs(((state.ui.camAz ?? -72) - pr.az) % 360) < 1 && (state.ui.camEl ?? 26) === pr.el, () => { state.ui.camAz = pr.az; state.ui.camEl = pr.el; }, 'cam'));
+    }
+  }
+
+  // résumé automatique de la situation (colonne de droite)
+  function autoSummaryHtml(s) {
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const count = list => { const m = {}; list.forEach(sh => { const l = shots[sh.type]?.label; if (l) m[l] = (m[l] || 0) + 1; }); return Object.entries(m).map(([l, n]) => `${l} ×${n}`).join(', '); };
+    const zs = n => `${n} zone${n > 1 ? 's' : ''}`;
+    const nm0 = getPlayerDisplayLabel(s.players[0], 0), nm1 = getPlayerDisplayLabel(s.players[1], 1);
+    if (s.workKey === 'posteFixe') {
+      const pf = pfData(s); if (!pf.posts.length) return 'Étape 1 : place le poste fixe sur le terrain.';
+      return `<b>Le poste fixe</b> envoie vers ${zs(pf.targets.length)} (${pf.order === 'aleatoire' ? 'ordre aléatoire' : 'toujours le même ordre'}). <b>${esc(nm0)}</b> renvoie toujours vers le poste fixe.<ul><li>Coups de l'élève : ${count(s.shots.filter((_, i) => i % 2)) || '—'}</li><li>Coups du poste fixe : ${count(s.shots.filter((_, i) => !(i % 2))) || '—'}</li></ul>`;
+    }
+    if (s.workKey === 'multivolant') {
+      const m = mvData(s); if (!m.post) return 'Étape 1 : place le distributeur sur le terrain.';
+      return `<b>Le distributeur</b> envoie ${m.count} volants ${m.all ? 'partout sur le terrain' : 'vers ' + zs(m.sends.length)} sans bouger. <b>${esc(nm0)}</b> vise ${m.targets.length ? zs(m.targets.length) : 'des zones libres'}.<ul><li>Coups de l'élève : ${count(s.shots.filter(sh => isMVReturn(s, sh))) || '—'}</li></ul>`;
+    }
+    if (s.workKey === 'routine') {
+      if (!s.shots.length) return 'Choisis un coup puis touche la zone de départ et la zone d\'arrivée. Les frappes suivantes partent de l\'arrivée précédente.';
+      return `<b>Enchaînement répété sans fin :</b><ul>${s.shots.map((sh, i) => `<li>${i + 1}. ${esc(shots[sh.type]?.label || '')}</li>`).join('')}</ul>Le service ne compte que pour le premier geste.`;
+    }
+    if (s.workKey === 'matchTheme') {
+      const t = mtData(s), lines = [0, 1].map(i => {
+        const r = t.p[i], nm = i ? nm1 : nm0;
+        if (r.mode === 'none') return `<li><b>${esc(nm)}</b> : pas de thème.</li>`;
+        if (r.mode === 'same') return `<li><b>${esc(nm)}</b> : même thème que ${esc(nm0)}.</li>`;
+        const R = mtRules(s, i), byState = st => Object.entries(r.shots).filter(([, v]) => v === st).map(([k]) => shots[k]?.label).join(', ');
+        const zc = st => Object.values(R.zones).filter(v => v === st).length;
+        const bits = [['★ valorisé', byState('bonus')], ['− malus', byState('malus')], ['⛔ interdit', byState('interdite')]].filter(([, v]) => v).map(([k, v]) => `${k} : ${esc(v)}`);
+        const zb = [['bonus', zc('bonus')], ['malus', zc('malus')], ['interdite(s)', zc('interdite')]].filter(([, n]) => n).map(([k, n]) => `${n} zone(s) ${k}`);
+        return `<li><b>${esc(nm)}</b> : ${bits.concat(zb).join(' · ') || 'thème à compléter'}${r.plot ? ' · replacement au plot' : ''}</li>`;
+      });
+      const bv = { '+1':'+1 point', '+2':'+2 points', 'x2':'point double' }[t.bonusVal || '+1'], mv = { '-1':'−1 point', 'annule':'point annulé', 'adverse':'point à l\'adversaire' }[t.malusVal || '-1'];
+      return `<b>Thèmes :</b><ul>${lines.join('')}</ul>Bonus : ${bv} · Malus : ${mv}.`;
+    }
+    return '';
+  }
   function renderAll() {
     const s = getSituation();
     s.title      = situationTitle.value;
     s.deviceText = deviceText.value;
     syncMetaCounts();
-    drawCourtBase();
-    drawZoneAnnotations();
-    drawShots();
-    drawPlayers();
-    drawFlashLabels();
-    drawHitAreas();
+    if (state.ui.view === '3d') {
+      lastCam = draw3D();
+    } else {
+      drawCourtBase();
+      drawZoneAnnotations();
+      svg.appendChild(partnerRegionShapes(cs => cs.map(([x, y]) => `${x},${y}`).join(' ')));
+      svg.appendChild(pfTargetShapes(cs => cs.map(([x, y]) => `${x},${y}`).join(' ')));
+      drawShots();
+      drawPlayers();
+      drawFlashLabels();
+      drawHitAreas();
+    }
     renderButtons();
+    renderViewSwitch();
     updateStatus();
     workAdvice.value = works[s.workKey].help;
     if (workAdviceDisplay) workAdviceDisplay.textContent = works[s.workKey].help;
+    document.getElementById('workName').textContent = works[s.workKey].label;
+    if (!playback.active) {                                   // pas à chaque image de l'animation
+      const html = autoSummaryHtml(s), as = document.getElementById('autoSummary');
+      if (as.dataset.html !== html) { as.dataset.html = html; as.innerHTML = html; }
+      const src = s.source, bs = document.getElementById('bankSource'), sh = src ? (src.url ? `Source : <a href="${src.url}" target="_blank" rel="noopener">${src.name}</a>` : `Source : ${src.name}`) : '';
+      if (bs.dataset.html !== sh) { bs.dataset.html = sh; bs.innerHTML = sh; }
+    }
+    // outils libres : ouverts pour la routine (on y saisit les frappes), repliés pour les formes avec assistant
+    const ft = document.getElementById('freeTools');
+    if (ft.dataset.work !== s.workKey) { ft.dataset.work = s.workKey; ft.open = s.workKey === 'routine'; }
   }
 
-  [studentName, theme, situationTitle, deviceText].forEach(el => el.addEventListener('input', () => { saveState(); renderAll(); }));
+  [studentName, theme, themeWhy, situationTitle, deviceText, goalText, successText].forEach(el => el.addEventListener('input', () => { saveState(); renderAll(); }));
 
   document.getElementById('saveBtn').onclick = () => {
     saveState();
@@ -1245,11 +2869,19 @@
     getSituation().shots.pop(); saveState(); renderAll();
   };
 
+  const shotDurations = { service:1600, line:950, drop:1450, clear:1900, counterdrop:1350, drive:1050, kill:880, lob:1900 };
+
   function startShotsPlayback() {
-    const list = getSituation().shots;
-    if (!list.length) return;
+    const sit = getSituation(), F = feederZone(sit);
+    // multivolant : chaque lancer part de la place du distributeur ; routine : on ajoute le tour qui se répète à l'infini
+    const base = sit.shots.map(sh => F && zoneById[sh.startZoneId]?.side === F.side ? { ...sh, startZoneId: F.id } : sh);
+    if (!base.length) return;
+    const cycle = sit.workKey === 'routine' ? routineCycle(base) : [];
+    const list = base.concat(cycle);
     stopPlayback(false);
+    playback.list = list; playback.loopAt = cycle.length ? base.length : -1;
     playback.active = true;
+    playback.lastReceiver = -1;
     playback.playerPositions = getSituation().players.map(player => {
       const z = player.zoneId && zoneById[player.zoneId];
       return z ? { x:z.cx, y:z.cy } : null;
@@ -1257,28 +2889,68 @@
     state.ui.isPlayingShots = true;
     state.ui.playIndex = 0;
 
+    const nearest = (positions, side, point) => {
+      let best = -1, bd = Infinity;
+      positions.forEach((p, i) => {
+        if (!p) return;
+        const pSide = p.x < geometry.x[3] ? 'left' : 'right';
+        if (pSide !== side) return;
+        const d = Math.hypot(p.x - point.cx, p.y - point.cy);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    };
+
     function animateShot(idx) {
       if (!playback.active) return;
-      if (idx >= list.length) { setTimeout(() => stopPlayback(true), 280); return; }
+      if (idx >= list.length) {
+        if (playback.loopAt >= 0) idx = playback.loopAt;                      // routine : on recommence le tour, sans fin
+        else { const sp = getSituation(); if (sp.workKey === 'matchTheme' && sp.theme?.result) sp.theme.result.shown = true; setTimeout(() => stopPlayback(true), 400); return; }
+      }
       const shot = list[idx];
-      const endZone = zoneById[shot.endZoneId];
-      const receiveSide = endZone?.side;
-      playback.shotIndex = idx;
-      playback.fromPositions = playback.playerPositions.map(p => p?{...p}:null);
       const startZone = zoneById[shot.startZoneId];
-      const hitterSide = startZone?.side;
-      playback.toPositions = playback.playerPositions.map((p, playerIdx) => {
+      const endZone   = zoneById[shot.endZoneId];
+      if (!startZone || !endZone) { animateShot(idx+1); return; }
+      playback.shotIndex = idx;
+      playback.shuttleGround = null;
+      playback.fromPositions = playback.playerPositions.map(p => p ? {...p} : null);
+      const regs = partnerRegions(getSituation());
+      const pick = (positions, side, zone) => {
+        if (regs && regs.side === side) for (const i of [1, 2]) if (positions[i] && inRegion(regs.map[i], zone)) return i;
+        return nearest(positions, side, zone);
+      };
+      const isPF = getSituation().workKey === 'posteFixe';
+      const homeOf = (i, side) => {
+        if (isPF && i === 1) { const z = zoneById[getSituation().players[1].zoneId]; if (z) return { x: z.cx, y: z.cy }; }   // le poste fixe reste à son poste
+        const pz = themePlot(getSituation(), i); if (pz) return { x: pz.cx, y: pz.cy };                                      // match à thème : replacement obligatoire sur le plot
+        return regs && regs.side === side && regs.map[i] ? { ...regs.map[i].base } : { ...sideCenters[side] };
+      };
+      const mvF = feederZone(getSituation()), mvRet = !!mvF && startZone.side !== mvF.side;
+      // multivolant : le distributeur lance toujours, depuis sa place, et ne bouge jamais
+      const hitter   = mvF && !mvRet && playback.fromPositions[1] ? 1 : pick(playback.fromPositions, startZone.side, startZone);
+      if ((idx === 0 || (mvF && hitter === 1)) && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
+        const c = CONTACT[hitFamily(list, idx)], sd = startZone.side === 'left' ? 1 : -1;
+        const g = netGap(hitFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
+        playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
+      }
+      const receiver = (mvRet || shot.win || shot.fault) ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
+      playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
+      // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
+      playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? homeOf(receiver, endZone.side) : null);
+      playback.lastReceiver = receiver;
+      playback.toPositions = playback.fromPositions.map((p, i) => {
         if (!p) return null;
-        const baseZone = getSituation().players[playerIdx].zoneId && zoneById[getSituation().players[playerIdx].zoneId];
-        if (!baseZone) return {...p};
-        if (baseZone.side === receiveSide && endZone) return { x:endZone.cx, y:endZone.cy };
-        if (baseZone.side === hitterSide) {
-          const center = sideCenters[hitterSide];
-          return center ? { x:center.x, y:center.y } : {...p};
+        if (i === receiver) {
+          const c = CONTACT[receiveFamily(list, idx)], sd = endZone.side === 'left' ? 1 : -1;
+          const g = netGap(receiveFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(endZone.cx, geometry.x[3] - g) : Math.max(endZone.cx, geometry.x[3] + g);
+          return { x: cx - sd*c.fwd*PLAN_PER_M, y:endZone.cy };
         }
+        if (i === hitter)   return mvF && i === 1 ? {...p} : homeOf(hitter, startZone.side);
         return {...p};
       });
-      const duration = 1100;
+      // durée = vrai temps de vol (un peu ralenti pour la lecture), avec un minimum pour laisser le receveur se déplacer
+      let duration = shotDurations[shots[shot.type].kind] || 1100;
+      try { const { A, B } = shotEnds(idx); duration = Math.max(950, Math.min(2600, flyPath(shots[shot.type].kind, A, B).dur * 1000 * 1.2)); } catch (e) {}
       const startTime = performance.now();
       const frame = (now) => {
         if (!playback.active) return;
@@ -1288,14 +2960,237 @@
         renderAll();
         if (t < 1) { playback.rafId = requestAnimationFrame(frame); }
         else {
-          playback.playerPositions = playback.toPositions.map(p => p?{...p}:null);
-          setTimeout(() => animateShot(idx+1), 180);
+          playback.playerPositions = playback.toPositions.map(p => p ? {...p} : null);
+          setTimeout(() => animateShot(idx+1), 20);
         }
       };
       playback.rafId = requestAnimationFrame(frame);
     }
     animateShot(0);
   }
+
+  /* Assistant poste fixe */
+  pfStep1.onclick = () => { stopPlayback(false); state.ui.activeMode = 'pfPoste'; renderAll(); };
+  pfStep2.onclick = () => { stopPlayback(false); state.ui.activeMode = getSituation().players[1]?.zoneId ? 'pfCible' : 'pfPoste'; renderAll(); };
+  const pfSetCount = d => { const sp = getSituation(), pf = pfData(sp); pf.count = Math.max(2, Math.min(30, pf.count + d)); buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('pfMinus').onclick = () => pfSetCount(-1);
+  document.getElementById('pfPlus').onclick = () => pfSetCount(+1);
+  const pfSetOrder = o => { const sp = getSituation(), pf = pfData(sp); pf.order = o; pf.seed = Date.now() % 100000; buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('pfRoutine').onclick = () => pfSetOrder('routine');
+  document.getElementById('pfRandom').onclick = () => pfSetOrder('aleatoire');
+  pfPlay.onclick = () => {
+    if (playback.active) { stopPlayback(true); renderAll(); return; }
+    const sp = getSituation(), pf = pfData(sp);
+    if (pf.order === 'aleatoire') pf.seed = Date.now() % 100000;      // un nouveau tirage à chaque lancement
+    buildPosteFixeShots(sp); saveState();
+    if (sp.shots.length) startShotsPlayback();
+  };
+
+  /* ══ BANQUE DE SITUATIONS : familles, situations proposées (banques en ligne), situations enregistrées ══ */
+  const FAMILIES = {
+    service:    { label:'Servir et retourner',               icon:'🏸', intro:'Mettre en jeu efficacement et exploiter le retour de service.' },
+    espace:     { label:"Rompre l'échange par l'espace",     icon:'↔️', intro:"Déplacer l'adversaire loin de son centre : avant / arrière, droite / gauche." },
+    vitesse:    { label:"Rompre l'échange par la vitesse",   icon:'⚡', intro:"Accélérer le volant : smash, drive, attaque au filet." },
+    defense:    { label:'Défendre et se replacer',           icon:'🛡', intro:'Tenir l\'échange, relever, revenir au centre ou au plot.' },
+    favorable:  { label:'Exploiter la situation favorable',  icon:'🎯', intro:'Reconnaître le volant favorable et choisir le bon coup pour marquer.' }
+  };
+  const SRC_FFBAD = { name:'FFBaD, fiches situations pédagogiques', url:'https://frontwebservice.ffbad.org/api/documents/visit/3335' };
+  const SRC_BDX = { name:'Académie de Bordeaux, « Allume les cibles » (V. Lamarque)', url:'https://ent2d.ac-bordeaux.fr/disciplines/eps/wp-content/uploads/sites/33/2017/08/Exemple-de-Situation-complexe-en-Badminton-Niveau-3-Allume-les-cibles_a549.pdf' };
+  const SRC_CLASSIC = { name:'Situation classique des cycles de badminton (adaptée)', url:'' };
+  const P0 = (mode, shots, plot) => ({ mode, shots: shots || {}, plot: !!plot });
+  const BANK_PRESETS = [
+    { id:'svc-court', family:'service', form:'multivolant', title:'Retour de service court', src:SRC_FFBAD,
+      goal:'Retourner un service court en restant près de la bande pour empêcher l\'attaque.',
+      text:'Le distributeur sert court depuis sa zone de service. L\'élève retourne au filet (contre-amorti) ou dégage le volant au fond. 10 volants puis on change de rôle.',
+      success:'7 retours sur 10 dans les zones visées.',
+      multi:{ post:'cd-down-0-0', sends:['ag-up-1-2', 'ag-down-0-2'], targets:['ad-up-0-1', 'ad-down-1-1', 'cd-up-0-3'], order:'aleatoire' } },
+    { id:'svc-long', family:'service', form:'multivolant', title:'Retour de service long : attaquer vers le bas', src:SRC_FFBAD,
+      goal:'Sur un service long, répondre par une trajectoire descendante (amorti ou smash).',
+      text:'Le distributeur sert long. L\'élève se replace derrière le volant et joue vers le bas : amorti devant, smash au milieu.',
+      success:'Volant descendant dans les zones visées 7 fois sur 10.',
+      multi:{ post:'cd-down-0-0', sends:['cg-up-1-0', 'cg-down-1-0'], targets:['ad-up-1-1', 'cd-down-0-1'], order:'routine' } },
+    { id:'quatre-coins', family:'espace', form:'posteFixe', title:'Les 4 coins', src:SRC_CLASSIC,
+      goal:'Se déplacer vers les 4 coins et revenir au centre entre chaque frappe.',
+      text:'Le poste fixe, au centre de son terrain, envoie dans les 4 coins de l\'élève dans un ordre libre. L\'élève renvoie toujours vers le poste fixe et revient au centre.',
+      success:'Revenir au centre avant chaque frappe du poste fixe, 10 frappes sans faute.',
+      pf:{ posts:['cd-up-2-1', 'cd-down-0-1'], targets:['ag-up-0-2', 'ag-down-1-2', 'cg-up-0-0', 'cg-down-2-0'], order:'aleatoire' } },
+    { id:'avant-arriere', family:'espace', form:'posteFixe', title:'Avant / arrière', src:SRC_FFBAD,
+      goal:'Enchaîner un déplacement vers l\'avant et vers l\'arrière en pas chassés.',
+      text:'Le poste fixe alterne un volant court et un volant long. L\'élève joue lob depuis le filet et amorti depuis le fond.',
+      success:'10 frappes enchaînées, volant toujours au-dessus de la bande.',
+      pf:{ posts:['cd-up-2-1'], targets:['ag-up-1-2', 'cg-up-1-0'], order:'routine' } },
+    { id:'fixe-en-l', family:'espace', form:'posteFixe', title:'Poste fixe en L', src:SRC_FFBAD,
+      goal:'Couvrir la diagonale : avant d\'un côté, fond de l\'autre.',
+      text:'Le poste fixe envoie à l\'avant droit puis au fond gauche de l\'élève (et inversement). Séries de 1 min 30.',
+      success:'Pas de volant raté sur une série de 1 min 30.',
+      pf:{ posts:['cd-up-2-1', 'cd-down-0-1'], targets:['ag-down-1-2', 'cg-up-0-0'], order:'routine' } },
+    { id:'avant-arriere-mt', family:'espace', form:'matchTheme', title:'Zone avant – zone arrière', src:SRC_FFBAD,
+      goal:'Marquer en jouant dans les zones avant et arrière, loin du centre.',
+      text:'Match. Les zones avant et arrière adverses sont valorisées, le milieu est en malus. Le smash est interdit pour obliger à construire le point.',
+      success:'Plus de la moitié des points marqués dans une zone bonus.',
+      theme:{ p:[P0('on', { smash:'interdite' }), P0('same')], bonusVal:'+1', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'bonus'], ['ad-down-1-1', 'bonus'], ['cd-up-0-3', 'bonus'], ['cd-down-2-3', 'bonus'], ['cd-up-2-1', 'malus'], ['cd-down-0-1', 'malus']] },
+    { id:'allume-cibles', family:'espace', form:'matchTheme', title:'Allume les cibles', src:SRC_BDX,
+      goal:'Varier les trajectoires et marquer directement dans les cibles.',
+      text:'Le terrain adverse a 6 cibles. Un point gagné directement dans une cible vaut plus. Mêmes cibles pour les deux joueurs.',
+      success:'Allumer les 6 cibles dans la série.',
+      theme:{ p:[P0('on'), P0('same')], bonusVal:'+2', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'bonus'], ['ad-down-1-1', 'bonus'], ['cd-up-0-1', 'bonus'], ['cd-down-2-1', 'bonus'], ['cd-up-0-3', 'bonus'], ['cd-down-2-3', 'bonus']] },
+    { id:'smash-mv', family:'vitesse', form:'multivolant', title:'Smash en multivolant', src:SRC_FFBAD,
+      goal:'Frapper fort et vers le bas sur un volant haut au fond.',
+      text:'Le distributeur sert long et varié. L\'élève se place derrière le volant et smashe dans les zones du milieu. Séries de 1 min 30 à 2 min.',
+      success:'Volant descendant qui tombe dans la zone 6 fois sur 10.',
+      multi:{ post:'cd-down-0-0', sends:['cg-up-1-0', 'cg-down-1-0', 'cg-up-2-1'], targets:['cd-up-2-1', 'cd-down-0-1'], order:'aleatoire' } },
+    { id:'routine-vitesse', family:'vitesse', form:'routine', title:'Routine : service long, smash, relevé', src:SRC_FFBAD,
+      goal:'Enchaîner l\'attaque et la défense dans un ordre connu.',
+      text:'Service long, puis smash, puis relevé au fond : l\'enchaînement smash / relevé se répète sans fin.',
+      success:'10 enchaînements sans faute.',
+      players:['cg-down-0-3', 'cd-up-1-3'],
+      shots:[['service', 'cg-down-0-3', 'cd-up-1-3'], ['smash', 'cd-up-1-3', 'cg-down-1-2'], ['lob', 'cg-down-1-2', 'cd-up-1-3']] },
+    { id:'bonus-vitesse', family:'vitesse', form:'matchTheme', title:'Bonus vitesse', src:SRC_FFBAD,
+      goal:'Gagner le point par la vitesse : smash et drive.',
+      text:'Match. Smash et drive sont valorisés, la zone avant adverse est interdite.',
+      success:'Plus de points gagnés en accélérant qu\'en plaçant.',
+      theme:{ p:[P0('on', { smash:'bonus', drive:'bonus' }), P0('same')], bonusVal:'+2', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'interdite'], ['ad-up-1-1', 'interdite'], ['ad-down-0-1', 'interdite'], ['ad-down-1-1', 'interdite']] },
+    { id:'defense-smash', family:'defense', form:'posteFixe', title:'Défendre le smash et relever', src:SRC_CLASSIC,
+      goal:'Défendre en appuis écartés, raquette devant, et relever haut au fond.',
+      text:'Le poste fixe, au fond, smashe sur l\'élève. L\'élève relève haut et loin vers le poste fixe.',
+      success:'8 relevés sur 10 qui retombent au fond.',
+      pf:{ posts:['cd-up-1-3', 'cd-down-1-3'], targets:['cg-up-2-2', 'cg-down-0-2', 'cg-down-1-2'], order:'aleatoire' } },
+    { id:'routine-replacement', family:'defense', form:'routine', title:'Routine : dégagé, dégagé, amorti, lob', src:SRC_CLASSIC,
+      goal:'Anticiper son déplacement et se replacer au centre entre chaque frappe.',
+      text:'Dégagé, dégagé, amorti, lob : l\'enchaînement se répète à l\'infini, chacun revient au centre.',
+      success:'5 tours complets sans interruption.',
+      players:['cg-down-0-3', 'cd-down-1-3'],
+      shots:[['service', 'cg-down-0-3', 'cd-down-1-3'], ['degage', 'cd-down-1-3', 'cg-up-1-0'], ['amorti', 'cg-up-1-0', 'ad-up-1-1'], ['lob', 'ad-up-1-1', 'cg-down-1-0']] },
+    { id:'plot-mt', family:'defense', form:'matchTheme', title:'Replacement au plot', src:SRC_CLASSIC,
+      goal:'Revenir au plot central après chaque frappe pour couvrir tout son terrain.',
+      text:'Match. L\'élève doit toucher le plot entre deux frappes. L\'adversaire cherche les coins (zones bonus).',
+      success:'Retour au plot à chaque frappe, moins de 3 points perdus dans les coins.',
+      theme:{ p:[P0('on', {}, true), P0('on')], bonusVal:'+1', malusVal:'-1' },
+      zones:[['cg-up-2-2', 'plot'], ['ag-up-0-2', 'bonus'], ['ag-down-1-2', 'bonus'], ['cg-up-0-0', 'bonus'], ['cg-down-2-0', 'bonus']] },
+    { id:'choix-filet', family:'favorable', form:'multivolant', title:'Fais ton choix au filet', src:SRC_FFBAD,
+      goal:'Au filet, choisir entre kill, contre-amorti et lob selon la hauteur du volant.',
+      text:'Le distributeur envoie des volants courts à la main. L\'élève choisit : kill au milieu, contre-amorti au filet ou lob au fond.',
+      success:'Le bon choix 8 fois sur 10 (dit par l\'observateur).',
+      multi:{ post:'ad-down-0-0', sends:['ag-up-1-2', 'ag-down-0-2'], targets:['ad-up-0-1', 'cd-down-0-1', 'cd-down-2-3'], order:'aleatoire' } },
+    { id:'choix-mi-court', family:'favorable', form:'multivolant', title:'Fais ton choix à mi-court', src:SRC_FFBAD,
+      goal:'À mi-court, choisir entre dégagé, drive et amorti.',
+      text:'Le distributeur envoie à mi-court. L\'élève choisit la zone libre : fond (dégagé), milieu (drive) ou avant (amorti).',
+      success:'Le volant tombe dans la zone choisie 7 fois sur 10.',
+      multi:{ post:'ad-down-0-1', sends:['cg-up-2-2', 'cg-down-0-2'], targets:['cd-up-0-3', 'cd-down-0-1', 'ad-up-1-1'], order:'aleatoire' } },
+    { id:'banco', family:'favorable', form:'matchTheme', title:'Banco', src:SRC_FFBAD,
+      goal:'Repérer le volant favorable et conclure par une attaque.',
+      text:'Match. Smash et kill sont valorisés : un point gagné par une attaque compte double.',
+      success:'Annoncer « Banco » et gagner le point.',
+      theme:{ p:[P0('on', { smash:'bonus', kill:'bonus' }), P0('same')], bonusVal:'x2', malusVal:'-1' } }
+  ];
+  const BANK_KEY = 'badsitu-banque-v1';
+  const loadBank = () => { try { return JSON.parse(localStorage.getItem(BANK_KEY)) || []; } catch { return []; } };
+  const saveBank = b => { try { localStorage.setItem(BANK_KEY, JSON.stringify(b)); } catch {} };
+  function situationFromPreset(p) {
+    const s = createSituation();
+    s.title = p.title; s.workKey = p.form; s.goal = p.goal || ''; s.deviceText = p.text || ''; s.success = p.success || ''; s.source = p.src || null;
+    if (p.form === 'posteFixe') {
+      s.posteFixe = { posts:[...p.pf.posts], targets:[...p.pf.targets], count:10, order:p.pf.order || 'routine', seed:1 };
+      placeFeeder(s); placeStudentOpposite(s); buildPosteFixeShots(s);
+    } else if (p.form === 'multivolant') {
+      s.multi = { post:p.multi.post, sends:[...p.multi.sends], all:!!p.multi.all, targets:[...p.multi.targets], count:10, order:p.multi.order || 'routine', seed:1 };
+      s.players[1].zoneId = p.multi.post; placeStudentOpposite(s); buildMultiShots(s);
+    } else if (p.form === 'routine') {
+      s.players[0].zoneId = p.players[0]; s.players[1].zoneId = p.players[1];
+      s.shots = p.shots.map(([type, a, b]) => ({ type, startZoneId:a, endZoneId:b }));
+    } else if (p.form === 'matchTheme') {
+      s.theme = JSON.parse(JSON.stringify(p.theme)); s.theme.seed = 1;
+      s.zoneAnnotations = (p.zones || []).map(([zoneId, type]) => ({ zoneId, type }));
+      mtEnsurePlayers(s); buildThemeRally(s);
+    }
+    return s;
+  }
+  function loadIntoCurrent(sit) {
+    stopPlayback(false);
+    state.situations[state.currentSituationIndex] = JSON.parse(JSON.stringify(sit));
+    const k = sit.workKey;
+    state.ui.activeMode = k === 'posteFixe' ? 'pfCible' : k === 'multivolant' ? 'mvCible' : k === 'routine' ? 'frappe' : 'placement';
+    resetUiTransient(); syncFormFromState(); saveState(); renderAll();
+  }
+  let bankFamily = 'all';
+  function renderBank() {
+    const box = document.getElementById('bankModal'), list = box.querySelector('.bank-list'), tabs = box.querySelector('.bank-tabs'), intro = box.querySelector('.bank-intro');
+    tabs.innerHTML = ''; list.innerHTML = '';
+    [['all', '📚 Toutes']].concat(Object.entries(FAMILIES).map(([k, f]) => [k, f.icon + ' ' + f.label])).concat([['mine', '⭐ Mes situations']]).forEach(([k, lab]) => {
+      const b = document.createElement('button'); b.className = 'bank-tab' + (bankFamily === k ? ' active' : ''); b.textContent = lab;
+      b.onclick = () => { bankFamily = k; renderBank(); }; tabs.appendChild(b);
+    });
+    intro.textContent = bankFamily === 'all' ? 'Situations tirées de banques en ligne (FFBaD, académies) et adaptées à BadSitu, plus celles que tu as enregistrées. « Charger » remplace la situation en cours.'
+      : bankFamily === 'mine' ? 'Les situations que tu as enregistrées sur cet appareil. Exporte-les pour les partager avec un collègue.'
+      : FAMILIES[bankFamily].intro;
+    const mine = loadBank().map((e, i) => ({ ...e, mineIndex:i }));
+    const items = BANK_PRESETS.map(p => ({ preset:p, family:p.family, title:p.title, form:p.form, text:p.text, src:p.src }))
+      .concat(mine.map(e => ({ mine:e, family:e.family, title:e.title, form:e.data.workKey, text:e.data.goal || e.data.deviceText || '', src:null })))
+      .filter(it => bankFamily === 'all' || (bankFamily === 'mine' ? !!it.mine : it.family === bankFamily));
+    if (!items.length) { const p = document.createElement('p'); p.className = 'bank-intro'; p.textContent = 'Aucune situation ici pour le moment.'; list.appendChild(p); }
+    items.forEach(it => {
+      const c = document.createElement('div'); c.className = 'bank-card';
+      const f = FAMILIES[it.family];
+      c.innerHTML = `<span class="bk-form"></span><h3></h3><p></p><div class="bk-src"></div><div class="bk-actions"></div>`;
+      c.querySelector('.bk-form').textContent = (works[it.form]?.label || '') + (f ? ' · ' + f.label : '') + (it.mine ? ' · ⭐ à moi' : '');
+      c.querySelector('h3').textContent = it.title;
+      c.querySelector('p').textContent = it.text;
+      c.querySelector('.bk-src').textContent = it.src ? 'Source : ' + it.src.name : '';
+      const go = document.createElement('button'); go.className = 'btn-primary'; go.textContent = 'Charger';
+      go.onclick = () => { loadIntoCurrent(it.preset ? situationFromPreset(it.preset) : it.mine.data); document.getElementById('bankModal').hidden = true; };
+      c.querySelector('.bk-actions').appendChild(go);
+      if (it.mine) {
+        const del = document.createElement('button'); del.className = 'btn-ghost'; del.textContent = 'Supprimer';
+        del.onclick = () => { const b = loadBank(); b.splice(it.mine.mineIndex, 1); saveBank(b); renderBank(); };
+        c.querySelector('.bk-actions').appendChild(del);
+      }
+      list.appendChild(c);
+    });
+    const sel = document.getElementById('bankFamilySel');
+    if (!sel.options.length) Object.entries(FAMILIES).forEach(([k, f]) => sel.add(new Option(f.label, k)));
+    const ti = document.getElementById('bankTitle'); if (!ti.value) ti.value = getSituation().title || '';
+  }
+  document.getElementById('bankBtn').onclick = () => { stopPlayback(false); document.getElementById('bankTitle').value = getSituation().title || ''; renderBank(); document.getElementById('bankModal').hidden = false; };
+  document.getElementById('bankClose').onclick = () => { document.getElementById('bankModal').hidden = true; };
+  document.getElementById('bankModal').addEventListener('click', e => { if (e.target.id === 'bankModal') e.currentTarget.hidden = true; });
+  document.getElementById('bankSaveBtn').onclick = () => {
+    saveState();
+    const s = getSituation(), title = document.getElementById('bankTitle').value.trim() || s.title || 'Situation sans titre';
+    const b = loadBank(); b.push({ family: document.getElementById('bankFamilySel').value, title, savedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify({ ...s, title })) });
+    saveBank(b); bankFamily = 'mine'; renderBank();
+  };
+  document.getElementById('bankExport').onclick = () => {
+    const blob = new Blob([JSON.stringify({ badsituBanque:1, situations: loadBank() }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'badsitu_banque.json'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  document.getElementById('bankImport').onclick = () => document.getElementById('bankImportInput').click();
+  document.getElementById('bankImportInput').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); const add = (d.situations || []).filter(x => x && x.data && x.title); saveBank(loadBank().concat(add)); bankFamily = 'mine'; renderBank(); } catch {} };
+    r.readAsText(f); e.target.value = '';
+  };
+
+  /* Assistant multivolant */
+  const mvGo = mode => { stopPlayback(false); state.ui.activeMode = mvData(getSituation()).post ? mode : 'mvPoste'; renderAll(); };
+  document.getElementById('mvStep1').onclick = () => { stopPlayback(false); state.ui.activeMode = 'mvPoste'; renderAll(); };
+  document.getElementById('mvStep2').onclick = () => mvGo('mvEnvoi');
+  document.getElementById('mvStep3').onclick = () => mvGo('mvCible');
+  const mvUpdate = f => { const sp = getSituation(), m = mvData(sp); f(m); buildMultiShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('mvAll').onclick = () => mvUpdate(m => { m.all = !m.all; if (m.all) m.sends = []; if (m.post) state.ui.activeMode = m.all ? 'mvCible' : 'mvEnvoi'; });
+  document.getElementById('mvMinus').onclick = () => mvUpdate(m => { m.count = Math.max(1, m.count - 1); });
+  document.getElementById('mvPlus').onclick = () => mvUpdate(m => { m.count = Math.min(30, m.count + 1); });
+  document.getElementById('mvRoutine').onclick = () => mvUpdate(m => { m.order = 'routine'; });
+  document.getElementById('mvRandom').onclick = () => mvUpdate(m => { m.order = 'aleatoire'; m.seed = Date.now() % 100000; });
+  document.getElementById('mvPlay').onclick = () => {
+    if (playback.active) { stopPlayback(true); renderAll(); return; }
+    const sp = getSituation(), m = mvData(sp);
+    if (m.order === 'aleatoire' || m.all) m.seed = Date.now() % 100000;              // un nouveau tirage à chaque lancement
+    buildMultiShots(sp); saveState();
+    if (sp.shots.length) startShotsPlayback();
+  };
 
   document.getElementById('playShotsBtn').onclick = () => {
     if (playback.active) { stopPlayback(true); return; }
