@@ -1490,13 +1490,14 @@
 
   /* ══ PERSONNAGE 3D façon illustration : squelette complet, gestes par étapes, pas chassés ══
      Repère du joueur (mètres) : x vers l'avant (vers le filet), y vers le haut, pieds en (0,0). */
-  const BODY = { thigh:0.45, shin:0.45, hipH:0.92, torso:0.50, upper:0.31, fore:0.29, racketC:0.52, headR:0.135 };
+  const BODY = { thigh:0.45, shin:0.45, hipH:0.92, torso:0.50, upper:0.31, fore:0.29, racketC:0.52, headR:0.15 };
   const deg = Math.PI/180;
   // Angles absolus (degrés, 0 = vers l'avant, 90 = vers le haut) : ra = [bras, avant-bras, raquette], fa = bras libre
-  const READY_KF = { ra:[-60, 25, 65], fa:[-70, 5], lean:0.05, drop:0.10, rise:0, feet:[0.20, -0.20] };
+  // position d'attente : appuis larges, genoux bien fléchis, buste légèrement penché, raquette devant à hauteur de poitrine
+  const READY_KF = { ra:[-35, 20, 58], fa:[-40, 5], lean:0.12, drop:0.18, rise:0, feet:[0.33, -0.30] };
   const KEYS = {
     over: {   // smash, dégagé, amorti, kill : coude armé à hauteur d'épaule, raquette dans le dos
-      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.10, rise:0, feet:[-0.28, 0.20] },
+      armed:  { ra:[165, 85, 245], fa:[80, 88], lean:-0.06, drop:0.14, rise:0, feet:[-0.34, 0.26] },
       follow: { ra:[-65, -80, -105], fa:[-115, -70], lean:0.20, drop:0.12, rise:0, feet:[0.28, -0.12] }
     },
     drive: {
@@ -1525,7 +1526,7 @@
     const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, famName === 'over' ? 1 : -1);
     const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
     const fa = famName === 'over' ? [-45, 150] : famName === 'low' ? [-160, -175] : [-60, -20];
-    const feet = famName === 'low' ? [0.70, -0.35] : famName === 'over' ? [-0.10, 0.22] : base.feet;
+    const feet = famName === 'low' ? [0.70, -0.35] : famName === 'over' ? [-0.28, 0.30] : base.feet;
     return { ra:[a1, a2, a2], fa, lean, drop, rise, feet };
   }
   Object.keys(KEYS).forEach(f => { KEYS[f].hit = hitKeyframe(f); });
@@ -1579,7 +1580,10 @@
     const bob = pose.gaitW > 0 ? Math.abs(Math.sin(pose.gaitDist/0.70*Math.PI*2)) * 0.03 * pose.gaitW : 0;
     const hip = { x: 0, y: BODY.hipH - K.drop + K.rise - bob };
     const sh  = { x: K.lean, y: hip.y + BODY.torso };
-    const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.19 };
+    const head = { x: K.lean*1.25 + 0.02, y: sh.y + 0.21 };
+    // équilibre : le centre de gravité (bassin, épaules, tête) reste au-dessus du milieu des appuis
+    { const com = 0.45*hip.x + 0.35*sh.x + 0.2*head.x, mid = (rF.x + lF.x)/2, d = com - mid;
+      rF = { ...rF, x: rF.x + d }; lF = { ...lF, x: lF.x + d }; }
     const fk = (o, angs, lens) => { const pts = [o]; let p = o; angs.forEach((a, i) => { p = { x: p.x + Math.cos(a*deg)*lens[i], y: p.y + Math.sin(a*deg)*lens[i] }; pts.push(p); }); return pts; };
     const [, rEl, rHand] = fk(sh, K.ra.slice(0, 2), [BODY.upper, BODY.fore]);
     const rcAng = K.ra[2];
@@ -1611,23 +1615,23 @@
       };
       const leg = (knee, f, dark) => {
         const ankle = { x: f.x + 0.0, y: f.y + 0.08 };
-        limb([hip, knee, ankle], dark ? look.skinDark : look.skin, 0.10);
+        limb([hip, knee, ankle], dark ? look.skinDark : look.skin, 0.12);
         limb([{ x: ankle.x, y: ankle.y + 0.07 }, ankle], '#ffffff', 0.085);       // chaussette
         // short noir sur le haut de la cuisse
-        limb([hip, { x: lerp(hip.x, knee.x, 0.55), y: lerp(hip.y, knee.y, 0.55) }], dark ? '#111827' : '#1f2937', 0.15);
+        limb([hip, { x: lerp(hip.x, knee.x, 0.6), y: lerp(hip.y, knee.y, 0.6) }], dark ? '#111827' : '#1f2937', 0.17);
         shoe(f, dark);
       };
       // jambe gauche (plan arrière), bras libre, jambe droite, buste, tête, bras raquette (plan avant)
       leg(kneeL, lF, true);
-      limb([{ x: sh.x - 0.03, y: sh.y }, fEl, fHand], look.skinDark, 0.07);
+      limb([{ x: sh.x - 0.03, y: sh.y }, fEl, fHand], look.skinDark, 0.085);
       dot(fHand, 0.04, look.skinDark);
       leg(kneeR, rF, false);
+      limb([{ x: hip.x - 0.02, y: hip.y - 0.02 }, { x: hip.x + 0.03, y: hip.y + 0.04 }], '#1f2937', 0.2);   // short (bassin), sous le maillot
       // buste : maillot avec bande blanche en diagonale
-      limb([{ x: hip.x, y: hip.y + 0.06 }, { x: sh.x, y: sh.y - 0.04 }], look.jersey, 0.27);
+      limb([{ x: hip.x, y: hip.y + 0.06 }, { x: sh.x, y: sh.y - 0.04 }], look.jersey, 0.31);
       const tm = (k, off) => ({ x: lerp(hip.x, sh.x, k) + off, y: lerp(hip.y + 0.06, sh.y - 0.04, k) });
       g.appendChild(createSvgEl('polyline', { points:[tm(0.25, -0.12), tm(0.75, 0.12)].map(P).join(' '), stroke:'#ffffff', 'stroke-width':0.05, 'stroke-linecap':'round', opacity:0.95 }));
       g.appendChild(createSvgEl('polyline', { points:[tm(0.42, -0.125), tm(0.9, 0.1)].map(P).join(' '), stroke:look.jerseyDark, 'stroke-width':0.02, 'stroke-linecap':'round', opacity:0.55 }));
-      limb([{ x: hip.x - 0.01, y: hip.y + 0.02 }, { x: hip.x + 0.01, y: hip.y + 0.05 }], '#1f2937', 0.2);   // ceinture du short
       // cou + tête
       limb([{ x: sh.x + 0.01, y: sh.y - 0.02 }, { x: head.x - 0.01, y: head.y - 0.08 }], look.skin, 0.07);
       dot(head, BODY.headR, look.skin);
@@ -1643,8 +1647,8 @@
       g.appendChild(createSvgEl('path', { d:`M ${hx+R-0.005} ${hy+0.005} l 0.025 0.025 l -0.025 0.008`, fill:look.skin, stroke:INK, 'stroke-width':0.009, 'stroke-linejoin':'round' }));
       // bras raquette (coude articulé), manche courte, poignet bleu, raquette
       const rSh = sh;
-      limb([rSh, rEl, rHand], look.skin, 0.075);
-      limb([rSh, { x: lerp(rSh.x, rEl.x, 0.45), y: lerp(rSh.y, rEl.y, 0.45) }], look.jersey, 0.11);   // manche
+      limb([rSh, rEl, rHand], look.skin, 0.09);
+      limb([rSh, { x: lerp(rSh.x, rEl.x, 0.45), y: lerp(rSh.y, rEl.y, 0.45) }], look.jersey, 0.13);   // manche
       const wb = { x: lerp(rEl.x, rHand.x, 0.78), y: lerp(rEl.y, rHand.y, 0.78) };
       limb([wb, { x: lerp(rEl.x, rHand.x, 0.9), y: lerp(rEl.y, rHand.y, 0.9) }], '#2563eb', 0.085);  // poignet éponge
       const rr = createSvgEl('g', { transform:`translate(${rHand.x} ${-rHand.y}) rotate(${-rcAng})` });
