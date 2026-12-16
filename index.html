@@ -140,7 +140,7 @@
     .main-area {
       flex:1; min-height:0;
       display:grid;
-      grid-template-columns: 214px 1fr;
+      grid-template-columns: 278px 1fr;
       gap:5px;
       align-items:start;
     }
@@ -176,6 +176,7 @@
     .pf-step3 { cursor:default; }
     .pf-count { display:flex; align-items:center; gap:6px; }
     .pf-count button { width:24px; height:24px; border-radius:50%; border:1px solid rgba(18,84,204,.3); background:#fff; color:#1254cc; font-weight:800; cursor:pointer; }
+    .pf-order { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
     .pf-count output { min-width:18px; text-align:center; font-weight:800; color:#0f2a5c; }
     .pf-play { background:#ff6a13; color:#fff; border:none; border-radius:999px; padding:7px 10px; font-weight:800; font-size:.76rem; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.15); }
     .pf-play:disabled { opacity:.45; cursor:not-allowed; }
@@ -274,7 +275,9 @@
       display:flex; align-items:center; gap:6px; border-bottom:none; padding-bottom:0;
       font-size:0.62rem; color:var(--navy);
     }
-    .tool-label::after, .dev-label::after { content:''; flex:1; height:1px; background:rgba(18,84,204,.14); }
+    .tool-label::after, .dev-label::after { content:''; flex:1 1 12px; min-width:12px; height:1px; background:rgba(18,84,204,.14); }
+    .tool-label, .dev-label { white-space:nowrap; overflow:visible; }
+    .pf-wizard .tool-label { white-space:normal; }
     .btn-row { gap:5px; }
     .divider { display:none; }
     .player-chip, .shot-btn, .zone-btn, .work-btn {
@@ -364,10 +367,11 @@
 
     <div class="tool-section pf-wizard" id="pfWizard" hidden>
       <div class="tool-label">Poste fixe · écrire la situation</div>
-      <button class="pf-step" id="pfStep1"><b>1</b><span>Placer le poste fixe<small id="pfStep1Info">touche sa zone sur le terrain</small></span></button>
+      <button class="pf-step" id="pfStep1"><b>1</b><span>Zone du poste fixe<small id="pfStep1Info">touche une ou plusieurs cases voisines</small></span></button>
       <button class="pf-step" id="pfStep2"><b>2</b><span>Zones visées chez l'élève<small id="pfStep2Info">touche les cases visées</small></span></button>
       <div class="pf-step pf-step3"><b>3</b><span>Animation automatique
-        <small class="pf-count">Frappes : <button id="pfMinus" aria-label="Moins de frappes">−</button><output id="pfCount">10</output><button id="pfPlus" aria-label="Plus de frappes">+</button></small></span></div>
+        <small class="pf-count">Frappes : <button id="pfMinus" aria-label="Moins de frappes">−</button><output id="pfCount">10</output><button id="pfPlus" aria-label="Plus de frappes">+</button></small>
+        <small class="pf-order">Difficulté : <button id="pfRoutine" class="form-btn">Routinier</button><button id="pfRandom" class="form-btn">Aléatoire</button></small></span></div>
       <button class="pf-play" id="pfPlay">▶ Lancer l'animation</button>
       <div class="pf-note">L'élève travaille, le poste fixe le fait travailler. Les coups sont choisis selon les zones.</div>
     </div>
@@ -568,21 +572,63 @@
   }
   function returnShot(T, F) {             // renvoi de l'élève vers le poste fixe
     const f = depthOf(F), t = depthOf(T);
-    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'lob';
-    if (t === 'fond')  return f === 'avant' ? 'amorti' : 'degage';
+    if (f === 'fond') return t === 'avant' ? 'lob' : 'degage';          // vers l'arrière : toujours vers le haut
+    if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'lob';   // collé au filet et court : volant tendu
+    if (t === 'fond')  return 'amorti';
     return f === 'avant' ? 'amorti' : 'drive';
+  }
+  const zonesTouch = (a, b) => {          // deux cases voisines (un côté en commun)
+    const e = 1.5;
+    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return (ox > e && Math.abs(oy) <= e) || (oy > e && Math.abs(ox) <= e);
+  };
+  const connected = ids => {              // les cases forment un seul bloc
+    if (ids.length <= 1) return true;
+    const seen = new Set([ids[0]]), stack = [ids[0]];
+    while (stack.length) { const a = zoneById[stack.pop()]; ids.forEach(id => { if (!seen.has(id) && zonesTouch(a, zoneById[id])) { seen.add(id); stack.push(id); } }); }
+    return seen.size === ids.length;
+  };
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  function pfData(s) {
+    const pf = s.posteFixe || (s.posteFixe = {});
+    if (!Array.isArray(pf.targets)) pf.targets = [];
+    if (!Array.isArray(pf.posts)) pf.posts = s.players[1]?.zoneId ? [s.players[1].zoneId] : [];
+    if (!pf.count) pf.count = 10;
+    if (!pf.order) pf.order = 'routine';
+    return pf;
+  }
+  // le poste fixe se place sur la case du bloc la plus proche de son centre
+  function placeFeeder(s) {
+    const pf = pfData(s), P = pf.posts.map(id => zoneById[id]).filter(Boolean);
+    if (!P.length) { s.players[1].zoneId = null; return; }
+    const cx = P.reduce((a, z) => a + z.cx, 0) / P.length, cy = P.reduce((a, z) => a + z.cy, 0) / P.length;
+    s.players[1].zoneId = P.reduce((b, z) => Math.hypot(z.cx-cx, z.cy-cy) < Math.hypot(b.cx-cx, b.cy-cy) ? z : b).id;
   }
   function zoneAtPoint(p) { const z = getZoneFromPoint(p.x, p.y); return z && z.id; }
   function buildPosteFixeShots(s) {
-    const pf = s.posteFixe || (s.posteFixe = { targets: [], count: 10 });
-    const F = s.players[1]?.zoneId && zoneById[s.players[1].zoneId];
-    const targets = (pf.targets || []).map(id => zoneById[id]).filter(z => z && F && z.side !== F.side);
-    if (!F || !targets.length) { s.shots = []; return; }
+    const pf = pfData(s);
+    const posts = pf.posts.map(id => zoneById[id]).filter(Boolean);
+    const targets = pf.targets.map(id => zoneById[id]).filter(z => z && posts.length && z.side !== posts[0].side);
+    if (!posts.length || !targets.length) { s.shots = []; return; }
+    const rand = rng(pf.seed || 1);
+    // routine : toujours l'ordre des zones ; aléatoire : zone tirée au hasard (jamais deux fois de suite si possible)
+    let last = -1;
+    const nextTarget = i => {
+      if (pf.order !== 'aleatoire') return targets[i % targets.length];
+      let k = Math.floor(rand() * targets.length);
+      if (targets.length > 1 && k === last) k = (k + 1 + Math.floor(rand() * (targets.length - 1))) % targets.length;
+      last = k; return targets[k];
+    };
+    const nextPost = i => pf.order === 'aleatoire' ? posts[Math.floor(rand() * posts.length)] : posts[i % posts.length];
     const out = [];
+    let F = zoneById[s.players[1]?.zoneId] || posts[0];
     for (let i = 0; out.length < pf.count; i++) {
-      const T = targets[i % targets.length];
+      const T = nextTarget(i);
       out.push({ type: feedShot(F, T), startZoneId: F.id, endZoneId: T.id });
-      if (out.length < pf.count) out.push({ type: returnShot(T, F), startZoneId: T.id, endZoneId: F.id });
+      if (out.length >= pf.count) break;
+      const F2 = nextPost(i);
+      out.push({ type: returnShot(T, F2), startZoneId: T.id, endZoneId: F2.id });
+      F = F2;
     }
     s.shots = out;
   }
@@ -752,7 +798,7 @@
       b.onpointerdown = (e) => {
         e.preventDefault();
         getSituation().workKey = key;
-        if (key === 'posteFixe') { const sp = getSituation(); sp.posteFixe = sp.posteFixe || { targets: [], count: 10 }; state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
+        if (key === 'posteFixe') { const sp = getSituation(); pfData(sp); state.ui.activeMode = sp.players[1]?.zoneId ? 'pfCible' : 'pfPoste'; }
         else if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') state.ui.activeMode = 'placement';
         workAdvice.value = val.help;
         if (workAdviceDisplay) workAdviceDisplay.textContent = val.help;
@@ -776,13 +822,15 @@
     { const sp = getSituation(), on = sp.workKey === 'posteFixe';
       pfWizard.hidden = !on;
       if (on) {
-        const pf = sp.posteFixe || (sp.posteFixe = { targets: [], count: 10 });
-        const placed = !!sp.players[1]?.zoneId, nT = pf.targets.length;
+        const pf = pfData(sp);
+        const placed = !!sp.players[1]?.zoneId, nT = pf.targets.length, nP = pf.posts.length;
         pfStep1.className = 'pf-step' + (state.ui.activeMode === 'pfPoste' ? ' active' : placed ? ' done' : '');
         pfStep2.className = 'pf-step' + (state.ui.activeMode === 'pfCible' ? ' active' : nT ? ' done' : '');
-        pfStep1Info.textContent = placed ? 'placé ✓ (touche ici pour le déplacer)' : 'touche sa zone sur le terrain';
+        pfStep1Info.textContent = nP ? `${nP} case${nP > 1 ? 's' : ''} ✓ (cases voisines ; re-touche pour enlever)` : 'touche une ou plusieurs cases voisines';
         pfStep2Info.textContent = nT ? `${nT} zone${nT > 1 ? 's' : ''} ✓ (re-touche pour enlever)` : 'touche les cases visées';
         pfCount.textContent = pf.count;
+        document.getElementById('pfRoutine').classList.toggle('active', pf.order !== 'aleatoire');
+        document.getElementById('pfRandom').classList.toggle('active', pf.order === 'aleatoire');
         pfPlay.disabled = !(placed && nT);
         pfPlay.textContent = playback.active ? '■ Arrêter' : '▶ Lancer l\'animation';
       }
@@ -924,14 +972,17 @@
   function pfTargetShapes(toPts) {
     const s = getSituation(), g = createSvgEl('g', { 'pointer-events':'none' });
     if (s.workKey !== 'posteFixe') return g;
-    (s.posteFixe?.targets || []).forEach((id, n) => {
+    const pf = pfData(s), m = 2;
+    const quad = z => toPts([[z.x+m, z.y+m], [z.x+z.w-m, z.y+m], [z.x+z.w-m, z.y+z.h-m], [z.x+m, z.y+z.h-m]]);
+    // zone(s) du poste fixe : marquées au sol
+    pf.posts.forEach(id => { const z = zoneById[id]; if (z) g.appendChild(createSvgEl('polygon', { points: quad(z), fill:'#ffb3a8', 'fill-opacity':0.62, stroke:'#e2463c', 'stroke-width':2.6, 'stroke-linejoin':'round' })); });
+    // zones visées : pas de numéro, juste la zone et une cible
+    pf.targets.forEach(id => {
       const z = zoneById[id]; if (!z) return;
-      const m = 3, col = '#ff6a13';
-      g.appendChild(createSvgEl('polygon', { points: toPts([[z.x+m, z.y+m], [z.x+z.w-m, z.y+m], [z.x+z.w-m, z.y+z.h-m], [z.x+m, z.y+z.h-m]]), fill: col, 'fill-opacity':0.22, stroke: col, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' }));
+      const col = '#ff6a13';
+      g.appendChild(createSvgEl('polygon', { points: quad(z), fill: col, 'fill-opacity':0.25, stroke: col, 'stroke-width':2.4, 'stroke-dasharray':'6 4', 'stroke-linejoin':'round' }));
       const c = toPts([[z.cx, z.cy]]).split(',').map(Number);
-      g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r:10, fill:'#fff', stroke: col, 'stroke-width':2 }));
-      const t = createSvgEl('text', { x:c[0], y:c[1]+4, 'text-anchor':'middle', 'font-size':12, 'font-weight':900, fill: col });
-      t.textContent = String(n + 1); g.appendChild(t);
+      [7, 3].forEach((r, k) => g.appendChild(createSvgEl('circle', { cx:c[0], cy:c[1], r, fill: k ? col : '#fff', stroke: col, 'stroke-width':2 })));
     });
     return g;
   }
@@ -1102,7 +1153,8 @@
     jump:    { fwd:0.60, h:2.50, lean:0.20, drop:0.00, lunge:0.00, jump:0.22 },  // smash sauté en ciseau : contact toujours à 2,50 m
     drive:   { fwd:1.00, h:1.35, lean:0.04, drop:0.04, lunge:0.20 },
     service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
-    low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.26, lunge:0.50 }   // contre-amorti, lob : bras tendu vers l'avant, en fente
+    low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.26, lunge:0.50 },  // contre-amorti, lob : bras tendu vers l'avant, en fente
+    net:     { fwd:0.75, h:1.25, lean:0.10, drop:0.12, lunge:0.40 }   // collé au filet : volant pris haut, près de la bande
   };
   const SHOULDER_H = 1.40, ARM_L = 0.60, RACKET_C = 0.58;           // épaule 1,40 m, bras 0,60 m, centre du tamis à 0,58 m de la main
   Object.values(CONTACT).forEach(c => {
@@ -1115,14 +1167,21 @@
     jump:    { back:-160, hit:CONTACT.jump.phi,    follow:45 },
     drive:   { back:180,  hit:CONTACT.drive.phi,   follow:-35 },
     service: { back:130,  hit:CONTACT.service.phi, follow:-40 },
-    low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 }
+    low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 },
+    net:     { back:120,  hit:CONTACT.net.phi,     follow:-30 }
   };
   const PHI_READY = -45;
+  // famille de geste d'une frappe : un contre-amorti joué collé au filet se prend haut, près de la bande
+  function familyOf(sh) {
+    if (!sh) return null;
+    if (sh.type === 'contreAmorti') { const z = zoneById[sh.startZoneId]; if (z && Math.abs(z.cx - geometry.x[3]) / PLAN_PER_M < 1.3) return 'net'; }
+    return strokeFamily[sh.type];
+  }
   const FAST_SHOTS = new Set(['smash', 'degage', 'kill']);
   const PLAN_PER_M = (geometry.x[6] - geometry.x[0]) / 13.4;
   // famille du geste qui reçoit une frappe : celui de la frappe suivante, sinon un geste type
   function receiveFamily(list, idx) {
-    if (list[idx+1]) return strokeFamily[list[idx+1].type];
+    if (list[idx+1]) return familyOf(list[idx+1]);
     const sh = list[idx], kind = shots[sh.type].kind;
     if (kind === 'clear' || kind === 'lob') return 'over';
     if (kind === 'drive') return 'drive';
@@ -1148,7 +1207,7 @@
     }
     const t = playback.progress;
     const list = s.shots, si = playback.shotIndex;
-    const fam = SWING[strokeFamily[list[si]?.type] || 'over'];
+    const fam = SWING[familyOf(list[si]) || 'over'];
     const recFam = SWING[receiveFamily(list, si)];
     const t0 = si === 0 ? 0.12 : 0;
     return s.players.map((player, idx) => {
@@ -1164,7 +1223,7 @@
         if (u > 0 && u < 1) hop = u < 0.55 ? 0.05*Math.sin(Math.PI*u/0.55) : -0.04*Math.sin(Math.PI*(u - 0.55)/0.45);
       }
       if (role === 'hitter') {
-        cfam = strokeFamily[list[si]?.type] || 'over'; kfam = cfam;
+        cfam = familyOf(list[si]) || 'over'; kfam = cfam;
         const fol = FAST_SHOTS.has(list[si]?.type) ? 0.16 : 0.24;   // accompagnement bref sur les frappes rapides
         if (t < t0)              { kfA = 'armed';  kfB = 'hit';    kfW = ease.inOut(t / t0); }
         else if (t < t0 + fol)   { kfA = 'hit';    kfB = 'follow'; kfW = ease.out((t - t0) / fol); }
@@ -1303,9 +1362,11 @@
     svg.appendChild(buildMarkers());
     const g = createSvgEl('g');
     let flight = null;
+    const pfMode = s.workKey === 'posteFixe';
     s.shots.forEach((shotObj, idx) => {
       const start = zoneById[shotObj.startZoneId], end = zoneById[shotObj.endZoneId];
       if (!start || !end) return;
+      if (pfMode && !playback.active) return;          // poste fixe : on ne montre que les zones, pas la liste des coups
       const shotDef = shots[shotObj.type];
       const pathD = pathForShot(shotObj.type, start, end);
       const isPast    = playback.active && idx < playback.shotIndex;
@@ -1315,7 +1376,7 @@
       if (!playback.active || isPast) {
         const split = createShotPathElements(pathD, shotObj, shotDef, String(idx+1), isPast && playback.active);
         g.appendChild(split.first); g.appendChild(split.second);
-        g.appendChild(split.labelBg); g.appendChild(split.label);
+        if (!pfMode) { g.appendChild(split.labelBg); g.appendChild(split.label); }
       } else if (isCurrent) {
         const fp = flightProgress(playback.progress);
         const metrics = getPathMetrics(pathD, fp);
@@ -1452,22 +1513,32 @@
     const s = getSituation();
     if (state.ui.activeMode === 'pfPoste' || state.ui.activeMode === 'pfCible') {
       stopPlayback(false);
-      const pf = s.posteFixe || (s.posteFixe = { targets: [], count: 10 });
+      const pf = pfData(s);
       const z = zoneById[zoneId];
+      const flash = text => state.ui.flashLabels.push({ text, x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
       if (state.ui.activeMode === 'pfPoste') {
-        s.players[1].zoneId = zoneId;
+        const k = pf.posts.indexOf(zoneId);
+        if (k >= 0) {                                   // retirer une case (le bloc doit rester d'un seul tenant)
+          const rest = pf.posts.filter(id => id !== zoneId);
+          if (!connected(rest)) { flash('Le bloc doit rester d\'un seul tenant'); renderAll(); return; }
+          pf.posts = rest;
+        } else {
+          const first = pf.posts.length && zoneById[pf.posts[0]];
+          if (first && first.side !== z.side) pf.posts = [];             // autre camp : on recommence le bloc
+          if (pf.posts.length && !pf.posts.some(id => zonesTouch(zoneById[id], z))) { flash('Choisis une case voisine'); renderAll(); return; }
+          pf.posts.push(zoneId);
+        }
         if (s.players[2]) s.players[2].zoneId = null;
-        placeStudentOpposite(s);
-        pf.targets = (pf.targets || []).filter(id => zoneById[id] && zoneById[id].side !== z.side);
-        state.ui.flashLabels.push({ text:'Poste fixe', x:z.cx, y:z.cy-14, color:'#c2524c', ts:Date.now() });
-        state.ui.activeMode = 'pfCible';
+        placeFeeder(s);
+        if (s.players[1].zoneId) {
+          placeStudentOpposite(s);
+          const side = zoneById[s.players[1].zoneId].side;
+          pf.targets = pf.targets.filter(id => zoneById[id] && zoneById[id].side !== side);
+        }
       } else {
         const F = s.players[1].zoneId && zoneById[s.players[1].zoneId];
         if (!F) { state.ui.activeMode = 'pfPoste'; renderAll(); return; }
-        if (z.side === F.side) {
-          state.ui.flashLabels.push({ text:'Vise le camp de l\'élève', x:z.cx, y:z.cy-12, color:'#c62828', ts:Date.now() });
-          renderAll(); return;
-        }
+        if (z.side === F.side) { flash('Vise le camp de l\'élève'); renderAll(); return; }
         const k = pf.targets.indexOf(zoneId);
         if (k >= 0) pf.targets.splice(k, 1); else pf.targets.push(zoneId);
       }
@@ -1542,7 +1613,7 @@
     else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
       ? `🏸 ${shots[state.ui.activeShot].label} : touche la zone d'arrivée (camp adverse)`
       : `🏸 ${shots[state.ui.activeShot].label} : touche la zone de départ`;
-    else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la zone du poste fixe (celui qui fait travailler)';
+    else if (state.ui.activeMode === 'pfPoste') txt = '📍 Étape 1 : touche la ou les cases du poste fixe (cases voisines, re-touche pour enlever)';
     else if (state.ui.activeMode === 'pfCible') txt = `🎯 Étape 2 : touche les zones visées dans le camp de l'élève (${(s.posteFixe?.targets || []).length} choisie·s, re-touche pour enlever)`;
     else if (state.ui.activeMode === 'zone') txt = `🎯 Touche une case pour poser « ${zoneTypes[state.ui.activeZoneType].label} » (re-touche pour l'enlever)`;
     hint.textContent = txt;
@@ -1628,7 +1699,7 @@
     const list = getSituation().shots, sh = list[idx];
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
-    const ca = CONTACT[strokeFamily[sh.type]], cb = CONTACT[receiveFamily(list, idx)];
+    const ca = CONTACT[familyOf(sh)], cb = CONTACT[receiveFamily(list, idx)];
     const keepSide = X => {                               // la case = point de contact, à 35 cm minimum du filet
       const sd = sideDir(X), lim = COURT_L/2 - sd*0.35;
       return sd > 0 ? Math.min(X, lim) : Math.max(X, lim);
@@ -1655,6 +1726,9 @@
   function shotHeight(kind, u, A, B) {
     let pr = arcs[kind] || arcs.drive;
     if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) pr = { H:4.6, p:0.6 };   // service long
+    // jeu au filet des deux côtés : le volant reste tendu, juste au-dessus de la bande
+    const flatNet = kind === 'counterdrop' && Math.abs(A.X - COURT_L/2) < 2.2 && Math.abs(B.X - COURT_L/2) < 2.2;
+    if (flatNet) pr = { H: Math.max(1.62, A.Z + 0.12), p:'net' };
     const crosses = (A.X - COURT_L/2) * (B.X - COURT_L/2) < 0;
     const un = crosses ? Math.min(0.95, Math.max(0.05, (COURT_L/2 - A.X) / (B.X - A.X))) : 0.5;
     const p = pr.p === 'net' ? un : pr.p;
@@ -1671,7 +1745,7 @@
     let h = curve(u);
     // toujours au-dessus de la bande (1,55 m + marge)
     if (crosses) {
-      const need = 1.72 - curve(un);
+      const need = (flatNet ? 1.62 : 1.72) - curve(un);
       // on rehausse toute la courbe (même forme) plutôt qu'une bosse locale : pas de cassure près du filet
       const bn = bumpShape(un, p, pr.a);
       if (need > 0) h += bn > 0.25 ? need * bumpShape(u, p, pr.a) / bn : need * bumpShape(u, un);
@@ -1781,6 +1855,10 @@
       armed:  { twist:15, ra:[-110, -150, -170], fa:[-10, 25], lean:0.05, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.16, 0.22], fout:-0.05, toes:0.2 },
       follow: { twist:-12, ra:[10, 60, 95], fa:[-70, -20], lean:0.08, drop:0.03, rise:0, feet:[-0.12, 0.25], out:[0.06, -0.06], fout:-0.12, toes:0.2 }
     },
+    net: {    // collé au filet : petite fente, raquette haute devant, geste court
+      armed:  { twist:8, ra:[-5, 30, 60], fa:[-150, -160], lean:0.10, drop:0.10, rise:0, feet:[0.55, -0.35], out:[0.12, 0.08], fout:-0.18, toes:0.4, wide:0.18 },
+      follow: { twist:-4, ra:[5, 25, 40], fa:[-140, -150], lean:0.10, drop:0.12, rise:0, feet:[0.62, -0.38], out:[0.06, 0.02], fout:-0.18, toes:0.4, wide:0.18 }
+    },
     low: {    // contre-amorti, lob : fente avant jambe droite, bras tendu vers l'avant
       armed:  { twist:18, ra:[-25, -5, 20], fa:[-150, -165], lean:0.12, drop:0.20, rise:0, feet:[0.65, -0.40], out:[0.10, 0.06], fout:-0.18, toes:0.3, wide:0.17 },
       follow: { twist:-8, ra:[15, 50, 85], fa:[-130, -130], lean:0.12, drop:0.24, rise:0, feet:[0.80, -0.48], out:[0.04, 0.0], fout:-0.20, toes:0.3, wide:0.16 }
@@ -1799,10 +1877,10 @@
     if (Math.hypot(dx, dy) > maxR && dy > 0) { rise += Math.min(0.2, dy - Math.sqrt(Math.max(0, maxR*maxR - dx*dx))); S.y += rise; dy -= rise; }
     const el = joint2(S.x, S.y, C.fwd, C.h, L1, L2, isOver ? 1 : -1);
     const a1 = Math.atan2(el.y - S.y, el.x - S.x) / deg, a2 = Math.atan2(C.h - el.y, C.fwd - el.x) / deg;
-    const fa = isOver ? [-45, 150] : famName === 'low' ? [-165, -175] : [-60, -20];
+    const fa = isOver ? [-45, 150] : (famName === 'low' || famName === 'net') ? [-165, -175] : [-60, -20];
     // fente : grand pas de la jambe droite, jambe arrière tendue, bras libre en arrière pour l'équilibre
     // smash sauté : en l'air les jambes se croisent (ciseau), la droite passe devant
-    const feet = famName === 'low' ? [0.85, -0.50] : famName === 'jump' ? [0.10, -0.22] : famName === 'over' ? [-0.28, 0.30] : base.feet;
+    const feet = famName === 'low' ? [0.85, -0.50] : famName === 'net' ? [0.62, -0.38] : famName === 'jump' ? [0.10, -0.22] : famName === 'over' ? [-0.28, 0.30] : base.feet;
     return { twist:0, ra:[a1, a2, a2], fa, lean, drop, rise, feet, out:[0, 0], fout: isOver ? -0.05 : -0.15, toes: isOver ? 1 : 0.3,
              air: famName === 'jump' ? 0.20 : 0, wide: famName === 'low' ? 0.16 : 0.20 };
   }
@@ -2001,8 +2079,10 @@
     svg.appendChild(buildMarkers());
     const floor = createSvgEl('g'), air = createSvgEl('g');
     let flight = null;
+    const pfMode = s.workKey === 'posteFixe';
     s.shots.forEach((shotObj, idx) => {
       if (!zoneById[shotObj.startZoneId] || !zoneById[shotObj.endZoneId]) return;
+      if (pfMode && !playback.active) return;
       const def = shots[shotObj.type];
       const isPast = playback.active && idx < playback.shotIndex;
       const isCurrent = playback.active && idx === playback.shotIndex;
@@ -2030,7 +2110,7 @@
       if (!isCurrent) path.setAttribute('marker-end', 'url(#arrow-'+shotObj.type+')');
       path.style.filter = 'drop-shadow(0 1px 0 rgba(255,255,255,0.4))';
       air.appendChild(path);
-      if (!isCurrent && apex) {
+      if (!isCurrent && apex && !pfMode) {
         // repère de hauteur au sommet
         const ga = cam.P(apex.X, apex.Y, 0);
         floor.appendChild(createSvgEl('line', { x1:ga.x, y1:ga.y, x2:apex.p.x, y2:apex.p.y, stroke:def.color, 'stroke-width':1, 'stroke-dasharray':'2 3', opacity: faded ? 0.15 : 0.45 }));
@@ -2242,7 +2322,7 @@
       };
       const hitter   = pick(playback.fromPositions, startZone.side, startZone);
       if (idx === 0 && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
-        const c = CONTACT[strokeFamily[shot.type]], sd = startZone.side === 'left' ? 1 : -1;
+        const c = CONTACT[familyOf(shot)], sd = startZone.side === 'left' ? 1 : -1;
         const cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - 0.35*PLAN_PER_M) : Math.max(startZone.cx, geometry.x[3] + 0.35*PLAN_PER_M);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
@@ -2283,12 +2363,17 @@
   /* Assistant poste fixe */
   pfStep1.onclick = () => { stopPlayback(false); state.ui.activeMode = 'pfPoste'; renderAll(); };
   pfStep2.onclick = () => { stopPlayback(false); state.ui.activeMode = getSituation().players[1]?.zoneId ? 'pfCible' : 'pfPoste'; renderAll(); };
-  const pfSetCount = d => { const sp = getSituation(), pf = sp.posteFixe; pf.count = Math.max(2, Math.min(30, pf.count + d)); buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  const pfSetCount = d => { const sp = getSituation(), pf = pfData(sp); pf.count = Math.max(2, Math.min(30, pf.count + d)); buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
   document.getElementById('pfMinus').onclick = () => pfSetCount(-1);
   document.getElementById('pfPlus').onclick = () => pfSetCount(+1);
+  const pfSetOrder = o => { const sp = getSituation(), pf = pfData(sp); pf.order = o; pf.seed = Date.now() % 100000; buildPosteFixeShots(sp); stopPlayback(false); saveState(); renderAll(); };
+  document.getElementById('pfRoutine').onclick = () => pfSetOrder('routine');
+  document.getElementById('pfRandom').onclick = () => pfSetOrder('aleatoire');
   pfPlay.onclick = () => {
     if (playback.active) { stopPlayback(true); renderAll(); return; }
-    const sp = getSituation(); buildPosteFixeShots(sp); saveState();
+    const sp = getSituation(), pf = pfData(sp);
+    if (pf.order === 'aleatoire') pf.seed = Date.now() % 100000;      // un nouveau tirage à chaque lancement
+    buildPosteFixeShots(sp); saveState();
     if (sp.shots.length) startShotsPlayback();
   };
 
