@@ -950,6 +950,7 @@
     low:     { back:140,  hit:CONTACT.low.phi,     follow:-50 }
   };
   const PHI_READY = -45;
+  const FAST_SHOTS = new Set(['smash', 'degage', 'kill']);
   const PLAN_PER_M = (geometry.x[6] - geometry.x[0]) / 13.4;
   // famille du geste qui reçoit une frappe : celui de la frappe suivante, sinon un geste type
   function receiveFamily(list, idx) {
@@ -996,9 +997,10 @@
       }
       if (role === 'hitter') {
         cfam = strokeFamily[list[si]?.type] || 'over'; kfam = cfam;
+        const fol = FAST_SHOTS.has(list[si]?.type) ? 0.10 : 0.22;   // accompagnement bref sur les frappes rapides
         if (t < t0)              { kfA = 'armed';  kfB = 'hit';    kfW = ease.inOut(t / t0); }
-        else if (t < t0 + 0.22)  { kfA = 'hit';    kfB = 'follow'; kfW = ease.out((t - t0) / 0.22); }
-        else if (t < t0 + 0.50)  { kfA = 'follow'; kfB = 'ready';  kfW = ease.inOut((t - t0 - 0.22) / 0.28); }
+        else if (t < t0 + fol)   { kfA = 'hit';    kfB = 'follow'; kfW = ease.out((t - t0) / fol); }
+        else if (t < t0 + fol + 0.28) { kfA = 'follow'; kfB = 'ready';  kfW = ease.inOut((t - t0 - fol) / 0.28); }
         if (t < t0) phi = lerp(si === 0 ? fam.back : fam.hit, fam.hit, ease.inOut(t / t0));
         else if (t < t0 + 0.22) phi = lerp(fam.hit, fam.follow, ease.out((t - t0) / 0.22));
         else phi = lerp(fam.follow, PHI_READY, ease.inOut(seg(t, t0 + 0.22, t0 + 0.45)));
@@ -1017,13 +1019,23 @@
         bend = 1 - ease.inOut(seg(t, 0.84, 1));
         cfam = receiveFamily(list, si); kfam = cfam;
         const defend = list[si]?.type === 'smash' || list[si]?.type === 'kill';
+        // le bras part beaucoup plus vite sur une frappe rapide (smash, dégagé, kill)
+        const st = FAST_SHOTS.has(list[si+1]?.type) ? 0.945 : 0.86;
         if (defend && t < 0.45)     { kfA = 'ready'; kfB = 'def';  kfW = ease.inOut(seg(t, 0, 0.2)); }
-        else if (t >= 0.45 && t < 0.86) { kfA = defend ? 'def' : 'ready'; kfB = 'armed'; kfW = ease.inOut((t - 0.45) / 0.41); }
-        else if (t >= 0.86)        { kfA = 'armed'; kfB = 'hit';   kfW = ease.inOut((t - 0.86) / 0.14); }
+        else if (t >= 0.45 && t < st) { kfA = defend ? 'def' : 'ready'; kfB = 'armed'; kfW = ease.inOut(seg(t, 0.45, st - 0.04)); }
+        else if (t >= st)          { kfA = 'armed'; kfB = 'hit';   kfW = (t - st) / (1 - st); }
       }
-      const x = lerp(from.x, to.x, k), y = lerp(from.y, to.y, k);
-      const travelled = Math.hypot(x-from.x, y-from.y);
-      const moving = Math.hypot(to.x-from.x, to.y-from.y) > 1 && k > 0 && k < 1;
+      // élève qui enchaîne deux frappes : il repasse par le centre de son demi-terrain
+      const via = role === 'receiver' && playback.via && playback.via[idx];
+      let S = from, E = to, kk = k, done = 0;
+      if (via) {
+        if (t < 0.40) { E = via; kk = ease.inOut(seg(t, 0.02, 0.38)); }
+        else { S = via; kk = ease.inOut(seg(t, 0.42, 0.80)); done = Math.hypot(via.x-from.x, via.y-from.y); }
+      }
+      const x = lerp(S.x, E.x, kk), y = lerp(S.y, E.y, kk);
+      const travelled = done + Math.hypot(x-S.x, y-S.y);
+      const moving = Math.hypot(E.x-S.x, E.y-S.y) > 1 && kk > 0 && kk < 1;
+      k = kk;
       // Orientation : vers le volant (au sol), sinon vers le filet
       const homeAngle = from.x < geometry.x[3] ? 0 : 180;
       let angle = homeAngle;
@@ -1039,9 +1051,9 @@
         x, y, angle, racket, phi, bend, cfam, kfam, kfA, kfB, kfW, hop,
         gaitW: moving ? Math.min(1, 5*Math.min(k, 1-k)) : 0,
         gaitDist: travelled / PLAN_PER_M,
-        gaitSign: (to.x - from.x) * (from.x < geometry.x[3] ? 1 : -1) >= 0 ? 1 : -1,
+        gaitSign: (E.x - S.x) * (from.x < geometry.x[3] ? 1 : -1) >= 0 ? 1 : -1,
         stride: moving ? Math.sin(travelled/15*Math.PI) : 0,
-        moveAngle: Math.atan2(to.y-from.y, to.x-from.x) * 180/Math.PI
+        moveAngle: Math.atan2(E.y-S.y, E.x-S.x) * 180/Math.PI
       };
     });
   }
@@ -1823,8 +1835,6 @@
         air.appendChild(createSvgEl('circle', { cx:apex.p.x, cy:apex.p.y, r:12, fill:'#fff', opacity:0.96 }));
         const t = createSvgEl('text', { x:apex.p.x, y:apex.p.y+5, fill:def.color, 'font-size':16, 'font-weight':900, 'text-anchor':'middle', opacity: faded ? 0.6 : 1 });
         t.textContent = String(idx+1); air.appendChild(t);
-        const ht = createSvgEl('text', { x:apex.p.x + 16, y:apex.p.y - 8, fill:'#0f172a', 'font-size':11, 'font-weight':700, opacity: faded ? 0.4 : 0.85 });
-        ht.textContent = `${apex.Z.toFixed(1).replace('.', ',')} m`; air.appendChild(ht);
       }
       if (isCurrent) {
         const q = shot3DPoint(shotObj, fp, idx);
@@ -1862,8 +1872,6 @@
       g.appendChild(createSvgEl('line', { x1:flight.g.x, y1:flight.g.y, x2:flight.p.x, y2:flight.p.y, stroke:'rgba(15,23,42,0.35)', 'stroke-width':1, 'stroke-dasharray':'3 3' }));
       const ang = Math.atan2(flight.n.y - flight.p.y, flight.n.x - flight.p.x) * 180/Math.PI;
       drawShuttlecock(g, flight.p.x, flight.p.y, playback.progress >= LAND_AT ? -90 : ang + 180, 1.15);
-      const ht = createSvgEl('text', { x:flight.p.x + 14, y:flight.p.y - 12, fill:'#0f172a', 'font-size':12, 'font-weight':800 });
-      ht.textContent = `${flight.Z.toFixed(1).replace('.', ',')} m`; g.appendChild(ht);
       svg.appendChild(g);
     }
     // repères flash (Début / Fin) projetés
@@ -1986,6 +1994,7 @@
     if (!list.length) return;
     stopPlayback(false);
     playback.active = true;
+    playback.lastReceiver = -1;
     playback.playerPositions = getSituation().players.map(player => {
       const z = player.zoneId && zoneById[player.zoneId];
       return z ? { x:z.cx, y:z.cy } : null;
@@ -2023,6 +2032,9 @@
       }
       const receiver = nearest(playback.fromPositions, endZone.side, endZone);
       playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
+      // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
+      playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? { ...sideCenters[endZone.side] } : null);
+      playback.lastReceiver = receiver;
       playback.toPositions = playback.fromPositions.map((p, i) => {
         if (!p) return null;
         if (i === receiver) {
