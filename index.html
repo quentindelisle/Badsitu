@@ -745,6 +745,7 @@
   }
   const SHOT_DEPTH = { degage:['fond'], lob:['fond'], amorti:['avant'], contreAmorti:['avant'], smash:['milieu', 'fond'], drive:['milieu'], kill:['avant', 'milieu'] };
   const SHOT_ATTACK = { smash:1.2, kill:1.4, amorti:0.9, contreAmorti:0.8, drive:0.7, degage:0.6, lob:0.5 };
+  const ERR_P = { smash:0.09, kill:0.07, amorti:0.08, contreAmorti:0.10, drive:0.06, degage:0.05, lob:0.05 };   // fautes directes
   const WIN_P = { smash:0.30, kill:0.45, amorti:0.14, contreAmorti:0.16, drive:0.10, degage:0.05, lob:0.04 };
   function shotOptions(depth, incoming) {
     const low = ['smash', 'kill', 'drive'].includes(incoming), short = ['amorti', 'contreAmorti', 'service'].includes(incoming);
@@ -790,16 +791,32 @@
       if (!best) { const z = sideZones(r.opp).find(z => depthOf(z) === 'fond' && !(r.on && r.zones[z.id] === 'interdite')) || sideZones(r.opp)[0]; best = { k:'lob', z }; }
       const tags = tagOf(r, best.k, best.z);
       const p = n < 2 ? 0 : n >= maxN ? 1 : WIN_P[best.k] + (tags.includes('★ zone') && !['degage', 'lob'].includes(best.k) ? 0.12 : 0);
+      // faute directe : volant dans le filet (coups courts ou descendants) ou dehors (coups longs) ; on prend plus de risques pour un bonus
+      const pErr = n < 2 ? 0 : ERR_P[best.k] + (tags.some(x => x[0] === '★') ? 0.04 : 0);
+      if (rand() < pErr) {
+        const net = ['smash', 'kill', 'amorti', 'contreAmorti'].includes(best.k);
+        const own = sideZones(r.side), oppZ = sideZones(r.opp);
+        const z = net ? own.reduce((b, c) => Math.abs(c.cx - geometry.x[3]) + Math.abs(c.cy - at.cy)/4 < Math.abs(b.cx - geometry.x[3]) + Math.abs(b.cy - at.cy)/4 ? c : b)
+                      : oppZ.reduce((b, c) => Math.abs(c.cx - geometry.x[3]) - Math.abs(c.cy - best.z.cy)/4 > Math.abs(b.cx - geometry.x[3]) - Math.abs(b.cy - best.z.cy)/4 ? c : b);
+        out.push({ type:best.k, startZoneId:at.id, endZoneId:z.id, by:hitter, tags:[], fault: net ? 'net' : 'out', lost:true });
+        break;
+      }
       const win = rand() < p;
       out.push({ type:best.k, startZoneId:at.id, endZoneId:best.z.id, by:hitter, tags, win });
       if (win) break;
       at = best.z; incoming = best.k; hitter = other;
     }
-    // décompte : 1 point au gagnant (+1 par bonus de la frappe gagnante, −1 par malus) ; chaque malus joué en cours d'échange coûte 1 point
+    // décompte selon le barème choisi : valeur d'un bonus (+1, +2, point double) et d'un malus (−1, point annulé, point à l'adversaire)
     const last = out[out.length - 1], pts = [0, 0];
-    out.forEach(sh => { if (sh !== last) pts[sh.by] -= sh.tags.filter(x => x[0] === '−').length; });
-    pts[last.by] += 1 + last.tags.filter(x => x[0] === '★').length - last.tags.filter(x => x[0] === '−').length;
-    t.result = { winner:last.by, pts, detail:last.tags };
+    const winner = last.lost ? 1 - last.by : last.by;
+    const nb = last.lost ? 0 : last.tags.filter(x => x[0] === '★').length, nm = last.lost ? 0 : last.tags.filter(x => x[0] === '−').length;
+    let val = 1, to = winner;
+    if (nb) val = t.bonusVal === '+2' ? 1 + 2*nb : t.bonusVal === 'x2' ? 2 : 1 + nb;
+    if (nm) { if (t.malusVal === 'annule') val = 0; else if (t.malusVal === 'adverse') to = 1 - winner; else val -= nm; }
+    pts[to] += val;
+    if ((t.malusVal || '-1') === '-1') out.forEach(sh => { if (sh !== last) pts[sh.by] -= sh.tags.filter(x => x[0] === '−').length; });   // chaque malus joué coûte 1 point
+    const why = last.fault === 'net' ? 'faute : volant dans le filet' : last.fault === 'out' ? 'faute : volant dehors' : 'volant non rattrapé, il tombe au sol';
+    t.result = { winner: to, pts, detail: [why].concat(last.lost ? [] : last.tags) };
     s.players[0].zoneId = S.id;                         // le serveur se place dans sa zone de service
     s.shots = out;
   }
@@ -1053,6 +1070,13 @@
           else card.appendChild(el('div', 'pf-note', 'Pas de contrainte : il joue pour marquer.'));
           box.appendChild(card);
         });
+        // barème : comment valoriser un bonus, comment compter un malus
+        const sc = el('div', 'mt-card'); sc.appendChild(el('h4', '', 'Comment compter les points ?'));
+        const rb = el('div', 'mt-row'); rb.appendChild(el('span', '', 'Un bonus vaut :'));
+        [['+1', '+1 point'], ['+2', '+2 points'], ['x2', 'point double']].forEach(([k, lab]) => rb.appendChild(btn(lab, (t.bonusVal || '+1') === k ? 'active' : '', () => upd(() => { t.bonusVal = k; }))));
+        const rm = el('div', 'mt-row'); rm.appendChild(el('span', '', 'Un malus :'));
+        [['-1', '−1 point'], ['annule', 'point annulé'], ['adverse', 'point à l\'adversaire']].forEach(([k, lab]) => rm.appendChild(btn(lab, (t.malusVal || '-1') === k ? 'active' : '', () => upd(() => { t.malusVal = k; }))));
+        sc.append(rb, rm); box.appendChild(sc);
         const play = el('button', 'pf-play', playback.active ? '■ Arrêter' : '▶ Simuler un point');
         play.onclick = () => { if (playback.active) { stopPlayback(true); return; } t.seed = Date.now() % 100000; state.ui.activeMode = 'placement'; state.ui.mtFor = null; buildThemeRally(sp); saveState(); startShotsPlayback(); };
         box.appendChild(play);
@@ -1060,7 +1084,7 @@
           const w = getPlayerDisplayLabel(sp.players[t.result.winner], t.result.winner);
           box.appendChild(el('div', 'mt-score', `🏆 Point pour ${w} · ${getPlayerDisplayLabel(sp.players[0], 0)} ${t.result.pts[0] >= 0 ? '+' : ''}${t.result.pts[0]} · ${getPlayerDisplayLabel(sp.players[1], 1)} ${t.result.pts[1] >= 0 ? '+' : ''}${t.result.pts[1]}${t.result.detail.length ? ' (' + t.result.detail.join(', ') + ')' : ''}`));
         }
-        box.appendChild(el('div', 'pf-note', 'Chacun essaie de marquer : il évite les frappes et zones interdites, cherche les bonus, fuit les malus. Point gagnant : +1, +1 par bonus, −1 par malus.'));
+        box.appendChild(el('div', 'pf-note', 'Chacun essaie de marquer : il évite les frappes et zones interdites, cherche les bonus, fuit les malus. Un point se gagne aussi sur une faute adverse (filet, dehors).'));
       }
     }
 
@@ -1939,7 +1963,7 @@
     const s = getSituation();
     let txt = '';
     if (playback.active) { const L = shotList(), lab = shots[L[playback.shotIndex]?.type]?.label || '';
-      const cur = L[playback.shotIndex] || {}, extra = (cur.tags && cur.tags.length ? ' · ' + cur.tags.join(' ') : '') + (cur.win ? ' · point gagnant !' : '');
+      const cur = L[playback.shotIndex] || {}, extra = (cur.tags && cur.tags.length ? ' · ' + cur.tags.join(' ') : '') + (cur.win ? ' · volant non rattrapé : point !' : '') + (cur.fault === 'net' ? ' · faute : dans le filet' : cur.fault === 'out' ? ' · faute : dehors' : '');
       txt = playback.loopAt >= 0 ? `🔁 Routine en boucle · ${lab} (« Arrêter la visualisation » pour stopper)` : `🎥 Frappe ${playback.shotIndex + 1} / ${L.length} · ${lab}${extra}`; }
     else if (state.ui.activeMode === 'placement') txt = `👤 Touche le terrain pour placer ${getPlayerDisplayLabel(s.players[state.ui.activePlayer], state.ui.activePlayer)}`;
     else if (state.ui.activeMode === 'frappe') txt = state.ui.pendingShotStart
@@ -2104,7 +2128,7 @@
     return { x: path.X[lo] + (path.X[hi] - path.X[lo])*f, z: path.Z[lo] + (path.Z[hi] - path.Z[lo])*f };
   }
   function shotEnds(idx) {
-    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh) || !!sh.win;
+    const list = shotList(), sh = list[idx], mvRet = isMVReturn(getSituation(), sh) || !!sh.win || !!sh.fault;
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
     const ca = CONTACT[hitFamily(list, idx)], cb = CONTACT[receiveFamily(list, idx)];
@@ -2114,7 +2138,9 @@
     };
     return {
       A: { X: keepSide(A.X, hitFamily(list, idx)), Y: A.Y, Z: ca.h },
-      B: mvRet ? { X: B.X, Y: B.Y, Z: 0 }                // multivolant : personne ne reprend, le volant tombe au sol
+      B: sh.fault === 'net' ? { X: COURT_L/2 - sideDir(A.X)*0.15, Y: lerp(A.Y, B.Y, 0.5), Z: 0 }        // faute : dans le filet
+       : sh.fault === 'out' ? { X: sideDir(A.X) > 0 ? COURT_L + 0.6 : -0.6, Y: B.Y, Z: 0 }              // faute : dehors (trop long)
+       : mvRet ? { X: B.X, Y: B.Y, Z: 0 }                // multivolant : personne ne reprend, le volant tombe au sol
                : { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
     };
   }
@@ -2708,7 +2734,7 @@
         const g = netGap(hitFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
-      const receiver = (mvRet || shot.win) ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
+      const receiver = (mvRet || shot.win || shot.fault) ? -1 : pick(playback.fromPositions, endZone.side, endZone);   // renvoi en multivolant : personne ne le reprend
       playback.roles = playback.fromPositions.map((_, i) => i === hitter ? 'hitter' : i === receiver ? 'receiver' : null);
       // le receveur a frappé le volant précédent sans que sa frappe soit saisie (multi-volants) : retour au centre d'abord
       playback.via = playback.fromPositions.map((_, i) => i === receiver && idx > 0 && playback.lastReceiver === receiver ? homeOf(receiver, endZone.side) : null);
