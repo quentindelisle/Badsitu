@@ -1153,8 +1153,8 @@
     jump:    { fwd:0.60, h:2.50, lean:0.20, drop:0.00, lunge:0.00, jump:0.22 },  // smash sauté en ciseau : contact toujours à 2,50 m
     drive:   { fwd:1.00, h:1.35, lean:0.04, drop:0.04, lunge:0.20 },
     service: { fwd:0.80, h:0.95, lean:0.05, drop:0.00, lunge:0.10 },
-    low:     { fwd:1.00, h:0.55, lean:0.15, drop:0.26, lunge:0.50 },  // contre-amorti, lob : bras tendu vers l'avant, en fente
-    net:     { fwd:0.75, h:1.25, lean:0.10, drop:0.12, lunge:0.40 }   // collé au filet : volant pris haut, près de la bande
+    low:     { fwd:1.00, h:0.75, lean:0.15, drop:0.24, lunge:0.50 },  // contre-amorti, lob : bras tendu vers l'avant, en fente
+    net:     { fwd:0.75, h:1.40, lean:0.10, drop:0.10, lunge:0.40 }   // collé au filet : volant pris haut, près de la bande
   };
   const SHOULDER_H = 1.40, ARM_L = 0.60, RACKET_C = 0.58;           // épaule 1,40 m, bras 0,60 m, centre du tamis à 0,58 m de la main
   Object.values(CONTACT).forEach(c => {
@@ -1676,86 +1676,111 @@
 
   const poly = (cam, pts) => pts.map(([X,Y,Z=0]) => { const p = cam.P(X,Y,Z); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
 
-  /* hauteur (m) le long d'une frappe : départ = raquette du frappeur, arrivée = raquette du receveur */
-  /* Formes des trajectoires (vue de profil) : sommet H (m) placé à la fraction p du trajet.
-     Le volant freine : la montée est longue et la chute raide après le sommet. */
-  const arcs = {
-    clear:       { H:6.7,  p:0.55 },   // dégagé : haut et profond
-    lob:         { H:4.8,  p:0.60, a:0.62 },   // lob : part franchement vers le haut depuis le filet, retombe au fond
-    drop:        { H:3.3,  p:0.30 },   // amorti : monte un peu, sommet avant le filet, tombe juste après
-    counterdrop: { H:1.85, p:'net' },  // contre-amorti : sommet au-dessus du filet, tombe tout près
-    drive:       { H:null, p:0.35 },   // drive : à plat, à hauteur de filet
-    line:        { H:0,    p:0.5 },    // smash : droit, raide et rapide
-    kill:        { H:0,    p:0.5 },
-    service:     { H:1.85, p:'net' }   // service court (le long devient un lob)
-  };
-  const bumpShape = (u, p, aa) => {       // bosse dissymétrique, vaut 1 en u = p
-    const a = aa ?? Math.max(1, 2*p), b = a*(1-p)/p;    // a < 1 : départ franc vers le haut
-    if (u <= 0 || u >= 1) return 0;
-    return Math.pow(u/p, a) * Math.pow((1-u)/(1-p), b);
-  };
   const sideDir = X => X < COURT_L/2 ? 1 : -1;
+  // volant pris bas (fente) : contact un peu plus loin de la bande qu'au filet
+  const netGap = fam => fam === 'low' ? 0.6 : 0.35;
+
+  /* ══ VOL DU VOLANT : vraie physique (poids + traînée de l'air) ══
+     Le volant freine fort : départ rapide, sommet, puis chute régulière proche de sa vitesse limite (≈ 6,8 m/s).
+     Pour chaque frappe on cherche la vitesse (ou l'angle) qui amène le volant de la raquette du frappeur
+     à la raquette du receveur, en passant la bande. Résultat mis en cache. */
+  const SHUTTLE = { g: 9.81, vt: 6.8, dt: 0.004 };
+  SHUTTLE.k = SHUTTLE.g / (SHUTTLE.vt * SHUTTLE.vt);
+  function flySim(s, th, z0, D, xn) {
+    const { g, k, dt } = SHUTTLE;
+    let x = 0, z = z0, vx = s*Math.cos(th), vz = s*Math.sin(th), t = 0, zn = null;
+    const T = [0], X = [0], Z = [z0];
+    while (t < 6) {
+      let v = Math.hypot(vx, vz);
+      const hx = vx + (-k*v*vx)*dt/2, hz = vz + (-g - k*v*vz)*dt/2, v2 = Math.hypot(hx, hz);
+      const ax = -k*v2*hx, az = -g - k*v2*hz;
+      const nx = x + hx*dt, nz = z + hz*dt;
+      vx += ax*dt; vz += az*dt; t += dt;
+      if (zn === null && nx >= xn) zn = z + (nz - z)*(xn - x)/(nx - x);
+      if (nx >= D) {
+        const f = (D - x)/(nx - x), zD = z + (nz - z)*f;
+        T.push(t - dt + f*dt); X.push(D); Z.push(zD);
+        return { zD, T, X, Z, zn: zn ?? zD };
+      }
+      x = nx; z = nz; T.push(t); X.push(x); Z.push(z);
+      if (z < -2 || vx < 0.05) break;
+    }
+    return { zD: -99, T, X, Z, zn: zn ?? -99 };
+  }
+  const FLY = {   // mode a = angle de départ fixé (°), mode s = vitesse fixée (m/s)
+    clear:       { mode:'a', v:36 },   // dégagé : haut et profond
+    lob:         { mode:'a', v:60 },   // lob : monte franchement, au-dessus de la raquette adverse
+    drop:        { mode:'a', v:10 },   // amorti : part presque à plat, passe la bande et tombe juste derrière
+    counterdrop: { mode:'a', v:25 },   // contre-amorti
+    service:     { mode:'a', v:20 },
+    drive:       { mode:'s', v:24, lo:-25, hi:25 },
+    line:        { mode:'s', v:30, lo:-60, hi:20 },   // smash
+    kill:        { mode:'s', v:28, lo:-60, hi:20 }
+  };
+  const flyCache = new Map();
+  function flyPath(kind, A, B) {
+    const key = kind + '|' + [A.X, A.Y, A.Z, B.X, B.Y, B.Z].map(v => v.toFixed(3)).join(',');
+    if (flyCache.has(key)) return flyCache.get(key);
+    const D = Math.max(0.3, Math.hypot(B.X - A.X, B.Y - A.Y));
+    const crosses = (A.X - COURT_L/2) * (B.X - COURT_L/2) < 0;
+    const xn = crosses ? D * (COURT_L/2 - A.X) / (B.X - A.X) : -1;
+    const flatNet = kind === 'counterdrop' && Math.abs(A.X - COURT_L/2) < 2.2 && Math.abs(B.X - COURT_L/2) < 2.2;
+    let P = FLY[kind] || FLY.drive;
+    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) P = { mode:'a', v:40 };   // service long
+    if (flatNet) P = { mode:'a', v:12 };                                            // jeu au filet : tendu
+    const clearH = flatNet ? 1.60 : 1.66;
+    let res = null, v = P.v;
+    if (P.mode === 's' && kind !== 'drive') v = Math.max(P.v, 4.2*D);              // smash : plus loin, plus fort
+    for (let it = 0; it < 30; it++) {
+      let s, th;
+      if (P.mode === 'a') {
+        th = v*deg; let lo = 1, hi = 140;
+        for (let i = 0; i < 40; i++) { const m = (lo + hi)/2; if (flySim(m, th, A.Z, D, xn).zD < B.Z) lo = m; else hi = m; }
+        s = hi;
+      } else {
+        s = v; let lo = P.lo*deg, hi = P.hi*deg;
+        for (let i = 0; i < 40; i++) { const m = (lo + hi)/2; if (flySim(s, m, A.Z, D, xn).zD < B.Z) lo = m; else hi = m; }
+        th = hi;
+      }
+      res = flySim(s, th, A.Z, D, xn);
+      const netOk = res.zD > -50 && (xn <= 0 || xn >= D || res.zn >= clearH);
+      const down = !(kind === 'line' || kind === 'kill') || th <= -2*deg;          // smash / kill : le volant part vers le bas
+      if (netOk && down) break;
+      if (!netOk) { if (P.mode === 'a') v = Math.min(78, v + 3); else v *= 0.92; } // pas assez haut à la bande : on monte
+      else v = Math.min(70, v * 1.1);                                               // smash qui remonte : on frappe plus fort
+    }
+    const path = { T: res.T, X: res.X, Z: res.Z, dur: res.T[res.T.length-1], D };
+    flyCache.set(key, path);
+    if (flyCache.size > 400) flyCache.delete(flyCache.keys().next().value);
+    return path;
+  }
+  // position du volant à la fraction u du TEMPS de vol (le volant ralentit vraiment)
+  function flyAt(path, u) {
+    const t = Math.max(0, Math.min(1, u)) * path.dur, T = path.T;
+    let lo = 0, hi = T.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= t) lo = m; else hi = m; }
+    const f = T[hi] > T[lo] ? (t - T[lo]) / (T[hi] - T[lo]) : 0;
+    return { x: path.X[lo] + (path.X[hi] - path.X[lo])*f, z: path.Z[lo] + (path.Z[hi] - path.Z[lo])*f };
+  }
   function shotEnds(idx) {
     const list = getSituation().shots, sh = list[idx];
     const za = zoneById[sh.startZoneId], zb = zoneById[sh.endZoneId];
     const A = planToWorld(za.cx, za.cy), B = planToWorld(zb.cx, zb.cy);
     const ca = CONTACT[familyOf(sh)], cb = CONTACT[receiveFamily(list, idx)];
-    const keepSide = X => {                               // la case = point de contact, à 35 cm minimum du filet
-      const sd = sideDir(X), lim = COURT_L/2 - sd*0.35;
+    const keepSide = (X, fam) => {                        // la case = point de contact, à distance minimale du filet
+      const sd = sideDir(X), lim = COURT_L/2 - sd*netGap(fam);
       return sd > 0 ? Math.min(X, lim) : Math.max(X, lim);
     };
     return {
-      A: { X: keepSide(A.X), Y: A.Y, Z: ca.h },
-      B: { X: keepSide(B.X), Y: B.Y, Z: cb.h }
+      A: { X: keepSide(A.X, familyOf(sh)), Y: A.Y, Z: ca.h },
+      B: { X: keepSide(B.X, receiveFamily(list, idx)), Y: B.Y, Z: cb.h }
     };
-  }
-  /* interpolation cubique monotone (Fritsch–Carlson) : courbe lisse, sans bosse parasite */
-  function pchip(xs, ys, u) {
-    const n = xs.length, h = [], d = [], m = [];
-    for (let k = 0; k < n-1; k++) { h[k] = xs[k+1] - xs[k]; d[k] = (ys[k+1] - ys[k]) / h[k]; }
-    m[0] = d[0]; m[n-1] = d[n-2];
-    for (let k = 1; k < n-1; k++) {
-      if (d[k-1]*d[k] <= 0) { m[k] = 0; continue; }
-      const w1 = 2*h[k] + h[k-1], w2 = h[k] + 2*h[k-1];
-      m[k] = (w1 + w2) / (w1/d[k-1] + w2/d[k]);
-    }
-    let k = 0; while (k < n-2 && u > xs[k+1]) k++;
-    const t = Math.max(0, Math.min(1, (u - xs[k]) / h[k])), t2 = t*t, t3 = t2*t;
-    return (2*t3 - 3*t2 + 1)*ys[k] + (t3 - 2*t2 + t)*h[k]*m[k] + (-2*t3 + 3*t2)*ys[k+1] + (t3 - t2)*h[k]*m[k+1];
-  }
-  function shotHeight(kind, u, A, B) {
-    let pr = arcs[kind] || arcs.drive;
-    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) pr = { H:4.6, p:0.6 };   // service long
-    // jeu au filet des deux côtés : le volant reste tendu, juste au-dessus de la bande
-    const flatNet = kind === 'counterdrop' && Math.abs(A.X - COURT_L/2) < 2.2 && Math.abs(B.X - COURT_L/2) < 2.2;
-    if (flatNet) pr = { H: Math.max(1.62, A.Z + 0.12), p:'net' };
-    const crosses = (A.X - COURT_L/2) * (B.X - COURT_L/2) < 0;
-    const un = crosses ? Math.min(0.95, Math.max(0.05, (COURT_L/2 - A.X) / (B.X - A.X))) : 0.5;
-    const p = pr.p === 'net' ? un : pr.p;
-    // amorti : petit sommet juste après la frappe, longue descente qui passe la bande, puis chute juste derrière le filet
-    if (kind === 'drop' && crosses && un > 0.2) {
-      const pa = Math.min(0.28, un*0.4), netH = Math.max(1.85, B.Z + 0.15);
-      const top = Math.max(pr.H, A.Z + 0.4, netH + 0.6);
-      return Math.max(0, pchip([0, pa, un, 1], [A.Z, top, netH, B.Z], u));
-    }
-    const H = pr.H === null ? Math.max(A.Z, B.Z, 1.55) + 0.12 : pr.H;  // drive : juste au-dessus de la bande
-    const base = v => lerp(A.Z, B.Z, v);
-    const amp = Math.max(0, H - base(p));
-    const curve = v => base(v) + amp * bumpShape(v, p, pr.a);
-    let h = curve(u);
-    // toujours au-dessus de la bande (1,55 m + marge)
-    if (crosses) {
-      const need = (flatNet ? 1.62 : 1.72) - curve(un);
-      // on rehausse toute la courbe (même forme) plutôt qu'une bosse locale : pas de cassure près du filet
-      const bn = bumpShape(un, p, pr.a);
-      if (need > 0) h += bn > 0.25 ? need * bumpShape(u, p, pr.a) / bn : need * bumpShape(u, un);
-    }
-    return Math.max(0, h);
   }
   function shot3DPoint(shotObj, u, idx) {
     if (idx === undefined) idx = getSituation().shots.indexOf(shotObj);
     const { A, B } = shotEnds(idx);
-    return { X: lerp(A.X, B.X, u), Y: lerp(A.Y, B.Y, u), Z: shotHeight(shots[shotObj.type].kind, u, A, B) };
+    const path = flyPath(shots[shotObj.type].kind, A, B), q = flyAt(path, u), f = q.x / path.D;
+    return { X: lerp(A.X, B.X, f), Y: lerp(A.Y, B.Y, f), Z: Math.max(0, q.z) };
   }
 
   function drawCourt3D(cam) {
@@ -2323,7 +2348,7 @@
       const hitter   = pick(playback.fromPositions, startZone.side, startZone);
       if (idx === 0 && hitter >= 0) {                       // 1re frappe : le frappeur se place derrière le volant
         const c = CONTACT[familyOf(shot)], sd = startZone.side === 'left' ? 1 : -1;
-        const cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - 0.35*PLAN_PER_M) : Math.max(startZone.cx, geometry.x[3] + 0.35*PLAN_PER_M);
+        const g = netGap(familyOf(shot))*PLAN_PER_M, cx = sd > 0 ? Math.min(startZone.cx, geometry.x[3] - g) : Math.max(startZone.cx, geometry.x[3] + g);
         playback.fromPositions[hitter] = { x: cx - sd*c.fwd*PLAN_PER_M, y: startZone.cy };
       }
       const receiver = pick(playback.fromPositions, endZone.side, endZone);
@@ -2335,13 +2360,15 @@
         if (!p) return null;
         if (i === receiver) {
           const c = CONTACT[receiveFamily(list, idx)], sd = endZone.side === 'left' ? 1 : -1;
-          const cx = sd > 0 ? Math.min(endZone.cx, geometry.x[3] - 0.35*PLAN_PER_M) : Math.max(endZone.cx, geometry.x[3] + 0.35*PLAN_PER_M);
+          const g = netGap(receiveFamily(list, idx))*PLAN_PER_M, cx = sd > 0 ? Math.min(endZone.cx, geometry.x[3] - g) : Math.max(endZone.cx, geometry.x[3] + g);
           return { x: cx - sd*c.fwd*PLAN_PER_M, y:endZone.cy };
         }
         if (i === hitter)   return homeOf(hitter, startZone.side);
         return {...p};
       });
-      const duration = shotDurations[shots[shot.type].kind] || 1100;
+      // durée = vrai temps de vol (un peu ralenti pour la lecture), avec un minimum pour laisser le receveur se déplacer
+      let duration = shotDurations[shots[shot.type].kind] || 1100;
+      try { const { A, B } = shotEnds(idx); duration = Math.max(950, Math.min(2600, flyPath(shots[shot.type].kind, A, B).dur * 1000 * 1.2)); } catch (e) {}
       const startTime = performance.now();
       const frame = (now) => {
         if (!playback.active) return;
