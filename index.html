@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0a1628" />
+  <meta name="theme-color" content="#000091" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>N'EPS Badminton — Situations</title>
+  <title>BadSitu · N'EPS Badminton CA4</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -335,21 +335,126 @@
       .terrain-panel { height:55vw; min-height:180px; }
       .consignes-strip textarea { height:80px; }
     }
+
+    /* ══ HABILLAGE v3 : académie de Nantes (bleu France, vert d'eau) + nouvelle mise en page en 3 colonnes ══ */
+    :root {
+      --navy:#000091; --blue:#000091; --blue2:#2a3fc9; --sky:#e8edff; --green:#18753c; --teal:#1f8d6b;
+      --orange:#e4794a; --red:#e1000f; --ink:#161616; --ink2:#3a3a3a; --ink3:#666;
+      --ff-h:'Marianne','Syne',Arial,sans-serif;
+    }
+    body { background: linear-gradient(160deg, #98d2b9 0%, #bfe3d1 45%, #e2f2ea 100%) fixed; padding:8px; gap:8px; }
+    .header { background:rgba(255,255,255,.92); border:1px solid rgba(0,0,145,.10); box-shadow:0 4px 18px rgba(0,60,40,.10); padding:6px 12px; border-radius:16px; }
+    .header::before { background:linear-gradient(90deg, rgba(0,0,145,.06), transparent 40%, rgba(31,141,107,.08)); }
+    .header-grid { align-items:center; gap:12px; }
+    .icon-slot { width:56px; height:56px; border-radius:50%; background:#fff; border:none; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+    .brand { display:flex; flex-direction:column; line-height:1.05; flex-shrink:0; }
+    .brand b { font-family:var(--ff-h); font-size:1.35rem; font-weight:800; color:var(--navy); letter-spacing:-.01em; }
+    .brand small { font-size:.66rem; color:var(--teal); font-weight:700; }
+    .header-fields { gap:10px; }
+    .f-name { flex:1 1 150px; } .f-theme { flex:1.4 1 190px; } .f-why { flex:2.4 1 260px; }
+    .h-label { color:var(--navy); opacity:.8; font-size:.6rem; }
+    .header input { background:#f3f6ff; border:1px solid rgba(0,0,145,.18); color:var(--ink); height:30px; font-size:.82rem; }
+    .header input::placeholder { color:#8a8fa8; }
+    .header input:focus { background:#fff; border-color:var(--navy); }
+    .header-actions button { height:32px; border-radius:999px; }
+    .btn-primary { background:var(--navy); } .btn-accent { background:var(--teal); } .btn-danger { background:var(--red); }
+    .btn-ghost { background:#eef1fb; color:var(--navy); border:1px solid rgba(0,0,145,.2); }
+    .btn-bank { background:var(--teal); color:#fff; padding:2px 12px !important; }
+    .situation-count-btn { background:#eef1fb; color:var(--navy); border:1px solid rgba(0,0,145,.2); }
+    .situation-count-btn.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+
+    .main-area { grid-template-columns: minmax(250px, 25fr) minmax(0, 50fr) minmax(230px, 25fr); gap:8px; }
+    .panel { border-radius:16px; border:1px solid rgba(0,0,145,.08); box-shadow:0 4px 18px rgba(0,60,40,.10); }
+    .tools-panel { justify-content:flex-start; }
+    .tool-label, .dev-label { color:var(--navy); font-size:.66rem; }
+    .tool-label::after, .dev-label::after { background:rgba(0,0,145,.14); }
+    .work-first { background:linear-gradient(135deg, #eef1ff, #e6f5ee); border-radius:12px; padding:8px; }
+    .work-row .work-btn { flex:1 1 calc(50% - 6px); justify-content:center; font-size:.78rem; min-height:36px; }
+    .work-btn { --c: var(--navy); }
+    .free-tools { border:1px dashed rgba(0,0,145,.25); border-radius:12px; padding:6px 8px; display:flex; flex-direction:column; gap:8px; }
+    .free-tools > summary { cursor:pointer; font-weight:700; font-size:.72rem; color:var(--navy); list-style:none; }
+    .free-tools > summary::-webkit-details-marker { display:none; }
+    .free-tools[open] > summary { margin-bottom:6px; }
+    .free-tools .tool-section { margin-bottom:8px; }
+    .pf-wizard { background:#f2f8f5; border-color:rgba(31,141,107,.25); }
+    .pf-step { border-color:rgba(0,0,145,.15); color:var(--ink); }
+    .pf-step b { background:#dfe5ff; color:var(--navy); }
+    .pf-step.active { border-color:var(--navy); box-shadow:0 0 0 3px rgba(0,0,145,.12); }
+    .pf-step.active b { background:var(--navy); }
+    .pf-step.done b { background:var(--teal); }
+    .pf-play { background:var(--teal); }
+    .form-btn { border-color:rgba(0,0,145,.25); color:var(--navy); }
+    .form-btn.active { background:var(--navy); border-color:var(--navy); }
+    .mt-score { background:var(--navy); }
+    .terrain-panel { padding:6px; }
+    .terrain-shell { background:linear-gradient(180deg, #f6fbf8, #e9f4ee); border-radius:12px; }
+    .view-btn.active { background:var(--navy); border-color:var(--navy); }
+    .court-hint { background:rgba(0,0,145,.88); }
+
+    .consignes-panel { align-self:stretch; display:flex; flex-direction:column; gap:9px; padding:12px; overflow-y:auto; }
+    .consignes-panel label { color:var(--navy); font-size:.6rem; margin-bottom:3px; }
+    .consignes-panel textarea { font-size:.78rem; background:#f7f9ff; }
+    .cs-work { background:#eef1ff; border-radius:10px; padding:8px 10px; font-size:.74rem; line-height:1.4; color:var(--ink2); }
+    .cs-work b { display:block; color:var(--navy); font-size:.8rem; margin-bottom:3px; }
+    .cs-auto { background:#e6f5ee; border-radius:10px; padding:8px 10px; font-size:.74rem; line-height:1.45; color:#14432f; }
+    .cs-auto:empty { display:none; }
+    .cs-auto ul { margin:4px 0 0 16px; }
+    .cs-src { font-size:.64rem; color:var(--ink3); }
+    .cs-src:empty { display:none; }
+    .cs-src a { color:var(--navy); }
+
+    /* Banque de situations */
+    .bank-modal[hidden] { display:none; }
+    .bank-modal { position:fixed; inset:0; background:rgba(0,0,40,.45); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px; }
+    .bank-box { background:#fff; border-radius:18px; width:min(1080px, 100%); max-height:92vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,40,.35); }
+    .bank-head { display:flex; align-items:center; gap:10px; padding:12px 16px; background:linear-gradient(90deg, #000091, #1f8d6b); color:#fff; }
+    .bank-head h2 { font-family:var(--ff-h); font-size:1.05rem; flex:1; }
+    .bank-head button { background:rgba(255,255,255,.18); color:#fff; border-radius:999px; height:30px; }
+    .bank-tabs { display:flex; gap:6px; flex-wrap:wrap; padding:10px 16px 0; }
+    .bank-tab { background:#eef1ff; color:var(--navy); border-radius:999px; padding:6px 12px; font-size:.74rem; }
+    .bank-tab.active { background:var(--navy); color:#fff; }
+    .bank-intro { padding:6px 16px 0; font-size:.74rem; color:var(--ink2); }
+    .bank-list { padding:10px 16px 16px; overflow-y:auto; display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+    .bank-card { border:1px solid rgba(0,0,145,.14); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:6px; background:#fbfcff; }
+    .bank-card h3 { font-size:.86rem; color:var(--navy); }
+    .bank-card .bk-form { align-self:flex-start; background:#e6f5ee; color:#14432f; border-radius:999px; padding:2px 8px; font-size:.64rem; font-weight:700; }
+    .bank-card p { font-size:.72rem; color:var(--ink2); line-height:1.4; }
+    .bank-card .bk-src { font-size:.62rem; color:var(--ink3); }
+    .bank-card .bk-actions { display:flex; gap:6px; margin-top:auto; }
+    .bank-card .bk-actions button { border-radius:999px; }
+    .bank-save { padding:10px 16px; border-top:1px solid rgba(0,0,145,.1); display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.74rem; background:#f5f7ff; }
+    .bank-save select, .bank-save input { width:auto; min-width:160px; height:30px; }
+
+    @media (orientation: portrait), (max-width: 1100px) {
+      html, body { height:auto; overflow:auto; }
+      .header-grid { flex-wrap:wrap; }
+      .header-fields { order:3; flex:1 1 100%; flex-wrap:wrap; }
+      .header-fields .h-field { flex:1 1 220px; }
+      .header-actions { flex-wrap:wrap; margin-left:auto; }
+      .main-area { grid-template-columns:1fr; height:auto; flex:none; }
+      .terrain-panel { height:60vw; min-height:260px; order:-1; }
+      .consignes-panel { overflow:visible; }
+    }
   </style>
 </head>
 <body>
 <div class="header">
   <div class="header-grid">
-    <div class="icon-slot"><img src="logo_app.png" alt="Logo" /></div>
+    <div class="icon-slot"><img src="logo_app.png" alt="Logo N'EPS numérique · CA4 Badminton" /></div>
+    <div class="brand"><b>BadSitu</b><small>Situations d'entraînement · Badminton CA4</small></div>
 
     <div class="header-fields">
-      <div class="h-field" style="flex:1.2; min-width:110px;">
-        <span class="h-label">Nom &amp; prénom</span>
-        <input id="studentName" type="text" maxlength="30" placeholder="Ex. Quentin Delisle" />
+      <div class="h-field f-name">
+        <span class="h-label">1 · Nom &amp; prénom</span>
+        <input id="studentName" type="text" maxlength="40" placeholder="Ex. Léa Martin" />
       </div>
-      <div class="h-field" style="flex:1.5; min-width:130px;">
-        <span class="h-label">Thème</span>
-        <input id="theme" type="text" placeholder="Ex. Fixer l'adversaire au fond" />
+      <div class="h-field f-theme">
+        <span class="h-label">2 · Thème choisi</span>
+        <input id="theme" type="text" placeholder="Ex. Déplacer l'adversaire en avant / arrière" />
+      </div>
+      <div class="h-field f-why">
+        <span class="h-label">Explications de ce choix</span>
+        <input id="themeWhy" type="text" placeholder="Pourquoi ce thème ? Ce que j'ai observé dans mes matchs…" />
       </div>
     </div>
 
@@ -358,7 +463,8 @@
         <span class="nb-sit-label">Situations</span>
         <div id="situationCountButtons" class="situation-toolbar"></div>
       </div>
-      <button id="saveBtn"       class="btn-primary">💾</button>
+      <button id="bankBtn"       class="btn-bank" title="Banque de situations">📚 Banque</button>
+      <button id="saveBtn"       class="btn-primary" title="Enregistrer mon travail (fichier)">💾</button>
       <button id="importJsonBtn" class="btn-accent">📂</button>
       <input  id="importJsonInput" type="file" accept="application/json,.json" hidden />
       <button id="fullscreenBtn" class="btn-ghost">⛶</button>
@@ -373,6 +479,11 @@
 
   <!-- ── GAUCHE : outils + forme de travail ── -->
   <div class="panel tools-panel">
+
+    <div class="tool-section work-first">
+      <div class="tool-label">Forme de travail</div>
+      <div class="btn-row work-row" id="workButtons"></div>
+    </div>
 
     <div class="tool-section pf-wizard" id="pfWizard" hidden>
       <div class="tool-label">Poste fixe · écrire la situation</div>
@@ -400,8 +511,10 @@
       <div class="pf-note">Le distributeur ne bouge pas et ne récupère aucun volant. Le coup de l'élève dépend de la zone qu'il vise.</div>
     </div>
 
+    <details class="free-tools" id="freeTools">
+    <summary>✏️ Outils libres : joueurs, frappes, zones</summary>
     <div class="tool-section">
-      <div class="tool-label">1 · Joueurs</div>
+      <div class="tool-label">Joueurs</div>
       <div class="btn-row" id="playerButtons"></div>
       <div class="formation" id="formationBox" hidden>
         <div class="formation-label">Deux partenaires du même côté :</div>
@@ -412,7 +525,7 @@
     <div class="divider"></div>
 
     <div class="tool-section">
-      <div class="tool-label">2 · Frappes</div>
+      <div class="tool-label">Frappes</div>
       <div class="btn-row" id="shotButtons"></div>
       <div class="btn-row" style="margin-top:4px;">
         <button id="undoShotBtn" class="btn-muted">↩ Annuler</button>
@@ -423,20 +536,15 @@
     <div class="divider"></div>
 
     <div class="tool-section">
-      <div class="tool-label">3 · Zones</div>
+      <div class="tool-label">Zones</div>
       <div class="btn-row" id="zoneButtons"></div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="tool-section">
-      <div class="dev-label">4 · Forme de Travail</div>
-      <div class="btn-row" id="workButtons"></div>
-    </div>
+    </details>
 
   </div>
 
-  <!-- ── DROITE : terrain seul ── -->
+  <!-- ── CENTRE : visualisation 3D ── -->
   <div class="panel terrain-panel">
     <div class="terrain-topbar">
       <div id="situationNav" class="situation-nav"></div>
@@ -448,17 +556,43 @@
     </div>
   </div>
 
+  <!-- ── DROITE : consignes et explications ── -->
+  <div class="panel consignes-panel">
+    <div class="tool-label">Consignes et explications</div>
+    <div class="cs-block">
+      <label for="situationTitle">Titre de la situation</label>
+      <input id="situationTitle" type="text" placeholder="Ex. Le 4 coins en poste fixe" />
+    </div>
+    <div class="cs-work"><b id="workName">Forme de travail</b><div id="workAdviceDisplay"></div></div>
+    <div class="cs-auto" id="autoSummary"></div>
+    <div class="cs-block"><label for="goalText">But de la situation</label>
+      <textarea id="goalText" rows="2" placeholder="Ce que je veux améliorer : ex. jouer loin du centre pour déplacer l'adversaire"></textarea></div>
+    <div class="cs-block"><label for="deviceText">Consignes : rôle de chacun, répétitions, rotations</label>
+      <textarea id="deviceText" rows="4" placeholder="Qui fait travailler, qui travaille, combien de volants, quand on change de rôle…"></textarea></div>
+    <div class="cs-block"><label for="successText">Critères de réussite</label>
+      <textarea id="successText" rows="2" placeholder="Ex. 7 volants sur 10 dans les zones visées"></textarea></div>
+    <div class="cs-src" id="bankSource"></div>
+  </div>
+
 </div>
 
-<!-- ── CONSIGNES : pleine largeur sous les 2 colonnes ── -->
-<div class="panel consignes-strip">
-  <div class="dev-label">5 · Consignes et Dispositif</div>
-  <textarea id="deviceText" placeholder="Décris le rôle de chacun, la réussite attendue, le critère d'efficacité, les répétitions…"></textarea>
+<!-- Banque de situations -->
+<div class="bank-modal" id="bankModal" hidden>
+  <div class="bank-box" role="dialog" aria-label="Banque de situations">
+    <div class="bank-head"><h2>📚 Banque de situations</h2>
+      <button id="bankExport">⬇ Exporter mes situations</button><button id="bankImport">⬆ Importer</button><input id="bankImportInput" type="file" accept="application/json,.json" hidden />
+      <button id="bankClose">✕</button></div>
+    <div class="bank-tabs"></div>
+    <div class="bank-intro"></div>
+    <div class="bank-list"></div>
+    <div class="bank-save"><b>Enregistrer la situation en cours :</b>
+      <input id="bankTitle" type="text" placeholder="Titre" />
+      <select id="bankFamilySel" aria-label="Famille"></select>
+      <button id="bankSaveBtn" class="btn-primary">⭐ Enregistrer dans la banque</button></div>
+  </div>
 </div>
 
 <!-- IDs fantômes pour compatibilité JS -->
-<input id="situationTitle" type="text" hidden />
-<div id="workAdviceDisplay" hidden></div>
 <textarea id="workAdvice" hidden readonly></textarea>
 
 <script>
@@ -467,6 +601,7 @@
   const studentName = document.getElementById('studentName');
   const theme = document.getElementById('theme');
   const situationTitle = document.getElementById('situationTitle');
+  const themeWhy = document.getElementById('themeWhy'), goalText = document.getElementById('goalText'), successText = document.getElementById('successText');
   const situationCountButtons = document.getElementById('situationCountButtons');
   const deviceText = document.getElementById('deviceText');
   const workAdvice = document.getElementById('workAdvice');
@@ -482,6 +617,14 @@
   const situationNav = document.getElementById('situationNav');
 
   const works = {
+    matchTheme: {
+      label: 'Match à thème',
+      help: `Opposition au cours de laquelle les joueurs doivent valoriser une zone, un coup, un enchaînement de coup qui apporte un bonus au score. On peut envisager du 2c1 ou du 1c1.`
+    },
+    routine: {
+      label: 'Routine',
+      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives. Les frappes fixées se répètent à l'infini : le service ne compte que pour le tout premier geste, ensuite on repart de la trajectoire précédente.`
+    },
     multivolant: {
       label: 'Multivolant',
       help: `Le partenaire distribue plein de volants depuis sa place, sans jamais les récupérer : il ne bouge pas et enchaîne sur le lancer suivant, comme s'il servait partout sur le terrain. L'élève renvoie dans des zones visées ou libres. Utile pour travailler un coup précis, un ou plusieurs déplacements, le replacement. Possible de jouer sur l'intensité en enchaînant les lancers plus facilement.`
@@ -489,16 +632,9 @@
     posteFixe: {
       label: 'Poste fixe',
       help: `Le partenaire se place dans une zone et lance les volants depuis cette zone pour créer une continuité pour celui qui travaille. Utile pour faire travailler l'atteinte d'une zone précise ou la réalisation d'un coup précis à partir de plusieurs endroits du terrain. Peut également servir pour améliorer le déplacement de celui qui travaille.`
-    },
-    routine: {
-      label: 'Routine',
-      help: `Les deux joueurs réalisent un enchaînement de coups sans variation. Utile pour améliorer son déplacement en l'anticipant car le prochain coup est déjà prévu. La routine peut être sur 2, 3, 4 ou 5 frappes consécutives. Les frappes fixées se répètent à l'infini : le service ne compte que pour le tout premier geste, ensuite on repart de la trajectoire précédente.`
-    },
-    matchTheme: {
-      label: 'Match à thème',
-      help: `Opposition au cours de laquelle les joueurs doivent valoriser une zone, un coup, un enchaînement de coup qui apporte un bonus au score. On peut envisager du 2c1 ou du 1c1.`
     }
   };
+
 
   const shots = {
     service:      { label:'Service',       color:'#64748b', kind:'service' },
@@ -542,9 +678,13 @@
       selectedAnnotation: null,
       lastPlacedShot: 'service',
       isPlayingShots: false,
-      playIndex: -1
+      playIndex: -1,
+      view: '3d', camAz: -72, camEl: 26, v3: true
     }
   };
+  { const s0 = state.situations[state.currentSituationIndex];
+    if (s0 && s0.workKey === 'multivolant' && !(s0.multi && s0.multi.post) && state.ui.activeMode === 'placement') state.ui.activeMode = 'mvPoste'; }
+  if (!state.ui.v3) { state.ui.view = '3d'; state.ui.camAz = -72; state.ui.camEl = 26; state.ui.v3 = true; }   // nouvelle mise en page : 3D vue de côté par défaut
 
   function createSituation() {
     return {
@@ -595,9 +735,10 @@
     if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'amorti';
     return f === 'fond' ? 'smash' : 'drive';
   }
-  function returnShot(T, F) {             // renvoi de l'élève vers le poste fixe
+  function returnShot(T, F, attack) {     // renvoi de l'élève vers le poste fixe (attack : multivolant, personne ne reprend)
     const f = depthOf(F), t = depthOf(T);
     if (f === 'fond') return t === 'avant' ? 'lob' : 'degage';          // vers l'arrière : toujours vers le haut
+    if (attack && f === 'milieu') return t === 'fond' ? 'smash' : t === 'avant' ? 'kill' : 'drive';   // vers le milieu : on attaque
     if (t === 'avant') return f === 'avant' ? 'contreAmorti' : 'lob';   // collé au filet et court : volant tendu
     if (t === 'fond')  return 'amorti';
     return f === 'avant' ? 'amorti' : 'drive';
@@ -698,7 +839,7 @@
     for (let i = 0; i < m.count; i++) {
       const T = nextSend(i), R = nextTarget(i);
       out.push({ type:'service', startZoneId:F.id, endZoneId:T.id });            // lancer du distributeur
-      out.push({ type:returnShot(T, R), startZoneId:T.id, endZoneId:R.id });     // renvoi de l'élève : le coup dépend de la zone visée
+      out.push({ type:returnShot(T, R, true), startZoneId:T.id, endZoneId:R.id });     // renvoi de l'élève : le coup dépend de la zone visée
     }
     s.shots = out;
   }
@@ -865,13 +1006,17 @@
   function saveState() {
     state.meta.studentName = studentName.value;
     state.meta.theme = theme.value;
+    state.meta.themeWhy = themeWhy.value;
     try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
   }
 
   function syncFormFromState() {
     studentName.value = state.meta.studentName || '';
     theme.value       = state.meta.theme || '';
+    themeWhy.value    = state.meta.themeWhy || '';
     const s = getSituation();
+    goalText.value    = s.goal || '';
+    successText.value = s.success || '';
     situationTitle.value = s.title || '';
     deviceText.value     = s.deviceText || '';
     workAdvice.value     = works[s.workKey]?.help || '';
@@ -882,6 +1027,8 @@
     const s = getSituation();
     s.title      = situationTitle.value;
     s.deviceText = deviceText.value;
+    s.goal       = goalText.value;
+    s.success    = successText.value;
   }
 
   function resetUiTransient() {
@@ -1193,6 +1340,7 @@
       </pattern>`;
 
   function drawCourtBase() {
+    svg.setAttribute('viewBox', '0 0 1000 560');
     svg.innerHTML = '';
     const [x0,x1,x2,xNet,x3,x4,x5] = geometry.x;
     const [y0,y1,y2,y3,y4] = geometry.y;
@@ -2008,6 +2156,11 @@
     norm:a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
   };
 
+  // hauteur du cadre 3D (unités SVG, largeur 1000) selon la forme de la colonne centrale
+  function view3dH() {
+    const r = svg.parentElement.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 ? Math.max(480, Math.min(1000, Math.round(1000 * r.height / r.width))) : 560;
+  }
   function makeCamera() {
     const az = (state.ui.camAz ?? -72) * Math.PI/180, el = (state.ui.camEl ?? 26) * Math.PI/180;
     const C = [COURT_L/2, COURT_W/2, 0.6], R = 15.5;
@@ -2026,8 +2179,9 @@
     [[1.5,COURT_W/2],[COURT_L/2,COURT_W/2],[COURT_L-1.5,COURT_W/2]].forEach(([X,Y]) => pts.push(raw(X,Y,6.8)));
     const xs = pts.map(p=>p.x), ys = pts.map(p=>p.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const s = Math.min(940/(maxX-minX), 500/(maxY-minY));
-    const ox = 500 - s*(minX+maxX)/2, oy = 282 - s*(minY+maxY)/2;
+    const H = view3dH();                                        // la 3D occupe toute la hauteur de la colonne centrale
+    const s = Math.min(940/(maxX-minX), (H - 60)/(maxY-minY));
+    const ox = 500 - s*(minX+maxX)/2, oy = H/2 + 2 - s*(minY+maxY)/2;
     const P = (X,Y,Z=0) => { const r = raw(X,Y,Z); return { x: ox + s*r.x, y: oy + s*r.y, z: r.z }; };
     const unproject = (sx, sy) => {
       const cx = (sx - ox)/s, cy = -(sy - oy)/s;
@@ -2154,7 +2308,8 @@
   function drawCourt3D(cam) {
     svg.innerHTML = '';
     const defs = createSvgEl('defs'); defs.innerHTML = COURT_DEFS; svg.appendChild(defs);
-    svg.appendChild(createSvgEl('rect', { x:0, y:0, width:1000, height:560, rx:22, fill:'url(#sky3d)' }));
+    svg.setAttribute('viewBox', `0 0 1000 ${view3dH()}`);
+    svg.appendChild(createSvgEl('rect', { x:0, y:0, width:1000, height:view3dH(), rx:22, fill:'url(#sky3d)' }));
     svg.appendChild(createSvgEl('polygon', { points: poly(cam, [[-1.4,-1.2],[COURT_L+1.4,-1.2],[COURT_L+1.4,COURT_W+1.2],[-1.4,COURT_W+1.2]]), fill:'#dfe6ef' }));
     svg.appendChild(createSvgEl('polygon', { points: poly(cam, [[-0.5,-0.5],[COURT_L+0.5,-0.5],[COURT_L+0.5,COURT_W+0.5],[-0.5,COURT_W+0.5]]), fill:'url(#matGrad)' }));
     const xm = geometry.x.map(x => planToWorld(x, geometry.y[0]).X);
@@ -2621,6 +2776,40 @@
     }
   }
 
+  // résumé automatique de la situation (colonne de droite)
+  function autoSummaryHtml(s) {
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+    const count = list => { const m = {}; list.forEach(sh => { const l = shots[sh.type]?.label; if (l) m[l] = (m[l] || 0) + 1; }); return Object.entries(m).map(([l, n]) => `${l} ×${n}`).join(', '); };
+    const zs = n => `${n} zone${n > 1 ? 's' : ''}`;
+    const nm0 = getPlayerDisplayLabel(s.players[0], 0), nm1 = getPlayerDisplayLabel(s.players[1], 1);
+    if (s.workKey === 'posteFixe') {
+      const pf = pfData(s); if (!pf.posts.length) return 'Étape 1 : place le poste fixe sur le terrain.';
+      return `<b>Le poste fixe</b> envoie vers ${zs(pf.targets.length)} (${pf.order === 'aleatoire' ? 'ordre aléatoire' : 'toujours le même ordre'}). <b>${esc(nm0)}</b> renvoie toujours vers le poste fixe.<ul><li>Coups de l'élève : ${count(s.shots.filter((_, i) => i % 2)) || '—'}</li><li>Coups du poste fixe : ${count(s.shots.filter((_, i) => !(i % 2))) || '—'}</li></ul>`;
+    }
+    if (s.workKey === 'multivolant') {
+      const m = mvData(s); if (!m.post) return 'Étape 1 : place le distributeur sur le terrain.';
+      return `<b>Le distributeur</b> envoie ${m.count} volants ${m.all ? 'partout sur le terrain' : 'vers ' + zs(m.sends.length)} sans bouger. <b>${esc(nm0)}</b> vise ${m.targets.length ? zs(m.targets.length) : 'des zones libres'}.<ul><li>Coups de l'élève : ${count(s.shots.filter(sh => isMVReturn(s, sh))) || '—'}</li></ul>`;
+    }
+    if (s.workKey === 'routine') {
+      if (!s.shots.length) return 'Choisis un coup puis touche la zone de départ et la zone d\'arrivée. Les frappes suivantes partent de l\'arrivée précédente.';
+      return `<b>Enchaînement répété sans fin :</b><ul>${s.shots.map((sh, i) => `<li>${i + 1}. ${esc(shots[sh.type]?.label || '')}</li>`).join('')}</ul>Le service ne compte que pour le premier geste.`;
+    }
+    if (s.workKey === 'matchTheme') {
+      const t = mtData(s), lines = [0, 1].map(i => {
+        const r = t.p[i], nm = i ? nm1 : nm0;
+        if (r.mode === 'none') return `<li><b>${esc(nm)}</b> : pas de thème.</li>`;
+        if (r.mode === 'same') return `<li><b>${esc(nm)}</b> : même thème que ${esc(nm0)}.</li>`;
+        const R = mtRules(s, i), byState = st => Object.entries(r.shots).filter(([, v]) => v === st).map(([k]) => shots[k]?.label).join(', ');
+        const zc = st => Object.values(R.zones).filter(v => v === st).length;
+        const bits = [['★ valorisé', byState('bonus')], ['− malus', byState('malus')], ['⛔ interdit', byState('interdite')]].filter(([, v]) => v).map(([k, v]) => `${k} : ${esc(v)}`);
+        const zb = [['bonus', zc('bonus')], ['malus', zc('malus')], ['interdite(s)', zc('interdite')]].filter(([, n]) => n).map(([k, n]) => `${n} zone(s) ${k}`);
+        return `<li><b>${esc(nm)}</b> : ${bits.concat(zb).join(' · ') || 'thème à compléter'}${r.plot ? ' · replacement au plot' : ''}</li>`;
+      });
+      const bv = { '+1':'+1 point', '+2':'+2 points', 'x2':'point double' }[t.bonusVal || '+1'], mv = { '-1':'−1 point', 'annule':'point annulé', 'adverse':'point à l\'adversaire' }[t.malusVal || '-1'];
+      return `<b>Thèmes :</b><ul>${lines.join('')}</ul>Bonus : ${bv} · Malus : ${mv}.`;
+    }
+    return '';
+  }
   function renderAll() {
     const s = getSituation();
     s.title      = situationTitle.value;
@@ -2643,9 +2832,19 @@
     updateStatus();
     workAdvice.value = works[s.workKey].help;
     if (workAdviceDisplay) workAdviceDisplay.textContent = works[s.workKey].help;
+    document.getElementById('workName').textContent = works[s.workKey].label;
+    if (!playback.active) {                                   // pas à chaque image de l'animation
+      const html = autoSummaryHtml(s), as = document.getElementById('autoSummary');
+      if (as.dataset.html !== html) { as.dataset.html = html; as.innerHTML = html; }
+      const src = s.source, bs = document.getElementById('bankSource'), sh = src ? (src.url ? `Source : <a href="${src.url}" target="_blank" rel="noopener">${src.name}</a>` : `Source : ${src.name}`) : '';
+      if (bs.dataset.html !== sh) { bs.dataset.html = sh; bs.innerHTML = sh; }
+    }
+    // outils libres : ouverts pour la routine (on y saisit les frappes), repliés pour les formes avec assistant
+    const ft = document.getElementById('freeTools');
+    if (ft.dataset.work !== s.workKey) { ft.dataset.work = s.workKey; ft.open = s.workKey === 'routine'; }
   }
 
-  [studentName, theme, situationTitle, deviceText].forEach(el => el.addEventListener('input', () => { saveState(); renderAll(); }));
+  [studentName, theme, themeWhy, situationTitle, deviceText, goalText, successText].forEach(el => el.addEventListener('input', () => { saveState(); renderAll(); }));
 
   document.getElementById('saveBtn').onclick = () => {
     saveState();
@@ -2785,6 +2984,193 @@
     if (pf.order === 'aleatoire') pf.seed = Date.now() % 100000;      // un nouveau tirage à chaque lancement
     buildPosteFixeShots(sp); saveState();
     if (sp.shots.length) startShotsPlayback();
+  };
+
+  /* ══ BANQUE DE SITUATIONS : familles, situations proposées (banques en ligne), situations enregistrées ══ */
+  const FAMILIES = {
+    service:    { label:'Servir et retourner',               icon:'🏸', intro:'Mettre en jeu efficacement et exploiter le retour de service.' },
+    espace:     { label:"Rompre l'échange par l'espace",     icon:'↔️', intro:"Déplacer l'adversaire loin de son centre : avant / arrière, droite / gauche." },
+    vitesse:    { label:"Rompre l'échange par la vitesse",   icon:'⚡', intro:"Accélérer le volant : smash, drive, attaque au filet." },
+    defense:    { label:'Défendre et se replacer',           icon:'🛡', intro:'Tenir l\'échange, relever, revenir au centre ou au plot.' },
+    favorable:  { label:'Exploiter la situation favorable',  icon:'🎯', intro:'Reconnaître le volant favorable et choisir le bon coup pour marquer.' }
+  };
+  const SRC_FFBAD = { name:'FFBaD, fiches situations pédagogiques', url:'https://frontwebservice.ffbad.org/api/documents/visit/3335' };
+  const SRC_BDX = { name:'Académie de Bordeaux, « Allume les cibles » (V. Lamarque)', url:'https://ent2d.ac-bordeaux.fr/disciplines/eps/wp-content/uploads/sites/33/2017/08/Exemple-de-Situation-complexe-en-Badminton-Niveau-3-Allume-les-cibles_a549.pdf' };
+  const SRC_CLASSIC = { name:'Situation classique des cycles de badminton (adaptée)', url:'' };
+  const P0 = (mode, shots, plot) => ({ mode, shots: shots || {}, plot: !!plot });
+  const BANK_PRESETS = [
+    { id:'svc-court', family:'service', form:'multivolant', title:'Retour de service court', src:SRC_FFBAD,
+      goal:'Retourner un service court en restant près de la bande pour empêcher l\'attaque.',
+      text:'Le distributeur sert court depuis sa zone de service. L\'élève retourne au filet (contre-amorti) ou dégage le volant au fond. 10 volants puis on change de rôle.',
+      success:'7 retours sur 10 dans les zones visées.',
+      multi:{ post:'cd-down-0-0', sends:['ag-up-1-2', 'ag-down-0-2'], targets:['ad-up-0-1', 'ad-down-1-1', 'cd-up-0-3'], order:'aleatoire' } },
+    { id:'svc-long', family:'service', form:'multivolant', title:'Retour de service long : attaquer vers le bas', src:SRC_FFBAD,
+      goal:'Sur un service long, répondre par une trajectoire descendante (amorti ou smash).',
+      text:'Le distributeur sert long. L\'élève se replace derrière le volant et joue vers le bas : amorti devant, smash au milieu.',
+      success:'Volant descendant dans les zones visées 7 fois sur 10.',
+      multi:{ post:'cd-down-0-0', sends:['cg-up-1-0', 'cg-down-1-0'], targets:['ad-up-1-1', 'cd-down-0-1'], order:'routine' } },
+    { id:'quatre-coins', family:'espace', form:'posteFixe', title:'Les 4 coins', src:SRC_CLASSIC,
+      goal:'Se déplacer vers les 4 coins et revenir au centre entre chaque frappe.',
+      text:'Le poste fixe, au centre de son terrain, envoie dans les 4 coins de l\'élève dans un ordre libre. L\'élève renvoie toujours vers le poste fixe et revient au centre.',
+      success:'Revenir au centre avant chaque frappe du poste fixe, 10 frappes sans faute.',
+      pf:{ posts:['cd-up-2-1', 'cd-down-0-1'], targets:['ag-up-0-2', 'ag-down-1-2', 'cg-up-0-0', 'cg-down-2-0'], order:'aleatoire' } },
+    { id:'avant-arriere', family:'espace', form:'posteFixe', title:'Avant / arrière', src:SRC_FFBAD,
+      goal:'Enchaîner un déplacement vers l\'avant et vers l\'arrière en pas chassés.',
+      text:'Le poste fixe alterne un volant court et un volant long. L\'élève joue lob depuis le filet et amorti depuis le fond.',
+      success:'10 frappes enchaînées, volant toujours au-dessus de la bande.',
+      pf:{ posts:['cd-up-2-1'], targets:['ag-up-1-2', 'cg-up-1-0'], order:'routine' } },
+    { id:'fixe-en-l', family:'espace', form:'posteFixe', title:'Poste fixe en L', src:SRC_FFBAD,
+      goal:'Couvrir la diagonale : avant d\'un côté, fond de l\'autre.',
+      text:'Le poste fixe envoie à l\'avant droit puis au fond gauche de l\'élève (et inversement). Séries de 1 min 30.',
+      success:'Pas de volant raté sur une série de 1 min 30.',
+      pf:{ posts:['cd-up-2-1', 'cd-down-0-1'], targets:['ag-down-1-2', 'cg-up-0-0'], order:'routine' } },
+    { id:'avant-arriere-mt', family:'espace', form:'matchTheme', title:'Zone avant – zone arrière', src:SRC_FFBAD,
+      goal:'Marquer en jouant dans les zones avant et arrière, loin du centre.',
+      text:'Match. Les zones avant et arrière adverses sont valorisées, le milieu est en malus. Le smash est interdit pour obliger à construire le point.',
+      success:'Plus de la moitié des points marqués dans une zone bonus.',
+      theme:{ p:[P0('on', { smash:'interdite' }), P0('same')], bonusVal:'+1', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'bonus'], ['ad-down-1-1', 'bonus'], ['cd-up-0-3', 'bonus'], ['cd-down-2-3', 'bonus'], ['cd-up-2-1', 'malus'], ['cd-down-0-1', 'malus']] },
+    { id:'allume-cibles', family:'espace', form:'matchTheme', title:'Allume les cibles', src:SRC_BDX,
+      goal:'Varier les trajectoires et marquer directement dans les cibles.',
+      text:'Le terrain adverse a 6 cibles. Un point gagné directement dans une cible vaut plus. Mêmes cibles pour les deux joueurs.',
+      success:'Allumer les 6 cibles dans la série.',
+      theme:{ p:[P0('on'), P0('same')], bonusVal:'+2', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'bonus'], ['ad-down-1-1', 'bonus'], ['cd-up-0-1', 'bonus'], ['cd-down-2-1', 'bonus'], ['cd-up-0-3', 'bonus'], ['cd-down-2-3', 'bonus']] },
+    { id:'smash-mv', family:'vitesse', form:'multivolant', title:'Smash en multivolant', src:SRC_FFBAD,
+      goal:'Frapper fort et vers le bas sur un volant haut au fond.',
+      text:'Le distributeur sert long et varié. L\'élève se place derrière le volant et smashe dans les zones du milieu. Séries de 1 min 30 à 2 min.',
+      success:'Volant descendant qui tombe dans la zone 6 fois sur 10.',
+      multi:{ post:'cd-down-0-0', sends:['cg-up-1-0', 'cg-down-1-0', 'cg-up-2-1'], targets:['cd-up-2-1', 'cd-down-0-1'], order:'aleatoire' } },
+    { id:'routine-vitesse', family:'vitesse', form:'routine', title:'Routine : service long, smash, relevé', src:SRC_FFBAD,
+      goal:'Enchaîner l\'attaque et la défense dans un ordre connu.',
+      text:'Service long, puis smash, puis relevé au fond : l\'enchaînement smash / relevé se répète sans fin.',
+      success:'10 enchaînements sans faute.',
+      players:['cg-down-0-3', 'cd-up-1-3'],
+      shots:[['service', 'cg-down-0-3', 'cd-up-1-3'], ['smash', 'cd-up-1-3', 'cg-down-1-2'], ['lob', 'cg-down-1-2', 'cd-up-1-3']] },
+    { id:'bonus-vitesse', family:'vitesse', form:'matchTheme', title:'Bonus vitesse', src:SRC_FFBAD,
+      goal:'Gagner le point par la vitesse : smash et drive.',
+      text:'Match. Smash et drive sont valorisés, la zone avant adverse est interdite.',
+      success:'Plus de points gagnés en accélérant qu\'en plaçant.',
+      theme:{ p:[P0('on', { smash:'bonus', drive:'bonus' }), P0('same')], bonusVal:'+2', malusVal:'-1' },
+      zones:[['ad-up-0-1', 'interdite'], ['ad-up-1-1', 'interdite'], ['ad-down-0-1', 'interdite'], ['ad-down-1-1', 'interdite']] },
+    { id:'defense-smash', family:'defense', form:'posteFixe', title:'Défendre le smash et relever', src:SRC_CLASSIC,
+      goal:'Défendre en appuis écartés, raquette devant, et relever haut au fond.',
+      text:'Le poste fixe, au fond, smashe sur l\'élève. L\'élève relève haut et loin vers le poste fixe.',
+      success:'8 relevés sur 10 qui retombent au fond.',
+      pf:{ posts:['cd-up-1-3', 'cd-down-1-3'], targets:['cg-up-2-2', 'cg-down-0-2', 'cg-down-1-2'], order:'aleatoire' } },
+    { id:'routine-replacement', family:'defense', form:'routine', title:'Routine : dégagé, dégagé, amorti, lob', src:SRC_CLASSIC,
+      goal:'Anticiper son déplacement et se replacer au centre entre chaque frappe.',
+      text:'Dégagé, dégagé, amorti, lob : l\'enchaînement se répète à l\'infini, chacun revient au centre.',
+      success:'5 tours complets sans interruption.',
+      players:['cg-down-0-3', 'cd-down-1-3'],
+      shots:[['service', 'cg-down-0-3', 'cd-down-1-3'], ['degage', 'cd-down-1-3', 'cg-up-1-0'], ['amorti', 'cg-up-1-0', 'ad-up-1-1'], ['lob', 'ad-up-1-1', 'cg-down-1-0']] },
+    { id:'plot-mt', family:'defense', form:'matchTheme', title:'Replacement au plot', src:SRC_CLASSIC,
+      goal:'Revenir au plot central après chaque frappe pour couvrir tout son terrain.',
+      text:'Match. L\'élève doit toucher le plot entre deux frappes. L\'adversaire cherche les coins (zones bonus).',
+      success:'Retour au plot à chaque frappe, moins de 3 points perdus dans les coins.',
+      theme:{ p:[P0('on', {}, true), P0('on')], bonusVal:'+1', malusVal:'-1' },
+      zones:[['cg-up-2-2', 'plot'], ['ag-up-0-2', 'bonus'], ['ag-down-1-2', 'bonus'], ['cg-up-0-0', 'bonus'], ['cg-down-2-0', 'bonus']] },
+    { id:'choix-filet', family:'favorable', form:'multivolant', title:'Fais ton choix au filet', src:SRC_FFBAD,
+      goal:'Au filet, choisir entre kill, contre-amorti et lob selon la hauteur du volant.',
+      text:'Le distributeur envoie des volants courts à la main. L\'élève choisit : kill au milieu, contre-amorti au filet ou lob au fond.',
+      success:'Le bon choix 8 fois sur 10 (dit par l\'observateur).',
+      multi:{ post:'ad-down-0-0', sends:['ag-up-1-2', 'ag-down-0-2'], targets:['ad-up-0-1', 'cd-down-0-1', 'cd-down-2-3'], order:'aleatoire' } },
+    { id:'choix-mi-court', family:'favorable', form:'multivolant', title:'Fais ton choix à mi-court', src:SRC_FFBAD,
+      goal:'À mi-court, choisir entre dégagé, drive et amorti.',
+      text:'Le distributeur envoie à mi-court. L\'élève choisit la zone libre : fond (dégagé), milieu (drive) ou avant (amorti).',
+      success:'Le volant tombe dans la zone choisie 7 fois sur 10.',
+      multi:{ post:'ad-down-0-1', sends:['cg-up-2-2', 'cg-down-0-2'], targets:['cd-up-0-3', 'cd-down-0-1', 'ad-up-1-1'], order:'aleatoire' } },
+    { id:'banco', family:'favorable', form:'matchTheme', title:'Banco', src:SRC_FFBAD,
+      goal:'Repérer le volant favorable et conclure par une attaque.',
+      text:'Match. Smash et kill sont valorisés : un point gagné par une attaque compte double.',
+      success:'Annoncer « Banco » et gagner le point.',
+      theme:{ p:[P0('on', { smash:'bonus', kill:'bonus' }), P0('same')], bonusVal:'x2', malusVal:'-1' } }
+  ];
+  const BANK_KEY = 'badsitu-banque-v1';
+  const loadBank = () => { try { return JSON.parse(localStorage.getItem(BANK_KEY)) || []; } catch { return []; } };
+  const saveBank = b => { try { localStorage.setItem(BANK_KEY, JSON.stringify(b)); } catch {} };
+  function situationFromPreset(p) {
+    const s = createSituation();
+    s.title = p.title; s.workKey = p.form; s.goal = p.goal || ''; s.deviceText = p.text || ''; s.success = p.success || ''; s.source = p.src || null;
+    if (p.form === 'posteFixe') {
+      s.posteFixe = { posts:[...p.pf.posts], targets:[...p.pf.targets], count:10, order:p.pf.order || 'routine', seed:1 };
+      placeFeeder(s); placeStudentOpposite(s); buildPosteFixeShots(s);
+    } else if (p.form === 'multivolant') {
+      s.multi = { post:p.multi.post, sends:[...p.multi.sends], all:!!p.multi.all, targets:[...p.multi.targets], count:10, order:p.multi.order || 'routine', seed:1 };
+      s.players[1].zoneId = p.multi.post; placeStudentOpposite(s); buildMultiShots(s);
+    } else if (p.form === 'routine') {
+      s.players[0].zoneId = p.players[0]; s.players[1].zoneId = p.players[1];
+      s.shots = p.shots.map(([type, a, b]) => ({ type, startZoneId:a, endZoneId:b }));
+    } else if (p.form === 'matchTheme') {
+      s.theme = JSON.parse(JSON.stringify(p.theme)); s.theme.seed = 1;
+      s.zoneAnnotations = (p.zones || []).map(([zoneId, type]) => ({ zoneId, type }));
+      mtEnsurePlayers(s); buildThemeRally(s);
+    }
+    return s;
+  }
+  function loadIntoCurrent(sit) {
+    stopPlayback(false);
+    state.situations[state.currentSituationIndex] = JSON.parse(JSON.stringify(sit));
+    const k = sit.workKey;
+    state.ui.activeMode = k === 'posteFixe' ? 'pfCible' : k === 'multivolant' ? 'mvCible' : k === 'routine' ? 'frappe' : 'placement';
+    resetUiTransient(); syncFormFromState(); saveState(); renderAll();
+  }
+  let bankFamily = 'all';
+  function renderBank() {
+    const box = document.getElementById('bankModal'), list = box.querySelector('.bank-list'), tabs = box.querySelector('.bank-tabs'), intro = box.querySelector('.bank-intro');
+    tabs.innerHTML = ''; list.innerHTML = '';
+    [['all', '📚 Toutes']].concat(Object.entries(FAMILIES).map(([k, f]) => [k, f.icon + ' ' + f.label])).concat([['mine', '⭐ Mes situations']]).forEach(([k, lab]) => {
+      const b = document.createElement('button'); b.className = 'bank-tab' + (bankFamily === k ? ' active' : ''); b.textContent = lab;
+      b.onclick = () => { bankFamily = k; renderBank(); }; tabs.appendChild(b);
+    });
+    intro.textContent = bankFamily === 'all' ? 'Situations tirées de banques en ligne (FFBaD, académies) et adaptées à BadSitu, plus celles que tu as enregistrées. « Charger » remplace la situation en cours.'
+      : bankFamily === 'mine' ? 'Les situations que tu as enregistrées sur cet appareil. Exporte-les pour les partager avec un collègue.'
+      : FAMILIES[bankFamily].intro;
+    const mine = loadBank().map((e, i) => ({ ...e, mineIndex:i }));
+    const items = BANK_PRESETS.map(p => ({ preset:p, family:p.family, title:p.title, form:p.form, text:p.text, src:p.src }))
+      .concat(mine.map(e => ({ mine:e, family:e.family, title:e.title, form:e.data.workKey, text:e.data.goal || e.data.deviceText || '', src:null })))
+      .filter(it => bankFamily === 'all' || (bankFamily === 'mine' ? !!it.mine : it.family === bankFamily));
+    if (!items.length) { const p = document.createElement('p'); p.className = 'bank-intro'; p.textContent = 'Aucune situation ici pour le moment.'; list.appendChild(p); }
+    items.forEach(it => {
+      const c = document.createElement('div'); c.className = 'bank-card';
+      const f = FAMILIES[it.family];
+      c.innerHTML = `<span class="bk-form"></span><h3></h3><p></p><div class="bk-src"></div><div class="bk-actions"></div>`;
+      c.querySelector('.bk-form').textContent = (works[it.form]?.label || '') + (f ? ' · ' + f.label : '') + (it.mine ? ' · ⭐ à moi' : '');
+      c.querySelector('h3').textContent = it.title;
+      c.querySelector('p').textContent = it.text;
+      c.querySelector('.bk-src').textContent = it.src ? 'Source : ' + it.src.name : '';
+      const go = document.createElement('button'); go.className = 'btn-primary'; go.textContent = 'Charger';
+      go.onclick = () => { loadIntoCurrent(it.preset ? situationFromPreset(it.preset) : it.mine.data); document.getElementById('bankModal').hidden = true; };
+      c.querySelector('.bk-actions').appendChild(go);
+      if (it.mine) {
+        const del = document.createElement('button'); del.className = 'btn-ghost'; del.textContent = 'Supprimer';
+        del.onclick = () => { const b = loadBank(); b.splice(it.mine.mineIndex, 1); saveBank(b); renderBank(); };
+        c.querySelector('.bk-actions').appendChild(del);
+      }
+      list.appendChild(c);
+    });
+    const sel = document.getElementById('bankFamilySel');
+    if (!sel.options.length) Object.entries(FAMILIES).forEach(([k, f]) => sel.add(new Option(f.label, k)));
+    const ti = document.getElementById('bankTitle'); if (!ti.value) ti.value = getSituation().title || '';
+  }
+  document.getElementById('bankBtn').onclick = () => { stopPlayback(false); document.getElementById('bankTitle').value = getSituation().title || ''; renderBank(); document.getElementById('bankModal').hidden = false; };
+  document.getElementById('bankClose').onclick = () => { document.getElementById('bankModal').hidden = true; };
+  document.getElementById('bankModal').addEventListener('click', e => { if (e.target.id === 'bankModal') e.currentTarget.hidden = true; });
+  document.getElementById('bankSaveBtn').onclick = () => {
+    saveState();
+    const s = getSituation(), title = document.getElementById('bankTitle').value.trim() || s.title || 'Situation sans titre';
+    const b = loadBank(); b.push({ family: document.getElementById('bankFamilySel').value, title, savedAt: new Date().toISOString(), data: JSON.parse(JSON.stringify({ ...s, title })) });
+    saveBank(b); bankFamily = 'mine'; renderBank();
+  };
+  document.getElementById('bankExport').onclick = () => {
+    const blob = new Blob([JSON.stringify({ badsituBanque:1, situations: loadBank() }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'badsitu_banque.json'; document.body.appendChild(a); a.click(); a.remove();
+  };
+  document.getElementById('bankImport').onclick = () => document.getElementById('bankImportInput').click();
+  document.getElementById('bankImportInput').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); const add = (d.situations || []).filter(x => x && x.data && x.title); saveBank(loadBank().concat(add)); bankFamily = 'mine'; renderBank(); } catch {} };
+    r.readAsText(f); e.target.value = '';
   };
 
   /* Assistant multivolant */
