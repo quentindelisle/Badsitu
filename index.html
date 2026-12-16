@@ -1350,15 +1350,22 @@
   const poly = (cam, pts) => pts.map(([X,Y,Z=0]) => { const p = cam.P(X,Y,Z); return `${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(' ');
 
   /* hauteur (m) le long d'une frappe : départ = raquette du frappeur, arrivée = raquette du receveur */
+  /* Formes des trajectoires (vue de profil) : sommet H (m) placé à la fraction p du trajet.
+     Le volant freine : la montée est longue et la chute raide après le sommet. */
   const arcs = {
-    service:     { H:1.9, skew:1 },
-    line:        { H:0,   skew:1 },     // smash : descendant
-    drop:        { H:2.7, skew:0.6 },   // amorti : passe juste et plonge
-    clear:       { H:6.8, skew:1 },
-    counterdrop: { H:1.95, skew:0.8 },
-    drive:       { H:1.75, skew:1 },
-    kill:        { H:0,   skew:1 },
-    lob:         { H:6.2, skew:1 }
+    clear:       { H:6.7,  p:0.55 },   // dégagé : haut et profond
+    lob:         { H:4.8,  p:0.62 },   // lob : du filet vers le fond
+    drop:        { H:3.3,  p:0.30 },   // amorti : monte un peu, sommet avant le filet, tombe juste après
+    counterdrop: { H:1.85, p:'net' },  // contre-amorti : sommet au-dessus du filet, tombe tout près
+    drive:       { H:null, p:0.35 },   // drive : à plat, à hauteur de filet
+    line:        { H:0,    p:0.5 },    // smash : droit, raide et rapide
+    kill:        { H:0,    p:0.5 },
+    service:     { H:1.85, p:'net' }   // service court (le long devient un lob)
+  };
+  const bumpShape = (u, p) => {           // bosse dissymétrique, vaut 1 en u = p
+    const a = Math.max(1, 2*p), b = a*(1-p)/p;          // montée douce au départ
+    if (u <= 0 || u >= 1) return 0;
+    return Math.pow(u/p, a) * Math.pow((1-u)/(1-p), b);
   };
   const sideDir = X => X < COURT_L/2 ? 1 : -1;
   function shotEnds(idx) {
@@ -1377,21 +1384,19 @@
   }
   function shotHeight(kind, u, A, B) {
     let pr = arcs[kind] || arcs.drive;
-    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) pr = { H:4.6, skew:1 }; // service long
-    const curve = v => {
-      const vv = Math.pow(v, pr.skew);
-      return lerp(A.Z, B.Z, vv) + Math.max(0, pr.H - (A.Z + B.Z)/2) * 4*vv*(1-vv);
-    };
+    if (kind === 'service' && Math.abs(B.X - A.X) > 6.5) pr = { H:4.6, p:0.6 };   // service long
+    const crosses = (A.X - COURT_L/2) * (B.X - COURT_L/2) < 0;
+    const un = crosses ? Math.min(0.95, Math.max(0.05, (COURT_L/2 - A.X) / (B.X - A.X))) : 0.5;
+    const p = pr.p === 'net' ? un : pr.p;
+    const H = pr.H === null ? Math.max(A.Z, B.Z, 1.55) + 0.12 : pr.H;  // drive : juste au-dessus de la bande
+    const base = v => lerp(A.Z, B.Z, v);
+    const amp = Math.max(0, H - base(p));
+    const curve = v => base(v) + amp * bumpShape(v, p);
     let h = curve(u);
-    // passer au-dessus du filet (1,55 m + marge)
-    if ((A.X - COURT_L/2) * (B.X - COURT_L/2) < 0) {
-      const un = (COURT_L/2 - A.X) / (B.X - A.X);
-      if (curve(un) < 1.75) {
-        // le volant arrive au-dessus de la bande (1,78 m) en s'aplatissant, puis retombe vers la raquette du receveur
-        const n = Math.min(0.97, Math.max(0.03, un)), hn = 1.78;
-        h = u <= n ? hn + (A.Z - hn) * Math.pow(1 - u/n, 2)
-                   : hn + (B.Z - hn) * Math.pow((u - n)/(1 - n), 2);
-      }
+    // toujours au-dessus de la bande (1,55 m + marge)
+    if (crosses) {
+      const need = 1.72 - curve(un);
+      if (need > 0) h += need * bumpShape(u, un);
     }
     return Math.max(0, h);
   }
